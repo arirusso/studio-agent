@@ -1,0 +1,82 @@
+"""Pipeline step 2: split page records into chunks of about 500 tokens.
+
+Chunks never cross a page boundary, so every chunk cites exactly one page.
+A page short enough stays whole; a longer page is split into equal parts,
+each repeating the last few lines of the part before it (the overlap), so a
+sentence cut at a split still appears whole in one of the two chunks.
+
+Run on its own to inspect the output:
+  .venv/bin/python chunk.py
+"""
+import math
+
+CHUNK_CHARS = 2000   # about 500 tokens, at roughly 4 characters per token
+OVERLAP_CHARS = 300  # about 75 tokens carried over from the previous part
+
+
+def chunk_page(record):
+    """Split one page record into chunk records with the same device and page."""
+    # Strip each line and drop blank ones: PyMuPDF leaves a lot of stray whitespace.
+    lines = [line.strip() for line in record["text"].splitlines() if line.strip()]
+    text = "\n".join(lines)
+
+    if len(text) <= CHUNK_CHARS:
+        chunks = [lines]
+    else:
+        # Each part holds its share of new text plus the overlap it repeats, so the
+        # share is at most CHUNK_CHARS - OVERLAP_CHARS. Equal shares mean a 2,100-
+        # character page becomes two similar parts, not one big part and a scrap.
+        parts = math.ceil(len(text) / (CHUNK_CHARS - OVERLAP_CHARS))
+        share = len(text) / parts
+
+        chunks, current, new_chars = [], [], 0
+        for line in lines:
+            if new_chars >= share:
+                chunks.append(current)
+                current, new_chars = overlap(current), 0
+            current.append(line)
+            new_chars += len(line) + 1  # +1 for the newline
+        chunks.append(current)
+
+    return [
+        {"device": record["device"], "page": record["page"], "text": "\n".join(c)}
+        for c in chunks
+    ]
+
+
+def overlap(lines):
+    """The last lines of a part, up to OVERLAP_CHARS, to start the next part with."""
+    tail = []
+    for line in reversed(lines):
+        if len("\n".join([line] + tail)) > OVERLAP_CHARS:
+            break
+        tail.insert(0, line)
+    return tail
+
+
+def chunk(records):
+    return [c for record in records for c in chunk_page(record)]
+    # ^ a nested comprehension: for each record, for each of its chunks. Like flat_map in Ruby.
+
+
+if __name__ == "__main__":
+    from extract import extract_all
+
+    records = extract_all()
+    chunks = chunk(records)
+
+    sizes = sorted(len(c["text"]) for c in chunks)
+    n = len(sizes)
+    print(f"{len(records)} pages -> {n} chunks")
+    print(f"chars per chunk: min {sizes[0]}, median {sizes[n // 2]}, max {sizes[-1]}")
+    print(f"tiny chunks (under 200 chars): {sum(s < 200 for s in sizes)}")
+
+    # Show one split page, with the start of each part, so the overlap is visible.
+    split = [r for r in records if len(chunk_page(r)) > 1]
+    sample = next(r for r in split if r["device"] == "SR-16")
+    print(f"\n{len(split)} pages were split. Example: {sample['device']} page {sample['page']}")
+    for i, c in enumerate(chunk_page(sample), 1):
+        first = c["text"].splitlines()[:3]
+        print(f"\n  part {i} ({len(c['text'])} chars) starts:")
+        for line in first:
+            print(f"    | {line}")

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.env
+docs/
+index/
+.DS_Store
+.idea/
+CLAUDE.local.md

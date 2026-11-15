@@ -1,0 +1,61 @@
+"""Pipeline step 4: find the chunks most similar to a query.
+
+This is the one function both ask (plain RAG) and ask-agentic (as a tool) use.
+No chat model is involved: one embedding call for the query, then arithmetic.
+
+Run on its own to inspect results:
+  .venv/bin/python search.py "how do I sync to external clock"
+  .venv/bin/python search.py "clock input" --device SR-16
+"""
+import argparse
+import json
+
+import numpy as np
+from openai import OpenAI
+
+from config import CHUNKS_FILE, EMBED_MODEL, VECTORS_FILE
+
+# Loaded once, when this module is first imported.
+VECTORS = np.load(VECTORS_FILE)                # shape (265, 1536)
+CHUNKS = json.loads(CHUNKS_FILE.read_text())   # 265 dicts, same order as the rows
+DEVICES = sorted({c["device"] for c in CHUNKS})  # {...} is a set: unique names
+
+client = OpenAI()
+
+
+def search(query, device=None, k=5):
+    """Return the k chunks most similar to the query, best first, with scores."""
+    if device is not None and device not in DEVICES:
+        raise ValueError(f"Unknown device {device!r}. Known devices: {', '.join(DEVICES)}")
+
+    response = client.embeddings.create(model=EMBED_MODEL, input=query)
+    q = np.array(response.data[0].embedding, dtype=np.float32)  # shape (1536,)
+
+    # Cosine similarity, for all 265 chunks at once. Cosine similarity is the
+    # dot product divided by both vectors' lengths, and OpenAI's vectors all
+    # have length 1, so the dot product alone is the cosine. "@" is matrix
+    # multiplication: (265 x 1536) @ (1536,) gives 265 scores.
+    scores = VECTORS @ q
+
+    if device is not None:
+        # Rule out other devices' chunks by giving them the lowest possible score.
+        other = np.array([c["device"] != device for c in CHUNKS])
+        scores[other] = -np.inf
+
+    # argsort gives row numbers ordered by score, lowest first; [::-1] reverses.
+    best = np.argsort(scores)[::-1][:k]
+    # {**d, "score": x} copies dict d and adds a key, like d.merge(score: x) in Ruby.
+    return [{**CHUNKS[i], "score": float(scores[i])} for i in best]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Search the manual index.")
+    parser.add_argument("query")
+    parser.add_argument("--device", choices=DEVICES)
+    parser.add_argument("-k", type=int, default=5, help="number of results")
+    args = parser.parse_args()
+
+    for rank, r in enumerate(search(args.query, args.device, args.k), 1):
+        preview = " ".join(r["text"].split())[:150]  # collapse newlines for display
+        print(f"{rank}. {r['score']:.3f}  {r['device']} p{r['page']}")
+        print(f"   {preview}...")
