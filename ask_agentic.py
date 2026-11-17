@@ -17,6 +17,7 @@ import json
 from openai import OpenAI
 
 from ask import format_excerpts
+from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
 from search import DEVICES, search
 
@@ -96,7 +97,7 @@ def ask_agentic(question, model=DEFAULT_CHAT_MODEL):
 
         for call in calls:
             text, chunks = run_search(call)
-            pages = ", ".join(f"{c['device']} p{c['page']}" for c in chunks) or text
+            pages = ", ".join(f"{c['device']} {location(c)}" for c in chunks) or text
             print(f"  search({call.arguments}) -> {pages}")
             history.append({"type": "function_call_output", "call_id": call.call_id, "output": text})
 

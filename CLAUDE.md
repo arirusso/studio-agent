@@ -7,36 +7,49 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 ## Settled decisions
 
 - **Platform:** OpenAI API, direct, for both embeddings and chat. One SDK, one key.
-- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`).
-- **Interface:** command line only. Output is prose with citations (device and page).
+- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`, `ocrmypdf`). OCR also needs Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
+- **Interface:** command line only. Output is prose with citations (device and page, for example [SR-16 p49] or [MIDIHub clock]).
 - **Models:** embeddings `text-embedding-3-small` ($0.02 per million tokens). Chat defaults to `gpt-6-luna` ($0.10 in, $0.50 out per million) and can be switched per run with `--model gpt-6.1-sol` ($2 in, $10 out). Prices checked Nov 12, 2026. Model names and prices live only in `config.py`. Changing the embedding model means re-running `index.py`.
 - **API:** the Responses API, not Chat Completions (the `gpt-6-luna` model page says Chat Completions supports function calling only with reasoning off).
 - **Vector storage:** local. A NumPy array (`index/vectors.npy`) with brute-force cosine similarity; chunk text and tags in `index/chunks.json` in the same row order. All access goes through `search(query, device=None)` in `search.py`, so the store can be swapped (pgvector is on the backlog).
-- **PDF extraction:** PyMuPDF, plain `page.get_text()`. Known weaknesses: tables come out column by column (row relationships lost), and two-column pages can interleave lines. AGPL licence.
+- **Source types:** `extract()` dispatches on the source. A PDF is read with PyMuPDF, plain `page.get_text()`, one record per page. A folder is read as Markdown (a docs site's source, such as a git clone), one record per `.md` file, with the file's path as its "page". Web manuals with no Markdown source can be printed to PDF from a browser.
+- **PDF weaknesses:** tables come out column by column (row relationships lost), and two-column pages can interleave lines. Markdown tables keep their rows. AGPL licence (PyMuPDF).
+- **OCR:** scans listed in `NEEDS_OCR` in `extract.py` are read from an OCR'd copy made by `ocr.py` (ocrmypdf with Tesseract, `force_ocr` so garbage text layers are replaced). The list is kept by hand because a garbage text layer can't be told from a good one by checking for text. Copies are cached in `ocr/` (git-ignored, large) and redone only when the original is newer. `ocr_pdf(src) -> path` is the only interface, so another OCR method could replace it.
 - **Citations use PDF page numbers**, which match a PDF viewer's "Go to Page", not printed page numbers (SR-16: printed 37 is PDF page 41).
-- **`docs/` and `index/` are git-ignored.** Manuals are copyrighted and large; the index is rebuilt from them.
+- **`docs/`, `ocr/` and `index/` are git-ignored.** Manuals are copyrighted and large; the OCR copies and the index are rebuilt from them.
 - **Device names** come from the `MANUALS` map in `extract.py`. They are what citations show and what the agent passes as `search(device=...)`, so keep them short and stable.
 
 ## Pipeline and entry points
 
-1. **Extract** (`extract.py`): one record per PDF page, `{"device", "page", "text"}`.
+1. **Extract** (`extract.py`): one record per PDF page or Markdown file, `{"device", "page", "text"}`. `page` is an int for PDFs and a name for Markdown. Scans go through `ocr.py` first.
 2. **Chunk** (`chunk.py`): about 500 tokens (2,000 chars), 300-char overlap, never crossing a page boundary.
-3. **Embed** (`index.py`): each chunk with a `"<device> manual, page N:"` header in front; only the vector sees the header.
+3. **Embed** (`index.py`): each chunk with a `"<device> manual, page N:"` (or `"section <name>:"`) header in front; only the vector sees the header.
 4. **Search** (`search.py`): embed the query, dot product against all rows (the vectors have length 1, so that is the cosine), optional device filter, top 5.
 5. **Answer:** `ask_agentic.py` (the model gets the `search` tool and loops until it answers, capped at 10 turns) is the main entry point. `ask.py` (plain RAG: one search, one model call) is kept for comparison.
 
 Run `index.py` once, and again whenever a manual is added or `MANUALS` changes. Each entry point prints token counts and an approximate cost.
 
+The query side (`search.py`, `ask.py`, `ask_agentic.py`) never imports the extraction side (`extract.py`, `ocr.py`); they meet only through the files in `index/`. Code both sides need, such as citation labels, goes in a dependency-free module (`citation.py`).
+
 ## Corpus state
 
-- Indexed (digital text): Arturia BeatStep Pro, Alesis SR-16, ART MX822.
-- In `docs/` but not indexed (scans with no usable text; the QuadraVerb's OCR layer is garbage): Alesis QuadraVerb, Roland Jupiter-6, Akai XR10. Waiting on OCR.
-- New manuals are added in reviewed batches; see phase 1 in `BACKLOG.md`.
+16 devices, 853 chunks (Nov 16, 2026):
+
+| Kind | Devices |
+|---|---|
+| PDF, digital text | BeatStep Pro, SR-16, MX822, MG06X, Rubberneck, Class5, Fireface 802, OST-8, CabClone, MiCO |
+| PDF printed from a web page (includes some shop-page clutter) | MicroMASS, Moisturizer |
+| PDF scan, OCR'd | Jupiter-6, QuadraVerb (margins cropped in the scan, so some line starts are missing), XR10 (lines sometimes out of order) |
+| Markdown (git clone of github.com/BlokasLabs/midihub-docs in `docs/midihub-docs`) | MIDIHub |
+
+The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
+
+New manuals are added in reviewed batches; see phase 2 in `BACKLOG.md`.
 
 ## Secrets and cost
 
 - The API key is read from the `OPENAI_API_KEY` environment variable. Never commit it or print it.
-- Re-indexing the current corpus costs well under a cent; an agentic question on `gpt-6-luna` costs about $0.001.
+- Re-indexing the current corpus costs about half a cent (OCR is cached, and free). An agentic question on `gpt-6-luna` costs about $0.001 to $0.004, depending on how many turns it takes.
 
 ## Backlog
 

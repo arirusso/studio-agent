@@ -26,7 +26,9 @@ def embedding_text(c):
     doesn't know which device it's about. Only the vector sees this header;
     chunks.json stores the plain text.
     """
-    return f"{c['device']} manual, page {c['page']}:\n{c['text']}"
+    # PDF pages are numbers; Markdown pages are names, such as "clock".
+    where = f"page {c['page']}" if isinstance(c["page"], int) else f"section {c['page']}"
+    return f"{c['device']} manual, {where}:\n{c['text']}"
 
 
 def embed(client, texts):

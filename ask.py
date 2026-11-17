@@ -10,6 +10,7 @@ import argparse
 
 from openai import OpenAI
 
+from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
 from search import search
 
@@ -27,7 +28,7 @@ You answer questions about music equipment using only the manual excerpts provid
 
 def format_excerpts(chunks):
     """The chunks as the model sees them: a label line, then the text."""
-    return "\n\n".join(f"[{c['device']} p{c['page']}]\n{c['text']}" for c in chunks)
+    return "\n\n".join(f"[{c['device']} {location(c)}]\n{c['text']}" for c in chunks)
 
 
 def ask(question, model=DEFAULT_CHAT_MODEL):
@@ -48,7 +49,7 @@ if __name__ == "__main__":
 
     print("Retrieved:")
     for c in chunks:
-        print(f"  {c['score']:.3f}  {c['device']} p{c['page']}")
+        print(f"  {c['score']:.3f}  {c['device']} {location(c)}")
 
     print(f"\n{response.output_text}\n")
 

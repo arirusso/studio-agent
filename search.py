@@ -13,6 +13,7 @@ import json
 import numpy as np
 from openai import OpenAI
 
+from citation import location
 from config import CHUNKS_FILE, EMBED_MODEL, VECTORS_FILE
 
 # Loaded once, when this module is first imported.
@@ -57,5 +58,5 @@ if __name__ == "__main__":
 
     for rank, r in enumerate(search(args.query, args.device, args.k), 1):
         preview = " ".join(r["text"].split())[:150]  # collapse newlines for display
-        print(f"{rank}. {r['score']:.3f}  {r['device']} p{r['page']}")
+        print(f"{rank}. {r['score']:.3f}  {r['device']} {location(r)}")
         print(f"   {preview}...")
