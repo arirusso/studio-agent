@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Agent</title>
+<!-- marked turns the model's Markdown into HTML; DOMPurify strips anything unsafe from it. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+  :root {
+    --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #e2e1dc;
+    --panel: #ffffff; --accent: #2f5d8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171716; --fg: #e8e7e3; --muted: #9a9993; --line: #33322f;
+            --panel: #201f1d; --accent: #8db4dc; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+  form { display: grid; gap: 8px; }
+  textarea { width: 100%; min-height: 76px; padding: 10px 12px; font: inherit; resize: vertical;
+             color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  select, button { font: inherit; padding: 6px 12px; border-radius: 8px;
+                   border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+  button { background: var(--accent); color: var(--bg); border-color: var(--accent); cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  #status { color: var(--muted); font-size: 14px; }
+  #answer { margin-top: 28px; }
+  #answer a { color: var(--accent); }
+  details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--muted); }
+  .search { margin: 12px 0; }
+  .query { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .hits { color: var(--muted); }
+  .cost { color: var(--muted); font-size: 13px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Studio Agent</h1>
+  <p class="sub">Answers from the equipment manuals, with citations.</p>
+
+  <form id="form">
+    <textarea id="question" placeholder="Can the BeatStep Pro drive the SR-16's tempo?" required></textarea>
+    <div class="row">
+      <button id="ask" type="submit">Ask</button>
+      <select id="model" aria-label="Model"></select>
+      <span id="status"></span>
+    </div>
+  </form>
+
+  <div id="answer"></div>
+  <div id="details"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Fill the model menu from the server, so model names live only in config.py.
+fetch("/models").then((r) => r.json()).then(({ models, default: def }) => {
+  for (const m of models) $("model").add(new Option(m, m, false, m === def));
+});
+
+// Cmd/Ctrl+Enter submits.
+$("question").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("form").requestSubmit();
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("ask").disabled = true;
+  $("status").textContent = "Searching the manuals… (usually 10–30 seconds)";
+  $("answer").innerHTML = "";
+  $("details").innerHTML = "";
+  const started = performance.now();
+
+  try {
+    const res = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: $("question").value, model: $("model").value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    render(data);
+    $("status").textContent = `Done in ${((performance.now() - started) / 1000).toFixed(1)} s`;
+  } catch (err) {
+    $("status").textContent = `Error: ${err.message}`;
+  } finally {
+    $("ask").disabled = false;
+  }
+});
+
+function render(data) {
+  const md = data.answer ?? "_Stopped at the turn limit without a final answer._";
+  $("answer").innerHTML = DOMPurify.sanitize(marked.parse(md));
+
+  const searches = data.searches.map((s) => {
+    const hits = s.results.map((r) => `${r.device} ${r.location}`).join(", ") || "no results";
+    const where = s.device ? ` in ${s.device}` : "";
+    return `<div class="search"><div class="query">${escape(s.query)}${escape(where)}</div>
+            <div class="hits">${escape(hits)}</div></div>`;
+  }).join("");
+
+  $("details").innerHTML = `
+    <details><summary>${data.searches.length} searches</summary>${searches}</details>
+    <div class="cost">${data.tokens_in.toLocaleString()} tokens in, ${data.tokens_out.toLocaleString()} out,
+      about $${data.cost.toFixed(4)}</div>`;
+}
+
+function escape(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+</script>
+</body>
+</html>

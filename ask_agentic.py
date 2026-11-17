@@ -65,9 +65,8 @@ TOOLS = [
 ]
 
 
-def run_search(call):
+def run_search(args):
     """Run one search the model asked for. Returns (text for the model, chunks)."""
-    args = json.loads(call.arguments)  # arguments arrive as a JSON string
     try:
         chunks = search(args["query"], args["device"])
     except ValueError as e:
@@ -75,10 +74,25 @@ def run_search(call):
     return format_excerpts(chunks), chunks
 
 
-def ask_agentic(question, model=DEFAULT_CHAT_MODEL):
+def cost(model, tokens_in, tokens_out):
+    """Approximate dollars for a run, from the prices in config.py."""
+    price_in, price_out = PRICES[model]
+    return (tokens_in * price_in + tokens_out * price_out) / 1_000_000
+
+
+# log=lambda line: None is a do-nothing function, like ->(line) {} in Ruby.
+# The CLI passes print instead, to show progress as it happens.
+def ask_agentic(question, model=DEFAULT_CHAT_MODEL, log=lambda line: None):
+    """Run the loop. Returns a dict, so the CLI and the web page can each show it:
+      answer      the final text, or None if the loop hit MAX_TURNS
+      searches    every search the model made, in order: query, device, results
+      tokens_in, tokens_out, cost
+    """
     client = OpenAI()
     history = [{"role": "user", "content": question}]  # resent in full every turn
+    searches = []
     tokens_in = tokens_out = 0
+    answer = None
 
     for turn in range(1, MAX_TURNS + 1):
         response = client.responses.create(
@@ -87,21 +101,30 @@ def ask_agentic(question, model=DEFAULT_CHAT_MODEL):
         u = response.usage
         tokens_in += u.input_tokens
         tokens_out += u.output_tokens
-        print(f"turn {turn}: {u.input_tokens:,} in, {u.output_tokens:,} out")
+        log(f"turn {turn}: {u.input_tokens:,} in, {u.output_tokens:,} out")
 
         history += response.output  # keep the model's own output, tool requests included
         calls = [item for item in response.output if item.type == "function_call"]
 
         if not calls:  # plain text reply: the model has decided it's done
-            return response.output_text, tokens_in, tokens_out
+            answer = response.output_text
+            break
 
         for call in calls:
-            text, chunks = run_search(call)
+            args = json.loads(call.arguments)  # arguments arrive as a JSON string
+            text, chunks = run_search(args)
+            searches.append({"query": args["query"], "device": args["device"], "results": chunks})
             pages = ", ".join(f"{c['device']} {location(c)}" for c in chunks) or text
-            print(f"  search({call.arguments}) -> {pages}")
+            log(f"  search({call.arguments}) -> {pages}")
             history.append({"type": "function_call_output", "call_id": call.call_id, "output": text})
 
-    return None, tokens_in, tokens_out  # hit the cap without a final answer
+    return {
+        "answer": answer,
+        "searches": searches,
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "cost": cost(model, tokens_in, tokens_out),
+    }
 
 
 if __name__ == "__main__":
@@ -110,13 +133,12 @@ if __name__ == "__main__":
     parser.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
     args = parser.parse_args()
 
-    answer, tokens_in, tokens_out = ask_agentic(args.question, args.model)
+    result = ask_agentic(args.question, args.model, log=print)
 
-    if answer is None:
+    if result["answer"] is None:
         print(f"\nStopped after {MAX_TURNS} turns without a final answer.")
     else:
-        print(f"\n{answer}")
+        print(f"\n{result['answer']}")
 
-    price_in, price_out = PRICES[args.model]
-    cost = (tokens_in * price_in + tokens_out * price_out) / 1_000_000
-    print(f"\n[{args.model}: {tokens_in:,} in, {tokens_out:,} out in total, about ${cost:.4f}]")
+    print(f"\n[{args.model}: {result['tokens_in']:,} in, {result['tokens_out']:,} out in total, "
+          f"about ${result['cost']:.4f}]")

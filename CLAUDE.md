@@ -7,8 +7,8 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 ## Settled decisions
 
 - **Platform:** OpenAI API, direct, for both embeddings and chat. One SDK, one key.
-- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`, `ocrmypdf`). OCR also needs Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
-- **Interface:** command line only. Output is prose with citations (device and page, for example [SR-16 p49] or [MIDIHub clock]).
+- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`, `ocrmypdf`, `flask`). OCR also needs Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
+- **Interfaces:** the command line, and a local web page (`web.py`, Flask, bound to `127.0.0.1:5001`; port 5000 is taken by AirPlay Receiver on macOS). Both are thin layers over `ask_agentic()`, which returns a dict (answer, searches, tokens, cost) and reports progress through an optional `log` callback. No server beyond localhost. Output is prose with citations (device and page, for example [SR-16 p49] or [MIDIHub clock]).
 - **Models:** embeddings `text-embedding-3-small` ($0.02 per million tokens). Chat defaults to `gpt-6-luna` ($0.10 in, $0.50 out per million) and can be switched per run with `--model gpt-6.1-sol` ($2 in, $10 out). Prices checked Nov 12, 2026. Model names and prices live only in `config.py`. Changing the embedding model means re-running `index.py`.
 - **API:** the Responses API, not Chat Completions (the `gpt-6-luna` model page says Chat Completions supports function calling only with reasoning off).
 - **Vector storage:** local. A NumPy array (`index/vectors.npy`) with brute-force cosine similarity; chunk text and tags in `index/chunks.json` in the same row order. All access goes through `search(query, device=None)` in `search.py`, so the store can be swapped (pgvector is on the backlog).
@@ -25,11 +25,13 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 2. **Chunk** (`chunk.py`): about 500 tokens (2,000 chars), 300-char overlap, never crossing a page boundary.
 3. **Embed** (`index.py`): each chunk with a `"<device> manual, page N:"` (or `"section <name>:"`) header in front; only the vector sees the header.
 4. **Search** (`search.py`): embed the query, dot product against all rows (the vectors have length 1, so that is the cosine), optional device filter, top 5.
-5. **Answer:** `ask_agentic.py` (the model gets the `search` tool and loops until it answers, capped at 10 turns) is the main entry point. `ask.py` (plain RAG: one search, one model call) is kept for comparison.
+5. **Answer:** `ask_agentic.py` (the model gets the `search` tool and loops until it answers, capped at 10 turns) is the main entry point, from the command line or through `web.py`. `ask.py` (plain RAG: one search, one model call) is kept for comparison.
+
+Web page: `.venv/bin/python web.py`, then open http://localhost:5001. `web/index.html` is a single static page; it posts the question to `/ask` and renders the JSON. Questions are stand-alone (no follow-ups) and the page waits for the whole answer (no streaming).
 
 Run `index.py` once, and again whenever a manual is added or `MANUALS` changes. Each entry point prints token counts and an approximate cost.
 
-The query side (`search.py`, `ask.py`, `ask_agentic.py`) never imports the extraction side (`extract.py`, `ocr.py`); they meet only through the files in `index/`. Code both sides need, such as citation labels, goes in a dependency-free module (`citation.py`).
+The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports the extraction side (`extract.py`, `ocr.py`); they meet only through the files in `index/`. Code both sides need, such as citation labels, goes in a dependency-free module (`citation.py`).
 
 ## Corpus state
 
