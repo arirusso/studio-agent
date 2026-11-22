@@ -30,6 +30,8 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 
 Retrieval eval: `.venv/bin/python eval.py` scores plain `search()` against `eval/questions.json` (hit@k and recall@k per question kind; the gold pages may be incomplete, so scores are a lower bound). `--agent` scores every search the agent makes instead (costs money, varies between runs). Use it to judge any change to extraction, chunking, search or prompts.
 
+Tests: `.venv/bin/pip install -r requirements-dev.txt`, then `.venv/bin/python -m pytest`. They need no API key and no manuals, and CI (`.github/workflows/tests.yml`) runs them on every PR and every push to `main`. So far they cover only the modules with no outside dependencies (`citation.py`, `chunk.py`); backfilling the rest is phase 2 item 3 in `BACKLOG.md`.
+
 Web page: `.venv/bin/python web.py`, then open http://localhost:5001. `web/index.html` is a single static page; it posts the question to `/ask` and renders the JSON. Questions are stand-alone (no follow-ups) and the page waits for the whole answer (no streaming).
 
 Run `index.py` once, and again whenever a manual is added or `MANUALS` changes. Each entry point prints token counts and an approximate cost.
