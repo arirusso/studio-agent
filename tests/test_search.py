@@ -62,6 +62,14 @@ def test_device_filter_puts_that_device_first(fake_index, monkeypatch):
     assert [(r["device"], r["page"]) for r in results] == [("SR-16", 3), ("SR-16", 1)]
 
 
+def test_device_filter_never_pads_with_other_devices(fake_index, monkeypatch):
+    # SR-16 has 2 chunks and k is 5: only those 2 may come back. (Before the fix,
+    # the MX822 chunk filled a slot with a score of -inf.)
+    use_query_vector(monkeypatch, [0.6, 0.8, 0])
+    results = search.search("anything", device="SR-16")
+    assert [(r["device"], r["page"]) for r in results] == [("SR-16", 3), ("SR-16", 1)]
+
+
 def test_unknown_device_is_an_error_naming_the_known_ones(fake_index):
     with pytest.raises(ValueError, match="MX822, SR-16"):
         search.search("anything", device="Jupiter-8")

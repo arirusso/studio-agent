@@ -63,6 +63,9 @@ def search(query, device=None, k=5):
 
     # argsort gives row numbers ordered by score, lowest first; [::-1] reverses.
     best = np.argsort(scores)[::-1][:k]
+    # A device with fewer than k chunks would otherwise be padded out with other
+    # devices' chunks scored -inf (which also isn't valid JSON for the web page).
+    best = [i for i in best if scores[i] > -np.inf]
     # {**d, "score": x} copies dict d and adds a key, like d.merge(score: x) in Ruby.
     return [{**chunks[i], "score": float(scores[i])} for i in best]
 
