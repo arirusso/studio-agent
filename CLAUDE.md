@@ -13,7 +13,8 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 - **API:** the Responses API, not Chat Completions (the `gpt-6-luna` model page says Chat Completions supports function calling only with reasoning off).
 - **Vector storage:** local. A NumPy array (`index/vectors.npy`) with brute-force cosine similarity; chunk text and tags in `index/chunks.json` in the same row order. All access goes through `search(query, device=None)` in `search.py`, so the store can be swapped (pgvector is on the backlog).
 - **Source types:** `extract()` dispatches on the source. A PDF is read with PyMuPDF, plain `page.get_text()`, one record per page. A folder is read as Markdown (a docs site's source, such as a git clone), one record per `.md` file, with the file's path as its "page". Web manuals with no Markdown source can be printed to PDF from a browser.
-- **PDF weaknesses:** tables come out column by column (row relationships lost), and two-column pages can interleave lines. Markdown tables keep their rows. AGPL licence (PyMuPDF).
+- **PDF weaknesses:** tables come out column by column (row relationships lost), and two-column pages can interleave lines. Markdown tables keep their rows.
+- **Licence:** AGPL-3.0 (`LICENSE`), because PyMuPDF is AGPL. New dependencies must be compatible with it (permissive licences, LGPL, MPL, GPL-3.0 and AGPL-3.0 are; GPL-2.0-only is not).
 - **OCR:** scans listed in `NEEDS_OCR` in `extract.py` are read from an OCR'd copy made by `ocr.py` (ocrmypdf with Tesseract, `force_ocr` so garbage text layers are replaced). The list is kept by hand because a garbage text layer can't be told from a good one by checking for text. Copies are cached in `ocr/` (git-ignored, large) and redone only when the original is newer. `ocr_pdf(src) -> path` is the only interface, so another OCR method could replace it.
 - **Citations use PDF page numbers**, which match a PDF viewer's "Go to Page", not printed page numbers (SR-16: printed 37 is PDF page 41).
 - **`docs/`, `ocr/` and `index/` are git-ignored.** Manuals are copyrighted and large; the OCR copies and the index are rebuilt from them.
@@ -26,6 +27,8 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 3. **Embed** (`index.py`): each chunk with a `"<device> manual, page N:"` (or `"section <name>:"`) header in front; only the vector sees the header.
 4. **Search** (`search.py`): embed the query, dot product against all rows (the vectors have length 1, so that is the cosine), optional device filter, top 5.
 5. **Answer:** `ask_agentic.py` (the model gets the `search` tool and loops until it answers, capped at 10 turns) is the main entry point, from the command line or through `web.py`. `ask.py` (plain RAG: one search, one model call) is kept for comparison.
+
+Retrieval eval: `.venv/bin/python eval.py` scores plain `search()` against `eval/questions.json` (hit@k and recall@k per question kind; the gold pages may be incomplete, so scores are a lower bound). `--agent` scores every search the agent makes instead (costs money, varies between runs). Use it to judge any change to extraction, chunking, search or prompts.
 
 Web page: `.venv/bin/python web.py`, then open http://localhost:5001. `web/index.html` is a single static page; it posts the question to `/ask` and renders the JSON. Questions are stand-alone (no follow-ups) and the page waits for the whole answer (no streaming).
 
@@ -46,7 +49,7 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 
 The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
 
-New manuals are added in reviewed batches; see phase 2 in `BACKLOG.md`.
+Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. An `add` command is planned (phase 4 in `BACKLOG.md`).
 
 ## Secrets and cost
 
