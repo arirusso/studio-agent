@@ -51,12 +51,22 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 
 The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
 
-Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. An `add` command is planned (phase 4 in `BACKLOG.md`).
+Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. This is being replaced by a studio folder where dropping a file in is enough (phase 2 item 4 in `BACKLOG.md`). Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
 
 ## Secrets and cost
 
 - The API key is read from the `OPENAI_API_KEY` environment variable. Never commit it or print it.
 - Re-indexing the current corpus costs about half a cent (OCR is cached, and free). An agentic question on `gpt-6-luna` costs about $0.001 to $0.004, depending on how many turns it takes.
+
+## Workflow
+
+Changes reach `main` only through pull requests; nothing is pushed to `main` directly.
+
+1. One PR per backlog build step, small enough to review in about 15 minutes. Work on a branch (a worktree per task when run from Claude Code).
+2. The PR description has: what changed and why; how it was checked (test output, and eval scores when retrieval or prompts change); what to look at closely; anything left undone.
+3. Commits written by Claude Code carry a `Co-Authored-By: Claude` trailer.
+4. The maintainer reviews and merges. Review comments are answered with new commits on the same branch.
+5. Once tests exist (backlog phase 2 items 2 and 3), every PR keeps them passing and adds tests for what it changes.
 
 ## Backlog
 

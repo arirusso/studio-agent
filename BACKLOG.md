@@ -2,6 +2,8 @@
 
 Phases run in order; each is done one step at a time. The "Other improvements" are unordered and can slot in when useful.
 
+**Audience (decided Nov 22, 2026):** for now, musicians who code: comfortable installing a Python tool and using a terminal. Later, musicians who don't. Choices made now shouldn't block that: everyday use (adding manuals, asking, rebuilding) should never need a hand-edited file or knowledge of the internals, so the same design can later be driven from Finder and the web page alone.
+
 Each item is tagged with the rung it sits on in the usual order of fixes for an LLM application. Each rung solves a different problem, and the rule is to use the lowest rung that solves it:
 
 1. **Prompting:** clearer instructions and examples. Costs almost nothing.
@@ -25,57 +27,78 @@ Three scans are already in `docs/` (QuadraVerb, Jupiter-6, Akai XR10), so this c
 Make the project something others can install, point at their own manuals, and contribute to. The repo stays private until the last step.
 
 1. **Licence (done Nov 22, 2026): AGPL-3.0**, in `LICENSE`. PyMuPDF is AGPL-3.0, so keeping it made the project AGPL. AGPL also means anyone running a modified version as a service must offer its source. The other dependencies are permissive: ocrmypdf (MPL-2.0), Flask, NumPy, openai. Ghostscript (AGPL) is run by ocrmypdf as a separate program. If a permissive licence is ever wanted, pypdfium2 (Apache-2.0 or BSD-3, already installed with ocrmypdf) could replace PyMuPDF, checked with the eval. Relicensing then needs every contributor's consent.
-2. **Separate code from user data.** `MANUALS`, `NEEDS_OCR` and `eval/questions.json` describe one studio and are hard-coded. Move them to a per-user config file (for example `studio.toml`) and a data folder holding `docs/`, `ocr/`, `index/` and the eval questions, outside the repo by default.
-3. **Packaging.** `pyproject.toml` and one `studio-agent` command with subcommands (`index`, `ask`, `web`, `eval`), installable with `pipx` or `uv`. OCR is an optional extra, since it needs Tesseract and Ghostscript. Put the OpenAI calls behind one small interface (embed, respond with tools), so other providers can be added later. The name `studio-agent` is free on PyPI. Declare the licence in `pyproject.toml` (SPDX `AGPL-3.0-only` or `AGPL-3.0-or-later`; decide then).
-4. **Tests and CI without an API key or manuals.** Fake the OpenAI calls. Use a small sample manual that can be published (written for the project, or under an open licence), with a public eval question set for it.
-5. **README, CONTRIBUTING, LICENSE.** Install, adding your own manuals, where the key goes, cost, and why manuals are never committed (copyright).
-6. **Make the repo public.** Last. Check the history for anything that shouldn't be public first.
+2. **CI.** GitHub Actions on every PR and every push to `main`: install the dependencies on Python 3.14, check every file compiles, run `pytest`. Starts with tests for the modules that have no outside dependencies (`citation.py`, `chunk.py`), so the pipeline is green and real from the start. OCR tests later need Tesseract in the CI image, or are skipped when it's missing.
+3. **Backfill automated tests**, so they run in CI. Before the refactor in item 4, so it and every later PR have a check that runs without an API key or the real manuals. A short sample manual written for the project (a made-up device, a few pages, so the right answers are known; none of the real manuals can be published, and even the MIDIHub docs repo has no licence); the OpenAI calls faked (deterministic stand-in embeddings, scripted model replies for the agent loop). Tests: extract and chunk the sample manual with page numbers kept, index it and get the expected page back from `search`, the device filter, and one agent loop that calls `search` and then answers. Needs one change first: `search.py` creates its OpenAI client and loads the index when imported, so nothing that imports it can be tested without a key and an index. Load both on first use instead.
+4. **Separate code from user data: the folder is the config.** `MANUALS`, `NEEDS_OCR` and `eval/questions.json` describe one studio and are hard-coded. Design (decided Nov 22, 2026):
+   - **Studio folder: `~/Studio Agent`** (or `$STUDIO_AGENT_HOME`, for testing and for a second studio). Visible in Finder, and it holds only what the user touches: `Manuals/` now, later `Notes/` and the connection list. No config files in it.
+   - **Convention over configuration:** every PDF and every Markdown folder in `Manuals/` is a manual, and its file or folder name (without the extension) is the device name: `Manuals/SR-16.pdf` is "SR-16". A manual kept elsewhere can be linked into `Manuals/` (a Finder alias needs checking; a symlink works).
+   - **OCR is automatic:** a PDF whose text fails the text-quality check (share of dictionary words, which caught the QuadraVerb's garbage layer that "has text" would have passed) goes through OCR. Users never need to know OCR exists. If the OCR tools aren't installed, warn and index the text as it is.
+   - **App state out of sight:** the OCR cache, the index and settings go in the OS's application-data folder (`~/Library/Application Support/Studio Agent` on macOS), found with `platformdirs` (MIT) so Windows and Linux work later. Not the Caches folder: macOS may clear it, and rebuilding means minutes of OCR and a few cents of embeddings.
+   - **Exceptions** (a device name the file name can't express, forcing OCR on or off) are settings, keyed by file name: a file in the application-data folder for now, the settings page later (phase 3).
+   - **Incremental `index`:** a manifest records each manual's size, modification time, content hash and OCR decision. A run processes only added or changed manuals and drops removed ones. The OCR cache is keyed by device, not file name.
+   - **Staleness check:** `ask` and the web page compare `Manuals/` with the manifest and say when the index is out of date. Rebuilding is opt-in (a flag, or a button), since OCR of a scan takes minutes.
+   - **Eval questions** are a developer tool: `eval.py` takes a questions file as an argument, defaulting to a public question set for the sample manual (item 3).
+   - Open: where the word list for the quality check comes from (macOS has `/usr/share/dict/words`; not every Linux does, so probably ship a small list).
 
-## Phase 3: answer quality [rungs 1–2]
+   Build steps: (1) `studio.py`, which finds the folders and lists manuals with their device names and exceptions; (2) the automatic OCR decision, checked to pick exactly the three scans; (3) switch `extract.py`, `ocr.py`, `config.py` and `eval.py` to it; (4) move the existing studio's data into place and confirm the eval scores are unchanged; (5) incremental index; (6) staleness check; (7) docs.
+5. **Packaging.** `pyproject.toml` and one `studio-agent` command with subcommands (`index`, `ask`, `web`, `eval`), installable with `pipx` or `uv`. OCR is an optional extra, since it needs Tesseract and Ghostscript. Put the OpenAI calls behind one small interface (embed, respond with tools), so other providers can be added later. The name `studio-agent` is free on PyPI. Declare the licence in `pyproject.toml` (SPDX `AGPL-3.0-only` or `AGPL-3.0-or-later`; decide then).
+6. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 3. Cover where the key goes, cost, and why manuals are never committed (copyright).
+7. **Make the repo public.** Last. Check the history for anything that shouldn't be public first (checked Nov 22, 2026: no manual was ever committed).
+
+## Phase 3: musician-friendly release (macOS first)
+
+1. **The web page as the main interface.** Besides asking: the list of indexed manuals, whether the index is out of date, a Rebuild button with progress (OCR is slow), and adding manuals (drop files on the page, or a button that opens `Manuals/` in Finder).
+2. **Settings page.** Paste the API key once; store it in the macOS Keychain (the `keyring` library) rather than a plain file. `OPENAI_API_KEY` in the environment still wins, for developers. Also the exceptions from phase 2 and the default model.
+3. **A musician-friendly command line.** One `studio-agent` command with plain-language subcommands and output: `ask "…"`, `index` (or `rebuild`), `web` (starts the page and opens the browser), `open` (opens `~/Studio Agent` in Finder), `status` (manuals found, index up to date, key set). Errors say what to do next ("No manuals yet: drop PDFs into ~/Studio Agent/Manuals"), never a Python traceback. Builds on the folder layout from phase 2 item 4 and the packaging from item 5.
+4. **Install guide for non-coders.** Step by step, with screenshots, including getting an OpenAI key, setting a spending limit, and what a question costs.
+5. **Local models through Ollama, no account needed.** No key and no bill, and data stays on the machine. Costs: a fairly recent Mac, a multi-gigabyte model download, and likely weaker answers than `gpt-6-luna`; measure the gap with the eval. Needs the provider interface from phase 2.
+
+## Phase 4: answer quality [rungs 1–2]
 
 1. **Prompt tuning [1].** The prompts in `ask.py` and `ask_agentic.py` are short and were never tuned. Change them one at a time and measure each change with the eval: how to cite, when to say the manuals don't cover something, how to search for a question about two devices.
 2. **Dedupe results by page [2].** Overlapping chunks from the same page take several of the top 5 slots. Keep the best chunk per page, or fetch more and dedupe. Measure with the eval.
 
-## Phase 4: adding sources [rung 2]
+## Phase 5: more kinds of source [rung 2]
 
-1. **An `add` command and docs for adding a manual:** copy or link the file into the data folder, detect whether it needs OCR (text-quality check), and add it to the config. Possibly a community catalogue of manual URLs (never the files).
-2. **Web manuals.** If the docs site's source is on GitHub (Markdown), clone it, as with the MIDIHub. A single web page can be printed to PDF from a browser. Otherwise an **HTML extractor**: many eurorack manuals are web pages, not PDFs. Needs a decision on what "page" means in a citation for a web manual (section heading or anchor, probably) and on saving a local copy so the index can be rebuilt offline.
-3. **User notes as a source.** Facts the manuals don't cover, written by the owner: for example the Jupiter-6's MIDI channel behaviour, which its owner's manual doesn't give (its MIDI section is four lines), or how a device is set up in this studio. Likely shape: one Markdown file per device in a `notes/` folder, named after the device in the config, read by the existing Markdown extractor. Citations must say the source is notes, not a manual (for example [Jupiter-6 notes]), and the prompt should tell the agent the difference, so a claim from notes is never presented as the manufacturer's. Notes live in the user's data folder.
+1. **Web manuals.** If the docs site's source is on GitHub (Markdown), clone it into `Manuals/`, as with the MIDIHub; non-coders need a way that doesn't involve git. A single web page can be printed to PDF from a browser. Otherwise an **HTML extractor**: many eurorack manuals are web pages, not PDFs. Needs a decision on what "page" means in a citation for a web manual (section heading or anchor, probably) and on saving a local copy so the index can be rebuilt offline.
+2. **User notes as a source.** Facts the manuals don't cover, written by the owner: for example the Jupiter-6's MIDI channel behaviour, which its owner's manual doesn't give (its MIDI section is four lines), or how a device is set up in this studio. Likely shape: one Markdown or plain-text file per device in `Notes/`, named after the device, read by the existing Markdown extractor; possibly edited from the web page. Citations must say the source is notes, not a manual (for example [Jupiter-6 notes]), and the prompt should tell the agent the difference, so a claim from notes is never presented as the manufacturer's.
+3. **A community catalogue of manual URLs** (never the files), so users can find the official manual for their gear.
 
-## Phase 5: connections [rung 3a]
+## Phase 6: connections [rung 3a]
 
 What is actually patched to what is specific to each studio; no manual says it.
 
-1. A structured connection list (a file in the user's data folder): from device and port, to device and port, signal type (audio, MIDI, CV/gate, clock, USB).
+1. A structured connection list in the studio folder: from device and port, to device and port, signal type (audio, MIDI, CV/gate, clock, USB). Edited from the web page for non-coders.
 2. A schematic generated from that list with plain code (Graphviz or Mermaid), no model involved.
 3. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
-4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one command.
+4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
 
-The connection list uses the same device names as the config, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Graphviz is the likely choice over Mermaid for a graph this dense, and because it can draw individual ports.
+The connection list uses the same device names as `Manuals/`, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Graphviz is the likely choice over Mermaid for a graph this dense, and because it can draw individual ports.
 
-## Phase 6: live data and actions [rungs 3b, 3c]
+## Phase 7: live data and actions [rungs 3b, 3c]
 
 1. **Live data [3b].** A tool that lists the MIDI ports the computer can see right now (for example with `mido`), so "is the BeatStep connected?" is answered from fact rather than from the connection list. Later, MIDI identity requests to ask a device what it is.
 2. **Acting [3c].** A tool that sends MIDI to a device: set a receive channel, recall a MIDIHub preset, send a program change. The first point where the agent changes something outside itself, so every send needs the user's confirmation, with the exact message shown. Start with one device and one harmless message type.
 
-## Phase 7: fine-tuning [rung 4]
+## Phase 8: fine-tuning [rung 4]
 
 Only worth doing for a behaviour problem the lower rungs can't fix; the eval decides whether there is one.
 
 - **Distillation:** record agent runs from the larger model, train the smaller one to search and cite the same way, and compare the two with the eval. Check whether the provider offers fine-tuning for the small model first.
-- A model fine-tuned in one person's provider account can't be shared, which conflicts with open source. The shareable route is LoRA on an open-weight model served locally, which needs the other-providers item below first.
+- A model fine-tuned in one person's provider account can't be shared, which conflicts with open source. The shareable route is LoRA on an open-weight model served locally through Ollama (phase 3).
 
 ## Other improvements
 
-- **Other model providers.** Local models through Ollama (free, and data stays on the machine). Needs the provider interface from Phase 2.
-- **Device categories.** A category (eurorack, pedal, synth, audio, and so on) per manual in the config, and possibly a `category` filter on `search`. Decide once a corpus is large enough that searches across all manuals return noise from the wrong kind of gear.
+- **Packaged Mac app.** Python, Tesseract and Ghostscript bundled, so installing is a download and a double-click, and launching opens the web page. Much friendlier than the install guide, and real work (signing and notarization included). Ghostscript's AGPL is compatible now that the project is AGPL.
+- **Device categories.** A category (eurorack, pedal, synth, audio, and so on) per manual, possibly from subfolders of `Manuals/`, and possibly a `category` filter on `search`. Decide once a corpus is large enough that searches across all manuals return noise from the wrong kind of gear.
+- **Windows and Linux.** `platformdirs` covers the folders; the OCR tools and the packaged app are the work.
 - **Better table extraction (low priority).** Plain PDF text extraction reads tables column by column, so it loses which cell belongs to which row (for example the SR-16 troubleshooting chart, PDF page 70). Markdown sources don't have this problem. It would be a step on each page before chunking, cached like OCR. In order of preference:
   1. A table finder (PyMuPDF's `find_tables()`, or pdfplumber): rebuilds rows from word positions. Free and deterministic, and can't invent anything, but works best on ruled tables.
   2. For pages where that fails, send the page *image* (not the extracted text, which has already lost the pairing) to a vision model and ask for the table as Markdown. Risk: a wrong pairing goes into the index and is cited as the manual. Guard: every word in the output must appear in the page's original text, or the page falls back to plain text. This catches made-up words, not wrong pairings.
   3. For two or three tables that matter, hand-written corrections that take the place of those pages. Not repeatable at scale.
 
   Use the retrieval eval to check whether it actually improves answers.
-- **Switch the vector store from NumPy to Postgres with pgvector (low priority).** It adds a database server to every install, and the NumPy store needing no setup is a strength for a tool people download. Worth it only for corpora far larger than a studio's manuals. The change should stay inside `search(query, device=None)`.
+- **Switch the vector store from NumPy to Postgres with pgvector (low priority).** It would add a database server to every install, and the NumPy store needing no setup is a strength for a tool musicians download. Worth it only for corpora far larger than a studio's manuals. The change should stay inside `search(query, device=None)`.
 
 ## Done
 
