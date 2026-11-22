@@ -9,6 +9,7 @@ Run on its own to inspect results:
 """
 import argparse
 import json
+from functools import cache
 
 import numpy as np
 from openai import OpenAI
@@ -16,43 +17,60 @@ from openai import OpenAI
 from citation import location
 from config import CHUNKS_FILE, EMBED_MODEL, VECTORS_FILE
 
-# Loaded once, when this module is first imported.
-VECTORS = np.load(VECTORS_FILE)                # shape (265, 1536)
-CHUNKS = json.loads(CHUNKS_FILE.read_text())   # 265 dicts, same order as the rows
-DEVICES = sorted({c["device"] for c in CHUNKS})  # {...} is a set: unique names
+# Nothing is loaded when this module is imported, so code that imports it (and
+# the tests) needs neither an index on disk nor an API key until it searches.
+# @cache runs a function once and returns the same result on every later call,
+# like @index ||= ... in Ruby. Tests replace these functions with fakes.
 
-client = OpenAI()
+
+@cache
+def index():
+    """The vectors (one row per chunk) and the chunks, in the same row order."""
+    vectors = np.load(VECTORS_FILE)                # shape (number of chunks, 1536)
+    chunks = json.loads(CHUNKS_FILE.read_text())   # one dict per row
+    return vectors, chunks
+
+
+@cache
+def client():
+    return OpenAI()
+
+
+def devices():
+    """The device names in the index, sorted."""
+    return sorted({c["device"] for c in index()[1]})  # {...} is a set: unique names
 
 
 def search(query, device=None, k=5):
     """Return the k chunks most similar to the query, best first, with scores."""
-    if device is not None and device not in DEVICES:
-        raise ValueError(f"Unknown device {device!r}. Known devices: {', '.join(DEVICES)}")
+    vectors, chunks = index()
+    if device is not None and device not in devices():
+        raise ValueError(f"Unknown device {device!r}. Known devices: {', '.join(devices())}")
 
-    response = client.embeddings.create(model=EMBED_MODEL, input=query)
+    response = client().embeddings.create(model=EMBED_MODEL, input=query)
     q = np.array(response.data[0].embedding, dtype=np.float32)  # shape (1536,)
 
-    # Cosine similarity, for all 265 chunks at once. Cosine similarity is the
+    # Cosine similarity, for all chunks at once. Cosine similarity is the
     # dot product divided by both vectors' lengths, and OpenAI's vectors all
     # have length 1, so the dot product alone is the cosine. "@" is matrix
-    # multiplication: (265 x 1536) @ (1536,) gives 265 scores.
-    scores = VECTORS @ q
+    # multiplication: (n x 1536) @ (1536,) gives n scores, one per chunk.
+    scores = vectors @ q
 
     if device is not None:
         # Rule out other devices' chunks by giving them the lowest possible score.
-        other = np.array([c["device"] != device for c in CHUNKS])
+        other = np.array([c["device"] != device for c in chunks])
         scores[other] = -np.inf
 
     # argsort gives row numbers ordered by score, lowest first; [::-1] reverses.
     best = np.argsort(scores)[::-1][:k]
     # {**d, "score": x} copies dict d and adds a key, like d.merge(score: x) in Ruby.
-    return [{**CHUNKS[i], "score": float(scores[i])} for i in best]
+    return [{**chunks[i], "score": float(scores[i])} for i in best]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Search the manual index.")
     parser.add_argument("query")
-    parser.add_argument("--device", choices=DEVICES)
+    parser.add_argument("--device", choices=devices())
     parser.add_argument("-k", type=int, default=5, help="number of results")
     args = parser.parse_args()
 

@@ -19,7 +19,7 @@ from openai import OpenAI
 from ask import format_excerpts
 from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from search import DEVICES, search
+from search import devices, search
 
 MAX_TURNS = 10
 
@@ -37,15 +37,16 @@ Use the search tool to find excerpts. You can search as many times as you need.
 # The tool as the model sees it. The device list comes from the index, so the
 # model can only pass a name that exists (testing showed it will
 # otherwise invent one). Strict mode needs every field in "required"; an
-# optional field is expressed as "a value or null".
-TOOLS = [
-    {
+# optional field is expressed as "a value or null". A function rather than a
+# constant, so the index is read when a question is asked, not on import.
+def tools():
+    return [{
         "type": "function",
         "name": "search",
         "description": (
             "Search the indexed equipment manuals. Returns the 5 most relevant excerpts, "
             "each labelled with its device and page. "
-            f"Indexed devices: {', '.join(DEVICES)}."
+            f"Indexed devices: {', '.join(devices())}."
         ),
         "strict": True,
         "parameters": {
@@ -54,15 +55,14 @@ TOOLS = [
                 "query": {"type": "string", "description": "What to look for."},
                 "device": {
                     "type": ["string", "null"],
-                    "enum": DEVICES + [None],
+                    "enum": devices() + [None],
                     "description": "Search only this device's manual, or null for all.",
                 },
             },
             "required": ["query", "device"],
             "additionalProperties": False,
         },
-    }
-]
+    }]
 
 
 def run_search(args):
@@ -89,6 +89,7 @@ def ask_agentic(question, model=DEFAULT_CHAT_MODEL, log=lambda line: None):
       tokens_in, tokens_out, cost
     """
     client = OpenAI()
+    tool_list = tools()
     history = [{"role": "user", "content": question}]  # resent in full every turn
     searches = []
     tokens_in = tokens_out = 0
@@ -96,7 +97,7 @@ def ask_agentic(question, model=DEFAULT_CHAT_MODEL, log=lambda line: None):
 
     for turn in range(1, MAX_TURNS + 1):
         response = client.responses.create(
-            model=model, instructions=INSTRUCTIONS, tools=TOOLS, input=history
+            model=model, instructions=INSTRUCTIONS, tools=tool_list, input=history
         )
         u = response.usage
         tokens_in += u.input_tokens
