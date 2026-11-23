@@ -4,28 +4,10 @@ The embeddings are fake (see fakes.py): they match words, not meaning. So these
 tests check that the pieces fit together and every result keeps its page; they
 don't check how good retrieval is, which is the eval's job.
 """
-import numpy as np
-import pytest
-
 import search
-from chunk import chunk
 from citation import location
-from extract import extract
-from index import embed, embedding_text
 
-from fakes import FakeOpenAI
 from fixtures.sample_manual import DEVICE
-
-
-@pytest.fixture
-def sample_index(sample_pdf, sample_markdown, monkeypatch):
-    """Index both sample manuals with fake embeddings, and point search() at the result."""
-    client = FakeOpenAI()
-    chunks = chunk(extract(sample_pdf, DEVICE) + extract(sample_markdown, "TT-1 docs"))
-    vectors, tokens = embed(client, [embedding_text(c) for c in chunks])
-    monkeypatch.setattr(search, "index", lambda: (np.array(vectors, dtype=np.float32), chunks))
-    monkeypatch.setattr(search, "client", lambda: client)
-    return chunks, tokens
 
 
 def top(query, device=None):
