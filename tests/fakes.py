@@ -1,5 +1,6 @@
 """Stand-ins for the OpenAI client, so tests need no API key and cost nothing."""
 import hashlib
+import json
 import math
 import re
 from types import SimpleNamespace
@@ -37,3 +38,40 @@ class FakeOpenAI:
             data=[SimpleNamespace(embedding=fake_embedding(t)) for t in texts],
             usage=SimpleNamespace(total_tokens=sum(len(t.split()) for t in texts)),
         )
+
+
+class ScriptedModel:
+    """Answers responses.create() like OpenAI() does, with replies written in advance.
+
+    Each reply is a list of output items, made with search_call() and message().
+    A reply with a search_call in it asks the loop to run a search; a reply
+    with only a message is a final answer. Once the script runs out, the last
+    reply is repeated (useful for a model that never stops searching).
+    """
+
+    def __init__(self, *replies, tokens_in=100, tokens_out=10):
+        self.replies = list(replies)
+        self.usage = SimpleNamespace(input_tokens=tokens_in, output_tokens=tokens_out)
+        self.inputs = []  # what each call sent: one list of history items per call
+        self.responses = SimpleNamespace(create=self._create)
+
+    def _create(self, model, instructions, tools, input):
+        # list(input) copies it: the loop keeps adding to the same history list,
+        # so storing the list itself would show only its final state.
+        self.inputs.append(list(input))
+        output = self.replies[min(len(self.inputs), len(self.replies)) - 1]
+        # output_text is the SDK's shortcut: all the message text joined together.
+        text = "".join(part.text for item in output if item.type == "message" for part in item.content)
+        return SimpleNamespace(output=output, output_text=text, usage=self.usage)
+
+
+def search_call(query, device=None, call_id="call_1"):
+    """An output item asking for search(query, device). Arguments arrive as a JSON string."""
+    return SimpleNamespace(type="function_call", name="search", call_id=call_id,
+                           arguments=json.dumps({"query": query, "device": device}))
+
+
+def message(text):
+    """An output item with plain text: the model's answer."""
+    return SimpleNamespace(type="message", role="assistant",
+                           content=[SimpleNamespace(type="output_text", text=text)])

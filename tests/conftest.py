@@ -2,9 +2,16 @@
 # are available to every test by naming them as a parameter.
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from fixtures.sample_manual import build_pdf
+import search
+from chunk import chunk
+from extract import extract
+from index import embed, embedding_text
+
+from fakes import FakeOpenAI
+from fixtures.sample_manual import DEVICE, build_pdf
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -17,3 +24,14 @@ def sample_pdf(tmp_path_factory):
 @pytest.fixture
 def sample_markdown():
     return FIXTURES / "sample-markdown"
+
+
+@pytest.fixture
+def sample_index(sample_pdf, sample_markdown, monkeypatch):
+    """Index both sample manuals with fake embeddings, and point search() at the result."""
+    client = FakeOpenAI()
+    chunks = chunk(extract(sample_pdf, DEVICE) + extract(sample_markdown, "TT-1 docs"))
+    vectors, tokens = embed(client, [embedding_text(c) for c in chunks])
+    monkeypatch.setattr(search, "index", lambda: (np.array(vectors, dtype=np.float32), chunks))
+    monkeypatch.setattr(search, "client", lambda: client)
+    return chunks, tokens
