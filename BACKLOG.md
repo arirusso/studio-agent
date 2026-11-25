@@ -68,12 +68,12 @@ Make the project something others can install, point at their own manuals, and c
 
 What is actually patched to what is specific to each studio; no manual says it.
 
-1. A structured connection list in the studio folder: from device and port, to device and port, signal type (audio, MIDI, CV/gate, clock, USB). Edited from the web page for non-coders.
-2. A schematic generated from that list with plain code (Graphviz or Mermaid), no model involved.
+1. A connection list in the studio folder, in the patchlist format (a separate project, arirusso/patchlist): a YAML file with `devices` and `connections`, which a normaliser expands to nets. Connections carry no signal type: what a cable carries is a property of the jack, from a device library later and from `search` over the manual until then. Coders may edit it by hand, but everyday use never needs to: the web page's form and the agent write it.
+2. A schematic generated from the list's nets with plain code, no model involved. The drawing tool is open (Mermaid renders on GitHub and in Obsidian; Graphviz draws individual ports and copes better with a dense graph).
 3. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
 4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
 
-The connection list uses the same device names as `Manuals/`, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Graphviz is the likely choice over Mermaid for a graph this dense, and because it can draw individual ports.
+The connection list's device keys are the same names as in `Manuals/`, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
 
 ## Phase 7: live data and actions [rungs 3b, 3c]
 
