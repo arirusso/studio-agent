@@ -68,12 +68,19 @@ Make the project something others can install, point at their own manuals, and c
 
 What is actually patched to what is specific to each studio; no manual says it.
 
-1. A structured connection list in the studio folder: from device and port, to device and port, signal type (audio, MIDI, CV/gate, clock, USB). Edited from the web page for non-coders.
-2. A schematic generated from that list with plain code (Graphviz or Mermaid), no model involved.
-3. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
-4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
+1. A connection list in the studio folder, in the patchlist format (a separate project, arirusso/patchlist): a YAML file with `devices` and `connections`, which a normaliser expands to nets. Connections carry no signal type: what a cable carries is a property of the jack, from a device library later and from `search` over the manual until then. studio-agent prescribes the file, not how it gets written: a person can describe their wiring to any chat agent (one with studio-agent's MCP server, phase 3 item 6, can also check jack names against the manuals), a form can write it later, and coders can edit it by hand.
+2. **A manual mapping file** beside the connection list: which manual in `Manuals/` goes with each device. Needed because manual file names are the user's choice, spellings differ ("Beatstep Pro"), and one manual can cover a family of models. Again the file is prescribed, not the process: the agent that writes the connection list is the natural one to propose matches and ask about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) as devices or manuals are added. studio-agent's part:
+   1. Document the format, short enough that any chat agent can write it from the docs.
+   2. Read it to turn a device into the manual name that `search(device=...)` takes.
+   3. Fill gaps with plain matching (names equal ignoring case, spaces and hyphens), for manuals dropped in without anyone updating the mapping.
+   4. Report what's still missing: devices with no manual, manuals no device uses, entries naming a device or file that no longer exists (a rename on either side breaks the link).
 
-The connection list uses the same device names as `Manuals/`, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Graphviz is the likely choice over Mermaid for a graph this dense, and because it can draw individual ports.
+   Open: what the mapping is keyed by. The device key (one entry per unit; handles two units of one model with different manual versions; breaks when a key is renamed) or the model (one entry per model; survives key renames; can't tell mk1 from mk2 unless the model string does). Writing a real studio's files first should settle it.
+3. A schematic generated from the list's nets with plain code, no model involved. The drawing tool is open (Mermaid renders on GitHub and in Obsidian; Graphviz draws individual ports and copes better with a dense graph).
+4. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
+5. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
+
+The `connections` tool returns each device's key and its manual's name from the mapping, so the agent can pass that to `search(device=...)`. Gear with no manual (the computer, a patchbay) can still appear in the list. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
 
 ## Phase 7: live data and actions [rungs 3b, 3c]
 
