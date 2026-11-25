@@ -52,6 +52,12 @@ Make the project something others can install, point at their own manuals, and c
 3. **A musician-friendly command line.** One `studio-agent` command with plain-language subcommands and output: `ask "…"`, `index` (or `rebuild`), `web` (starts the page and opens the browser), `open` (opens `~/Studio Agent` in Finder), `status` (manuals found, index up to date, key set). Errors say what to do next ("No manuals yet: drop PDFs into ~/Studio Agent/Manuals"), never a Python traceback. Builds on the folder layout from phase 2 item 4 and the packaging from item 5.
 4. **Install guide for non-coders.** Step by step, with screenshots, including getting an OpenAI key, setting a spending limit, and what a question costs.
 5. **Local models through Ollama, no account needed.** No key and no bill, and data stays on the machine. Costs: a fairly recent Mac, a multi-gigabyte model download, and likely weaker answers than `gpt-6-luna`; measure the gap with the eval. Needs the provider interface from phase 2.
+6. **Conversation: follow-up questions.** Today each question stands alone. The agent loop already resends a growing history within one question; this keeps it across questions. Three PRs:
+   1. `ask_agentic(question, history=None)` returns the updated history, plus a CLI REPL that keeps it until you quit. Keep only earlier questions and answers, not their search results: each search adds about 2,500 tokens, so keeping everything makes every turn resend tens of thousands of tokens and eventually hits the context ceiling. The answers carry citations, and the model can search again. Test with `ScriptedModel`: the second call holds the first question and answer, not its excerpts.
+   2. The web page keeps the history in the browser and sends it with each question, so the server stays stateless. Rejected: a server-side session (state to manage, lost on restart) and OpenAI's `previous_response_id` (the whole context is still billed and can't be trimmed).
+   3. Streaming the answer, so a chat doesn't sit silent for ten seconds a turn.
+
+   The eval stays stand-alone; follow-up questions in it come later. It is also a prerequisite for studio-agent ever helping to write the connection list (phase 6), which takes many turns.
 
 ## Phase 4: answer quality [rungs 1–2]
 
