@@ -69,11 +69,18 @@ Make the project something others can install, point at their own manuals, and c
 What is actually patched to what is specific to each studio; no manual says it.
 
 1. A connection list in the studio folder, in the patchlist format (a separate project, arirusso/patchlist): a YAML file with `devices` and `connections`, which a normaliser expands to nets. Connections carry no signal type: what a cable carries is a property of the jack, from a device library later and from `search` over the manual until then. Coders may edit it by hand, but everyday use never needs to: the web page's form and the agent write it.
-2. A schematic generated from the list's nets with plain code, no model involved. The drawing tool is open (Mermaid renders on GitHub and in Obsidian; Graphviz draws individual ports and copes better with a dense graph).
-3. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
-4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
+2. **Match devices to manuals.** A device links to its manual by `model`, not by its key: two MX822s can be "Drum Bus Mixer" and "Keys Mixer" and share one manual. Manual file names are the user's choice, spellings differ ("Beatstep Pro"), and one manual can cover a family of models, so the link is a mapping, proposed and then confirmed:
+   1. Inputs: each device's brand and model; each manual's file name and the text of its first page or two (the cover usually names the exact model, often a whole family). Needs extraction first, and OCR for scans.
+   2. Plain matching first, ignoring case, spaces and hyphens.
+   3. One model call for what's left [rung 1]: both lists in, a proposed mapping out, with a reason for each match and "no manual" allowed.
+   4. The user confirms each proposal (CLI or web page). Look-alikes such as Jupiter-6 vs Jupiter-8, or mk1 vs mk2, are why this step stays even when the model sounds sure.
+   5. Saved in app state, not in the patchlist file (linking to outside data is the consumer's job), keyed by model and the manual's content hash so it survives renames.
+   6. Re-run only for what changed, when the staleness check sees a new device or manual.
+3. A schematic generated from the list's nets with plain code, no model involved. The drawing tool is open (Mermaid renders on GitHub and in Obsidian; Graphviz draws individual ports and copes better with a dense graph).
+4. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
+5. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
 
-A device in the list links to its manual by `model`, not by its key: two MX822s can be "Drum Bus Mixer" and "Keys Mixer" and share one manual. So a manual's name in `Manuals/` must match the `model`, and the `connections` tool returns each device's key and model, so the agent can pass the model to `search(device=...)`. The link is by name only, so the staleness check also warns about models with no manual and manuals no device uses. Gear with no manual (the computer, a patchbay) can still appear in the list. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
+The `connections` tool returns each device's key and its manual's device name from the mapping, so the agent can pass that to `search(device=...)`. The staleness check also reports devices with no confirmed manual and manuals no device uses. Gear with no manual (the computer, a patchbay) can still appear in the list. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
 
 ## Phase 7: live data and actions [rungs 3b, 3c]
 
