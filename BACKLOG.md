@@ -73,7 +73,7 @@ What is actually patched to what is specific to each studio; no manual says it.
 3. A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
 4. A generated studio guide: the schematic plus a section per device (ports in use, what each connects to, a link to its manual), rebuilt from the connection list with one click.
 
-The connection list's device keys are the same names as in `Manuals/`, so the guide, the tool and `search(device=...)` line up. Gear with no manual (the computer, a patchbay) can still appear in it. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
+A device in the list links to its manual by `model`, not by its key: two MX822s can be "Drum Bus Mixer" and "Keys Mixer" and share one manual. So a manual's name in `Manuals/` must match the `model`, and the `connections` tool returns each device's key and model, so the agent can pass the model to `search(device=...)`. The link is by name only, so the staleness check also warns about models with no manual and manuals no device uses. Gear with no manual (the computer, a patchbay) can still appear in the list. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
 
 ## Phase 7: live data and actions [rungs 3b, 3c]
 
