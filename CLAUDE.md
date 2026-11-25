@@ -51,7 +51,7 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 
 The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
 
-Studio folder (being built, phase 2 item 4 in `BACKLOG.md`): `studio.py` finds `~/Studio Agent` (or `$STUDIO_AGENT_HOME`), lists the manuals in its `Manuals/` folder (file or folder name = device name), and gives each studio its own app-state folder under `~/Library/Application Support/Studio Agent/Studios/`. Nothing uses it yet.
+Studio folder (being built, phase 2 item 4 in `BACKLOG.md`): `studio.py` finds `~/Studio Agent`, lists the manuals in its `Manuals/` folder (file or folder name = device name), and names the app-state folder, `~/Library/Application Support/Studio Agent` on macOS. One studio for now; tests swap `studio.home()` for a temporary folder. Nothing uses it yet.
 
 Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. This is being replaced by a studio folder where dropping a file in is enough (phase 2 item 4 in `BACKLOG.md`). Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
 

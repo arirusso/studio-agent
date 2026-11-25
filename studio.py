@@ -4,20 +4,16 @@ Folder as config: nothing here is set in a file. A manual is any PDF, or any
 folder of Markdown files, in Manuals/, and its name (without ".pdf") is the
 device name: Manuals/SR-16.pdf is "SR-16".
 
-  ~/Studio Agent/                                   home(): what the user touches
-    Manuals/                                        manuals_dir()
-  ~/Library/Application Support/Studio Agent/       on macOS
-    Studios/Studio Agent-1a2b3c4d/                  state_dir(): index, OCR cache
+  ~/Studio Agent/                                home(): what the user touches
+    Manuals/                                     manuals_dir()
+  ~/Library/Application Support/Studio Agent/    state_dir(): index, OCR cache (macOS)
 
 Nothing reads this module yet; extract.py, ocr.py and config.py switch to it
 in a later step (BACKLOG.md, phase 2 item 4).
 
 Run on its own to see what it finds:
   .venv/bin/python studio.py
-  STUDIO_AGENT_HOME=/tmp/other-studio .venv/bin/python studio.py
 """
-import hashlib
-import os
 import unicodedata
 from pathlib import Path
 
@@ -26,10 +22,11 @@ from platformdirs import user_data_dir
 APP_NAME = "Studio Agent"
 
 
+# One studio for now. Tests point these functions elsewhere (monkeypatch),
+# the way they swap search.index().
 def home():
-    """The studio folder: $STUDIO_AGENT_HOME if set, else ~/Studio Agent."""
-    # "or" falls through on an empty string too, like Ruby's presence || default.
-    return Path(os.environ.get("STUDIO_AGENT_HOME") or Path.home() / APP_NAME)
+    """The studio folder."""
+    return Path.home() / APP_NAME
 
 
 def manuals_dir():
@@ -37,15 +34,12 @@ def manuals_dir():
 
 
 def state_dir():
-    """Where this studio's index and OCR cache live, out of sight. Not created here.
+    """Where the index and OCR cache live, out of sight. Not created here.
 
-    One folder per studio, so a second studio ($STUDIO_AGENT_HOME) never
-    overwrites the first one's index. The name is readable, and the hash of
-    the studio's full path keeps two folders with the same name apart.
+    platformdirs picks the OS's place for app data, so Windows and Linux
+    work later; appauthor=False leaves out a company-name folder (Windows).
     """
-    studio = home().resolve()
-    digest = hashlib.sha256(str(studio).encode()).hexdigest()[:8]
-    return Path(user_data_dir(APP_NAME, appauthor=False)) / "Studios" / f"{studio.name}-{digest}"
+    return Path(user_data_dir(APP_NAME, appauthor=False))
 
 
 def scan():

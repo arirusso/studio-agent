@@ -12,7 +12,7 @@ import studio
 @pytest.fixture
 def studio_home(tmp_path, monkeypatch):
     """An empty studio in a temporary folder, with a Manuals/ folder."""
-    monkeypatch.setenv("STUDIO_AGENT_HOME", str(tmp_path))
+    monkeypatch.setattr(studio, "home", lambda: tmp_path)
     (tmp_path / "Manuals").mkdir()
     return tmp_path
 
@@ -25,25 +25,16 @@ def add(home, *names):
         path.write_text("")
 
 
-def test_home_defaults_to_studio_agent_in_the_home_folder(monkeypatch, tmp_path):
-    monkeypatch.delenv("STUDIO_AGENT_HOME", raising=False)
+def test_the_studio_is_studio_agent_in_the_home_folder(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))  # Path.home() reads $HOME
     assert studio.home() == tmp_path / "Studio Agent"
+    assert studio.manuals_dir() == tmp_path / "Studio Agent" / "Manuals"
 
 
-def test_home_follows_the_environment_variable(studio_home):
-    assert studio.home() == studio_home
-    assert studio.manuals_dir() == studio_home / "Manuals"
-
-
-def test_each_studio_has_its_own_state_folder(monkeypatch, tmp_path):
-    states = []
-    for name in ["one", "two"]:
-        monkeypatch.setenv("STUDIO_AGENT_HOME", str(tmp_path / name / "Studio Agent"))
-        states.append(studio.state_dir())
-    assert states[0] != states[1]  # same folder name, different paths
-    assert all(s.name.startswith("Studio Agent-") for s in states)
-    assert not any(s.exists() for s in states)  # finding it doesn't create it
+def test_app_state_is_out_of_the_studio_folder(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert studio.state_dir().name == "Studio Agent"
+    assert not studio.state_dir().is_relative_to(studio.home())
 
 
 def test_pdf_file_name_is_the_device_name(studio_home):
@@ -86,5 +77,5 @@ def test_device_names_are_composed_unicode(studio_home):
 
 
 def test_no_manuals_folder_means_no_manuals(monkeypatch, tmp_path):
-    monkeypatch.setenv("STUDIO_AGENT_HOME", str(tmp_path / "nowhere"))
+    monkeypatch.setattr(studio, "home", lambda: tmp_path / "nowhere")
     assert studio.scan() == ({}, [])
