@@ -1,21 +1,64 @@
 """Pipeline step 0, for scanned manuals only: OCR a PDF so extract.py can read it.
 
-extract.py calls ocr_pdf() for manuals marked as scans in MANUALS. The OCR'd
-copy is cached in ocr/ (git-ignored), because OCR takes minutes per manual and
-its result only changes when the scan does.
+needs_ocr() decides which PDFs are scans; ocr_pdf() makes the OCR'd copy.
+extract.py calls ocr_pdf() for manuals listed in NEEDS_OCR (needs_ocr() takes
+over that list in a later step). The OCR'd copy is cached in ocr/
+(git-ignored), because OCR takes minutes per manual and its result only
+changes when the scan does.
 
 This is the one function the rest of the pipeline sees, so another OCR method
 (a vision model, say) could replace it without changes elsewhere.
 
 Run on its own to OCR one file:
   .venv/bin/python ocr.py "docs/Roland Jupiter-6 Owner's Manual.pdf"
+Or to see the decision for some files, without OCR'ing anything:
+  .venv/bin/python ocr.py --check docs/*.pdf
 """
+import re
 import sys
+from functools import cache
 from pathlib import Path
 
 import ocrmypdf
+import pymupdf
 
 OCR_DIR = Path(__file__).parent / "ocr"
+
+# The OCR decision. A good text layer has plenty of real words on a typical
+# page; a scan has none, or a few stray ones, or a garbage layer from bad OCR
+# (the QuadraVerb's: mostly symbols and fragments). Measured on 15 manuals
+# (Nov 24, 2026): digital ones had 68 or more dictionary words per sampled
+# page, the three scans 3 or fewer. The share of words that are real can't
+# tell them apart: the XR10's few words are real, so its share (73%) looked
+# like a digital manual's (78-89%).
+SAMPLE_PAGES = 10        # spread through the document; enough to judge, quick to read
+MIN_WORDS_PER_PAGE = 20  # dictionary words per sampled page, on average
+WORDS_FILE = Path("/usr/share/dict/words")  # ships with macOS; other systems: see BACKLOG.md
+
+
+@cache
+def dictionary():
+    """The set of English words, lowercased, read once."""
+    return {w.lower() for w in WORDS_FILE.read_text().split()}
+
+
+def needs_ocr(path, words=None):
+    """True if the PDF's text layer is missing or garbage, so it should be OCR'd.
+
+    words is the set of real words to count against; tests pass a small one.
+    """
+    words = dictionary() if words is None else words
+    with pymupdf.open(path) as doc:
+        n = len(doc)
+        if n == 0:
+            return False
+        k = min(n, SAMPLE_PAGES)
+        # Page numbers spread evenly: for 91 pages, 0, 9, 18, ... 81.
+        sample = sorted({i * n // k for i in range(k)})
+        text = " ".join(doc[i].get_text() for i in sample)
+    # Words of 3 letters or more: shorter ones match the dictionary by chance.
+    found = sum(w.lower() in words for w in re.findall(r"[A-Za-z]{3,}", text))
+    return found / len(sample) < MIN_WORDS_PER_PAGE
 
 
 def ocr_pdf(src):
@@ -46,4 +89,8 @@ def ocr_pdf(src):
 
 
 if __name__ == "__main__":
-    print(ocr_pdf(sys.argv[1]))
+    if sys.argv[1] == "--check":
+        for name in sys.argv[2:]:
+            print(f"{'OCR ' if needs_ocr(name) else 'text'}  {name}")
+    else:
+        print(ocr_pdf(sys.argv[1]))
