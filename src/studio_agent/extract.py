@@ -7,7 +7,8 @@ The manuals are whatever is in the studio folder (studio.py): each PDF or
 Markdown folder in ~/Studio Agent/Manuals, named after its device. A manual is
 either:
   - a PDF: one record per PDF page, "page" is the page number (an int).
-    Scans (needs_ocr() in ocr.py decides) are read from an OCR'd copy.
+    Scans (needs_ocr() in ocr.py decides) are read from an OCR'd copy, or
+    from their own text, with a warning, if OCR isn't installed.
   - a folder of Markdown files (a docs site's source): one record per file,
     "page" is the file's path without ".md", for example "clock" (a str).
 
@@ -21,7 +22,7 @@ import sys
 
 import pymupdf
 
-from studio_agent.ocr import needs_ocr, ocr_pdf
+from studio_agent.ocr import OCRUnavailable, needs_ocr, ocr_pdf
 from studio_agent.studio import manuals
 
 
@@ -66,7 +67,15 @@ def extract(path, device):
 def extract_manual(device, path):
     """One manual's page records, read from an OCR'd copy if it's a scan."""
     if path.is_file() and needs_ocr(path):
-        path = ocr_pdf(path)  # cached after the first run
+        try:
+            path = ocr_pdf(path)  # cached after the first run
+        except OCRUnavailable as e:
+            # Index what text the scan has rather than stop. The index won't
+            # notice when OCR is installed later (the PDF hasn't changed), so
+            # the warning says to rebuild.
+            print(f"Warning: {device} looks like a scan, but OCR can't run: {e}.\n"
+                  "  Indexing its own text, which may be poor. Once OCR works, "
+                  "run: studio-agent index --full", file=sys.stderr)
     return extract(path, device)
 
 

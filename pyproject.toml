@@ -18,7 +18,6 @@ dependencies = [
     "openai",
     "numpy",
     "pymupdf",
-    "ocrmypdf",
     "flask",
     "platformdirs",
 ]
@@ -29,6 +28,10 @@ dependencies = [
 studio-agent = "studio_agent.cli:main"
 
 [project.optional-dependencies]
+# OCR for scanned manuals. Optional because ocrmypdf also needs two programs pip
+# can't install, Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
+# Without them, a scan is indexed from whatever text it has, with a warning.
+ocr = ["ocrmypdf"]
 dev = ["pytest"]
 
 [tool.setuptools.package-data]

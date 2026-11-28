@@ -8,6 +8,11 @@ per manual and its result only changes when the scan does.
 This is the one function the rest of the pipeline sees, so another OCR method
 (a vision model, say) could replace it without changes elsewhere.
 
+OCR is optional: ocrmypdf is the package's `ocr` extra, and it runs two
+programs pip can't install (Tesseract and Ghostscript). If any of them is
+missing, ocr_pdf() raises OCRUnavailable, and extract.py falls back to the
+scan's own text.
+
 Run on its own to OCR one file:
   .venv/bin/python -m studio_agent.ocr ~/"Studio Agent/Manuals/Jupiter-6.pdf"
 Or to see the decision for some files, without OCR'ing anything:
@@ -18,7 +23,6 @@ import sys
 from functools import cache
 from pathlib import Path
 
-import ocrmypdf
 import pymupdf
 
 from studio_agent.studio import state_dir
@@ -35,6 +39,10 @@ OCR_DIR = state_dir() / "ocr"
 SAMPLE_PAGES = 10        # spread through the document; enough to judge, quick to read
 MIN_WORDS_PER_PAGE = 20  # dictionary words per sampled page, on average
 WORDS_FILE = Path("/usr/share/dict/words")  # ships with macOS; other systems: see BACKLOG.md
+
+
+class OCRUnavailable(Exception):
+    """OCR can't run here: ocrmypdf, Tesseract or Ghostscript is missing."""
 
 
 @cache
@@ -63,7 +71,10 @@ def needs_ocr(path, words=None):
 
 
 def ocr_pdf(src):
-    """Return the path of an OCR'd copy of src, making it if missing or out of date."""
+    """Return the path of an OCR'd copy of src, making it if missing or out of date.
+
+    Raises OCRUnavailable if a copy is needed and OCR can't run.
+    """
     src = Path(src)
     out = OCR_DIR / src.name
 
@@ -72,20 +83,29 @@ def ocr_pdf(src):
     if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
         return out
 
+    # Imported here, not at the top, so everything else works without the extra.
+    try:
+        import ocrmypdf
+    except ImportError:
+        raise OCRUnavailable("ocrmypdf isn't installed (in the checkout: pip install -e '.[ocr]')") from None
+
     OCR_DIR.mkdir(parents=True, exist_ok=True)
-    ocrmypdf.ocr(
-        src,
-        out,
-        language="eng",
-        # By default ocrmypdf refuses pages that already have any text. Some scans
-        # do (the QuadraVerb's is garbage; the Jupiter-6 has a few stray marks), so
-        # force_ocr throws that text away and OCRs every page from its image.
-        force_ocr=True,
-        deskew=True,        # straighten pages scanned at a slight angle
-        rotate_pages=True,  # turn pages scanned sideways or upside down
-        output_type="pdf",  # plain PDF; the default (PDF/A, for archiving) is slower
-        progress_bar=False,
-    )
+    try:
+        ocrmypdf.ocr(
+            src,
+            out,
+            language="eng",
+            # By default ocrmypdf refuses pages that already have any text. Some scans
+            # do (the QuadraVerb's is garbage; the Jupiter-6 has a few stray marks), so
+            # force_ocr throws that text away and OCRs every page from its image.
+            force_ocr=True,
+            deskew=True,        # straighten pages scanned at a slight angle
+            rotate_pages=True,  # turn pages scanned sideways or upside down
+            output_type="pdf",  # plain PDF; the default (PDF/A, for archiving) is slower
+            progress_bar=False,
+        )
+    except ocrmypdf.exceptions.MissingDependencyError as e:  # Tesseract or Ghostscript
+        raise OCRUnavailable(f"{e} (brew install ocrmypdf installs both programs it needs)") from None
     return out
 
 

@@ -1,4 +1,6 @@
-from studio_agent.extract import extract, extract_markdown, extract_pdf
+from studio_agent import extract as extract_module
+from studio_agent.extract import extract, extract_manual, extract_markdown, extract_pdf
+from studio_agent.ocr import OCRUnavailable
 
 from fixtures.sample_manual import DEVICE
 
@@ -31,3 +33,14 @@ def test_markdown_drops_images_and_html_tags_but_keeps_their_text(sample_markdow
 def test_extract_picks_the_reader_from_the_kind_of_source(sample_pdf, sample_markdown):
     assert isinstance(extract(sample_pdf, DEVICE)[0]["page"], int)
     assert isinstance(extract(sample_markdown, "TT-1 docs")[0]["page"], str)
+
+
+def test_a_scan_without_ocr_is_read_as_it_is_with_a_warning(sample_pdf, monkeypatch, capsys):
+    def unavailable(path):
+        raise OCRUnavailable("ocrmypdf isn't installed")
+
+    monkeypatch.setattr(extract_module, "needs_ocr", lambda path: True)
+    monkeypatch.setattr(extract_module, "ocr_pdf", unavailable)
+    assert extract_manual(DEVICE, sample_pdf) == extract_pdf(sample_pdf, DEVICE)
+    err = capsys.readouterr().err
+    assert f"{DEVICE} looks like a scan" in err and "index --full" in err
