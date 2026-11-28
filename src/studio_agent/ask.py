@@ -2,18 +2,14 @@
 
   question -> search() -> top 5 chunks -> chat model reads question + chunk text -> answer
 
-Run:
-  .venv/bin/python -m studio_agent.ask "How do I make the SR-16 follow an external MIDI clock?"
-  .venv/bin/python -m studio_agent.ask "..." --model gpt-6.1-sol
+Kept for comparison with the agent. Run:
+  studio-agent ask --plain "How do I make the SR-16 follow an external MIDI clock?"
 """
-import argparse
-import sys
-
 from openai import OpenAI
 
 from studio_agent.citation import location
-from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from studio_agent.search import index_status, search, status_message
+from studio_agent.config import DEFAULT_CHAT_MODEL
+from studio_agent.search import search
 
 # Sent as the "instructions" (the system prompt): rules for every question.
 INSTRUCTIONS = """\
@@ -38,30 +34,3 @@ def ask(question, model=DEFAULT_CHAT_MODEL):
     prompt = f"Excerpts:\n\n{format_excerpts(chunks)}\n\nQuestion: {question}"
     response = OpenAI().responses.create(model=model, instructions=INSTRUCTIONS, input=prompt)
     return chunks, response
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Answer a question from the manuals (plain RAG).")
-    parser.add_argument("question")
-    parser.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
-    args = parser.parse_args()
-
-    status = index_status()
-    if status is None:
-        sys.exit(status_message(status))
-    if warning := status_message(status):
-        print(f"{warning}\n")
-
-    chunks, response = ask(args.question, args.model)
-
-    print("Retrieved:")
-    for c in chunks:
-        print(f"  {c['score']:.3f}  {c['device']} {location(c)}")
-
-    print(f"\n{response.output_text}\n")
-
-    u = response.usage
-    price_in, price_out = PRICES[args.model]
-    cost = (u.input_tokens * price_in + u.output_tokens * price_out) / 1_000_000
-    print(f"[{args.model}: {u.input_tokens:,} in, {u.output_tokens:,} out "
-          f"({u.output_tokens_details.reasoning_tokens} reasoning), about ${cost:.4f}]")

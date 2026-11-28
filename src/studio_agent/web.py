@@ -9,7 +9,7 @@ missing or out of date.
 
 The API key stays in this process; the browser only ever talks to localhost.
 
-Run:  .venv/bin/python -m studio_agent.web      then open http://localhost:5001
+Run:  studio-agent web      then open http://localhost:5001
 """
 from pathlib import Path
 
@@ -66,8 +66,3 @@ def ask():
             for c in s["results"]
         ]
     return jsonify(result)
-
-
-if __name__ == "__main__":
-    # 127.0.0.1: reachable from this machine only, not from the rest of the network.
-    app.run(host="127.0.0.1", port=PORT)

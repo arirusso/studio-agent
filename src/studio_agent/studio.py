@@ -11,8 +11,7 @@ device name: Manuals/SR-16.pdf is "SR-16".
 Nothing reads this module yet; extract.py, ocr.py and config.py switch to it
 in a later step (BACKLOG.md, phase 2 item 4).
 
-Run on its own to see what it finds:
-  .venv/bin/python -m studio_agent.studio
+To see what it finds:  studio-agent status
 """
 import unicodedata
 from pathlib import Path
@@ -88,15 +87,3 @@ def quick_stat(path):
     """A manual's total size and latest modification time: free to read, no hashing."""
     stats = [f.stat() for f in files_of(path)]
     return {"size": sum(s.st_size for s in stats), "mtime": max(s.st_mtime for s in stats)}
-
-
-if __name__ == "__main__":
-    found, ignored = scan()
-    print(f"Studio folder:  {home()}")
-    print(f"App state:      {state_dir()}")
-    if not manuals_dir().is_dir():
-        print(f"\nNo Manuals folder yet. Create {manuals_dir()} and put PDFs in it.")
-    for device, path in found.items():
-        print(f"  {device:20} {path.name}")
-    for path in ignored:
-        print(f"  (ignored)            {path.name}")

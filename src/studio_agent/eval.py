@@ -19,12 +19,11 @@ costs money and varies between runs). A need counts as met if any of the
 agent's searches returned one of its pages; its "rank" is the number of the
 search that first did.
 
-Run:
-  .venv/bin/python -m studio_agent.eval                        # top 5, as plain RAG uses
-  .venv/bin/python -m studio_agent.eval -k 10
-  .venv/bin/python -m studio_agent.eval --agent --kind cross   # the agent, cross-device questions only
+Run (the questions file describes one studio, so it's an argument):
+  studio-agent eval eval/questions.json                        # top 5, as plain RAG uses
+  studio-agent eval eval/questions.json -k 10
+  studio-agent eval eval/questions.json --agent --kind cross   # the agent, cross-device questions only
 """
-import argparse
 import json
 from pathlib import Path
 
@@ -32,9 +31,6 @@ from studio_agent.ask_agentic import ask_agentic
 from studio_agent.citation import location
 from studio_agent.search import search
 
-# eval/ at the top of the repo (parents[2] from src/studio_agent/eval.py). A
-# questions-file argument replaces this with the studio-agent command.
-QUESTIONS_FILE = Path(__file__).resolve().parents[2] / "eval" / "questions.json"
 
 
 def evaluate(q, k):
@@ -64,30 +60,25 @@ def evaluate_agent(q):
             "cost": result["cost"], "searches": len(searches)}
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Score search() against the eval questions.")
-    parser.add_argument("-k", type=int, default=5, help="how many results count (plain search only)")
-    parser.add_argument("--agent", action="store_true", help="score the agent's searches instead")
-    parser.add_argument("--kind", help="only questions of this kind, e.g. cross")
-    args = parser.parse_args()
-
-    questions = json.loads(QUESTIONS_FILE.read_text())
-    if args.kind:
-        questions = [q for q in questions if q["kind"] == args.kind]
-    unit = "search number" if args.agent else "rank"
+def run(questions_file, k=5, agent=False, kind=None):
+    """Score every question in questions_file (or only those of one kind) and print a report."""
+    questions = json.loads(Path(questions_file).read_text())
+    if kind:
+        questions = [q for q in questions if q["kind"] == kind]
+    unit = "search number" if agent else "rank"
     by_kind = {}  # kind -> list of results
 
     for q in questions:
-        r = evaluate_agent(q) if args.agent else evaluate(q, args.k)
+        r = evaluate_agent(q) if agent else evaluate(q, k)
         by_kind.setdefault(q["kind"], []).append(r)  # setdefault: like Hash#fetch with a default that's also stored
         mark = "ok  " if r["recall"] == 1 else ("part" if r["hit"] else "MISS")
         ranks = ", ".join("-" if x is None else str(x) for x in r["ranks"])
-        extra = f"  ({r['searches']} searches, ${r['cost']:.4f})" if args.agent else ""
+        extra = f"  ({r['searches']} searches, ${r['cost']:.4f})" if agent else ""
         print(f"{mark}  {q['kind']:8}  {q['id']:26}  {unit} of each need: {ranks}{extra}")
         if r["recall"] < 1:
             print(f"      got: {', '.join(r['labels'])}")
 
-    print(f"\n{'agent' if args.agent else f'plain search, top {args.k}'}")
+    print(f"\n{'agent' if agent else f'plain search, top {k}'}")
     print(f"{'kind':10} {'n':>2}    hit  recall")
     everything = []
     for kind, rs in by_kind.items():
@@ -98,5 +89,5 @@ if __name__ == "__main__":
     hit = sum(r["hit"] for r in everything) / len(everything)
     recall = sum(r["recall"] for r in everything) / len(everything)
     print(f"{'all':10} {len(everything):2}  {hit:5.0%}  {recall:6.0%}")
-    if args.agent:
+    if agent:
         print(f"total cost about ${sum(r['cost'] for r in everything):.4f}")
