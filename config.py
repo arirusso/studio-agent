@@ -20,3 +20,4 @@ PRICES = {
 INDEX_DIR = state_dir() / "index"
 VECTORS_FILE = INDEX_DIR / "vectors.npy"  # one row per chunk
 CHUNKS_FILE = INDEX_DIR / "chunks.json"   # same order as the rows above
+MANIFEST_FILE = INDEX_DIR / "manifest.json"  # what each manual looked like when indexed
