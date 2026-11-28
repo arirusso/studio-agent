@@ -79,6 +79,17 @@ def manuals():
     return scan()[0]
 
 
+def files_of(path):
+    """The files that make up a manual: the PDF itself, or a folder's Markdown files."""
+    return sorted(path.rglob("*.md")) if path.is_dir() else [path]
+
+
+def quick_stat(path):
+    """A manual's total size and latest modification time: free to read, no hashing."""
+    stats = [f.stat() for f in files_of(path)]
+    return {"size": sum(s.st_size for s in stats), "mtime": max(s.st_mtime for s in stats)}
+
+
 if __name__ == "__main__":
     found, ignored = scan()
     print(f"Studio folder:  {home()}")

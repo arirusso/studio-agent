@@ -31,6 +31,8 @@
   button { background: var(--accent); color: var(--bg); border-color: var(--accent); cursor: pointer; }
   button:disabled { opacity: .5; cursor: wait; }
   #status { color: var(--muted); font-size: 14px; }
+  #stale { border: 1px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 0 0 20px; font-size: 14px; }
+  #stale:empty { display: none; }
   #answer { margin-top: 28px; }
   #answer a { color: var(--accent); }
   details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
@@ -45,6 +47,7 @@
 <main>
   <h1>Studio Agent</h1>
   <p class="sub">Answers from the equipment manuals, with citations.</p>
+  <div id="stale"></div>
 
   <form id="form">
     <textarea id="question" placeholder="Can the BeatStep Pro drive the SR-16's tempo?" required></textarea>
@@ -65,6 +68,11 @@ const $ = (id) => document.getElementById(id);
 // Fill the model menu from the server, so model names live only in config.py.
 fetch("/models").then((r) => r.json()).then(({ models, default: def }) => {
   for (const m of models) $("model").add(new Option(m, m, false, m === def));
+});
+
+// Say so if the index is missing or out of date (new, changed or removed manuals).
+fetch("/status").then((r) => r.json()).then(({ warning }) => {
+  $("stale").textContent = warning ?? "";
 });
 
 // Cmd/Ctrl+Enter submits.

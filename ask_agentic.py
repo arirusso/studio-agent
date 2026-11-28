@@ -13,13 +13,14 @@ Run:
 """
 import argparse
 import json
+import sys
 
 from openai import OpenAI
 
 from ask import format_excerpts
 from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from search import devices, search
+from search import devices, index_status, search, status_message
 
 MAX_TURNS = 10
 
@@ -133,6 +134,12 @@ if __name__ == "__main__":
     parser.add_argument("question")
     parser.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
     args = parser.parse_args()
+
+    status = index_status()
+    if status is None:
+        sys.exit(status_message(status))  # sys.exit with a string prints it and exits with status 1
+    if warning := status_message(status):  # := assigns and tests in one go
+        print(f"{warning}\n")
 
     result = ask_agentic(args.question, args.model, log=print)
 

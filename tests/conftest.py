@@ -1,11 +1,14 @@
 # pytest loads this file before the tests in this folder; fixtures defined here
 # are available to every test by naming them as a parameter.
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+import extract as extract_module
 import search
+import studio
 from chunk import chunk
 from extract import extract
 from index import embed, embedding_text
@@ -35,3 +38,19 @@ def sample_index(sample_pdf, sample_markdown, monkeypatch):
     monkeypatch.setattr(search, "index", lambda: (np.array(vectors, dtype=np.float32), chunks))
     monkeypatch.setattr(search, "client", lambda: client)
     return chunks, tokens
+
+
+@pytest.fixture
+def tmp_studio(tmp_path, sample_pdf, sample_markdown, monkeypatch):
+    """A studio with both sample manuals, an empty index folder, and no OCR check.
+
+    needs_ocr() reads the system's word list, which CI may not have; the
+    sample PDF has a text layer anyway (test_ocr.py covers the check).
+    """
+    manuals = tmp_path / "Manuals"
+    manuals.mkdir()
+    shutil.copy(sample_pdf, manuals / "TT-1.pdf")
+    shutil.copytree(sample_markdown, manuals / "TT-1 docs")
+    monkeypatch.setattr(studio, "home", lambda: tmp_path)
+    monkeypatch.setattr(extract_module, "needs_ocr", lambda path: False)
+    return manuals, tmp_path / "index"

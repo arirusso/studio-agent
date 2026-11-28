@@ -7,12 +7,13 @@ Run:
   .venv/bin/python ask.py "..." --model gpt-6.1-sol
 """
 import argparse
+import sys
 
 from openai import OpenAI
 
 from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from search import search
+from search import index_status, search, status_message
 
 # Sent as the "instructions" (the system prompt): rules for every question.
 INSTRUCTIONS = """\
@@ -44,6 +45,12 @@ if __name__ == "__main__":
     parser.add_argument("question")
     parser.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
     args = parser.parse_args()
+
+    status = index_status()
+    if status is None:
+        sys.exit(status_message(status))
+    if warning := status_message(status):
+        print(f"{warning}\n")
 
     chunks, response = ask(args.question, args.model)
 

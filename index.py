@@ -26,7 +26,7 @@ from openai import OpenAI
 from chunk import chunk
 from config import CHUNKS_FILE, EMBED_MODEL, INDEX_DIR, MANIFEST_FILE, VECTORS_FILE
 from extract import extract_manual
-from studio import manuals
+from studio import files_of, manuals, quick_stat
 
 BATCH_SIZE = 100  # chunks per API request; the endpoint accepts a list of inputs
 
@@ -59,18 +59,8 @@ def embed(client, texts):
 # Size and modification time are free to read; a content hash means reading
 # the whole file. So the hash is only computed when size or time differ, and
 # then decides: a file that was only touched or copied (new time, same bytes)
-# isn't re-embedded. A check before every question (the staleness check, next
-# step) can use size and time alone, and stay instant.
-
-def files_of(path):
-    """The files that make up a manual: the PDF itself, or a folder's Markdown files."""
-    return sorted(path.rglob("*.md")) if path.is_dir() else [path]
-
-
-def quick_stat(path):
-    stats = [f.stat() for f in files_of(path)]
-    return {"size": sum(s.st_size for s in stats), "mtime": max(s.st_mtime for s in stats)}
-
+# isn't re-embedded. The check before every question (index_status() in
+# search.py) uses size and time alone, so it stays instant.
 
 def content_hash(path):
     digest = hashlib.sha256()

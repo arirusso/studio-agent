@@ -10,28 +10,11 @@ import shutil
 import numpy as np
 import pytest
 
-import extract
 import studio
 from config import CHUNKS_FILE, MANIFEST_FILE, VECTORS_FILE
 from index import update_index
 
 from fakes import FakeOpenAI
-
-
-@pytest.fixture
-def tmp_studio(tmp_path, sample_pdf, sample_markdown, monkeypatch):
-    """A studio with both sample manuals, an empty index folder, and no OCR check.
-
-    needs_ocr() reads the system's word list, which CI may not have; the
-    sample PDF has a text layer anyway (test_ocr.py covers the check).
-    """
-    manuals = tmp_path / "Manuals"
-    manuals.mkdir()
-    shutil.copy(sample_pdf, manuals / "TT-1.pdf")
-    shutil.copytree(sample_markdown, manuals / "TT-1 docs")
-    monkeypatch.setattr(studio, "home", lambda: tmp_path)
-    monkeypatch.setattr(extract, "needs_ocr", lambda path: False)
-    return manuals, tmp_path / "index"
 
 
 def run(tmp_studio, full=False):
