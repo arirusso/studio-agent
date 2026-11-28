@@ -1,4 +1,4 @@
-from chunk import CHUNK_CHARS, chunk, chunk_page
+from studio_agent.chunk import CHUNK_CHARS, chunk, chunk_page
 
 
 def page(text, page=7):

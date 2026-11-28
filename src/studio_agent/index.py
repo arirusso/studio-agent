@@ -13,8 +13,8 @@ Each run:
      complete. A run that dies before it leaves files whose hashes don't match
      the manifest, so the next run rebuilds from scratch instead of trusting them.
 
-Run:  .venv/bin/python index.py          # only what changed
-      .venv/bin/python index.py --full   # everything: after changing extraction or chunking code
+Run:  .venv/bin/python -m studio_agent.index          # only what changed
+      .venv/bin/python -m studio_agent.index --full   # everything: after changing extraction or chunking code
 """
 import argparse
 import hashlib
@@ -23,10 +23,10 @@ import json
 import numpy as np
 from openai import OpenAI
 
-from chunk import chunk
-from config import CHUNKS_FILE, EMBED_MODEL, INDEX_DIR, MANIFEST_FILE, VECTORS_FILE
-from extract import extract_manual
-from studio import files_of, manuals, quick_stat
+from studio_agent.chunk import chunk
+from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, INDEX_DIR, MANIFEST_FILE, VECTORS_FILE
+from studio_agent.extract import extract_manual
+from studio_agent.studio import files_of, manuals, quick_stat
 
 BATCH_SIZE = 100  # chunks per API request; the endpoint accepts a list of inputs
 

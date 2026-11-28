@@ -1,4 +1,4 @@
-from citation import location
+from studio_agent.citation import location
 
 
 def test_pdf_page_becomes_p_number():

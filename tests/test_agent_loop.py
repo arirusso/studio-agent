@@ -11,8 +11,8 @@ The searches are real, over the sample manuals with fake embeddings
 """
 import pytest
 
-import ask_agentic as agent
-from config import PRICES
+from studio_agent import ask_agentic as agent
+from studio_agent.config import PRICES
 
 from fakes import ScriptedModel, message, search_call
 

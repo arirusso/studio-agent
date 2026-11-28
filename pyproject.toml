@@ -1,0 +1,35 @@
+# The package's metadata and dependencies, in one place (PEP 621). Like a
+# gemspec plus Gemfile: `pip install -e ".[dev]"` installs the package from
+# this checkout ("editable", so code changes apply without reinstalling) with
+# the dev tools.
+
+[build-system]
+requires = ["setuptools>=77"]  # 77+ reads the SPDX licence expression below
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "studio-agent"
+version = "0.1.0"
+description = "Ask questions about your studio gear and get answers from its manuals, with citations."
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "openai",
+    "numpy",
+    "pymupdf",
+    "ocrmypdf",
+    "flask",
+    "platformdirs",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.package-data]
+studio_agent = ["web/*.html"]  # the web page ships inside the package
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# PyMuPDF's compiled (SWIG) bindings trigger these on Python 3.14; not our code.
+filterwarnings = ["ignore:builtin type .* has no __module__ attribute:DeprecationWarning"]

@@ -16,10 +16,10 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: pyproject.toml
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install -e ".[dev]"
       - name: Check every file compiles
-        run: python -m compileall -q .
+        run: python -m compileall -q src tests
       - name: Run tests
         run: pytest

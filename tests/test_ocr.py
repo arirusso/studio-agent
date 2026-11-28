@@ -8,7 +8,7 @@ import re
 
 import pymupdf
 
-from ocr import SAMPLE_PAGES, needs_ocr
+from studio_agent.ocr import SAMPLE_PAGES, needs_ocr
 
 from fixtures.sample_manual import PAGES
 

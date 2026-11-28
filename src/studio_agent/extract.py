@@ -12,17 +12,17 @@ either:
     "page" is the file's path without ".md", for example "clock" (a str).
 
 Run on its own to inspect the output:
-  .venv/bin/python extract.py                 # summary per device
-  .venv/bin/python extract.py "SR-16" 41      # print one page in full
-  .venv/bin/python extract.py MIDIHub clock   # a Markdown page, by name
+  .venv/bin/python -m studio_agent.extract                 # summary per device
+  .venv/bin/python -m studio_agent.extract "SR-16" 41      # print one page in full
+  .venv/bin/python -m studio_agent.extract MIDIHub clock   # a Markdown page, by name
 """
 import re
 import sys
 
 import pymupdf
 
-from ocr import needs_ocr, ocr_pdf
-from studio import manuals
+from studio_agent.ocr import needs_ocr, ocr_pdf
+from studio_agent.studio import manuals
 
 
 def extract_pdf(path, device):
