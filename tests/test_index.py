@@ -114,7 +114,7 @@ def test_full_rebuilds_everything(tmp_studio):
     assert summary["indexed"] == ["TT-1", "TT-1 docs"] and calls > 0
 
 
-@pytest.mark.parametrize("damage", ["model", "rows", "missing"])
+@pytest.mark.parametrize("damage", ["model", "rows", "swapped", "missing"])
 def test_an_unusable_index_is_rebuilt(tmp_studio, damage):
     run(tmp_studio)
     index_dir = tmp_studio[1]
@@ -124,6 +124,9 @@ def test_an_unusable_index_is_rebuilt(tmp_studio, damage):
     elif damage == "rows":  # a run died between writing the vectors and the chunks
         vectors = np.load(index_dir / VECTORS_FILE.name)
         np.save(index_dir / VECTORS_FILE.name, vectors[:-1])
+    elif damage == "swapped":  # same number of rows, but vectors and chunks don't pair up
+        vectors = np.load(index_dir / VECTORS_FILE.name)
+        np.save(index_dir / VECTORS_FILE.name, vectors[::-1])
     else:
         (index_dir / MANIFEST_FILE.name).unlink()
     summary, _ = run(tmp_studio)

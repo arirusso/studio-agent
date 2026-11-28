@@ -7,9 +7,11 @@ Each run:
   4. save, in the app-state folder (config.py):
        vectors.npy    a (chunks x 1536) array, one row per chunk
        chunks.json    the chunk records, in the same order as the rows
-       manifest.json  each manual's size, modification time and content hash
-     The manifest is written last, so a run that dies halfway leaves files
-     that don't match it, and the next run rebuilds from scratch.
+       manifest.json  each manual's size, modification time and content hash,
+                      plus a hash of the two files above
+     The manifest is written last, as the record that the other two are
+     complete. A run that dies before it leaves files whose hashes don't match
+     the manifest, so the next run rebuilds from scratch instead of trusting them.
 
 Run:  .venv/bin/python index.py          # only what changed
       .venv/bin/python index.py --full   # everything: after changing extraction or chunking code
@@ -103,19 +105,27 @@ def compare(found, manifest):
 
 # --- Reading and writing the index ------------------------------------------
 
+def file_hashes(index_dir):
+    """A hash of each index file as it is on disk."""
+    return {f.name: hashlib.sha256((index_dir / f.name).read_bytes()).hexdigest()
+            for f in (VECTORS_FILE, CHUNKS_FILE)}
+
+
 def load(index_dir):
     """The last run's (vectors, chunks, manifest), or None if there's nothing usable.
 
-    Unusable means: a file missing, rows out of step, or vectors made with a
-    different embedding model (they can't be compared with new ones).
+    Unusable means: a file missing; files that aren't the ones the manifest
+    was written with (a run died partway, so the vectors and chunks may not
+    even be from the same run); or vectors made with a different embedding
+    model (they can't be compared with new ones).
     """
     try:
+        meta = json.loads((index_dir / MANIFEST_FILE.name).read_text())
+        if meta.get("files") != file_hashes(index_dir) or meta.get("embed_model") != EMBED_MODEL:
+            return None
         vectors = np.load(index_dir / VECTORS_FILE.name)
         chunks = json.loads((index_dir / CHUNKS_FILE.name).read_text())
-        meta = json.loads((index_dir / MANIFEST_FILE.name).read_text())
     except FileNotFoundError:
-        return None
-    if meta.get("embed_model") != EMBED_MODEL or len(chunks) != len(vectors):
         return None
     return vectors, chunks, meta["manuals"]
 
@@ -148,8 +158,8 @@ def update_index(found, index_dir, client, full=False):
     index_dir.mkdir(parents=True, exist_ok=True)
     np.save(index_dir / VECTORS_FILE.name, matrix)
     (index_dir / CHUNKS_FILE.name).write_text(json.dumps(all_chunks, indent=1, ensure_ascii=False))
-    (index_dir / MANIFEST_FILE.name).write_text(
-        json.dumps({"embed_model": EMBED_MODEL, "manuals": new_manifest}, indent=1, ensure_ascii=False))
+    meta = {"embed_model": EMBED_MODEL, "files": file_hashes(index_dir), "manuals": new_manifest}
+    (index_dir / MANIFEST_FILE.name).write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     return {**summary, "chunks": len(all_chunks)}
 
 
