@@ -60,7 +60,7 @@ def index_status():
 
 def status_message(status):
     """A line telling the user what to do, or None if the index is up to date."""
-    run = "Run: .venv/bin/python -m studio_agent.index"
+    run = "Run: studio-agent index"
     if status is None:
         return f"No index yet. {run}"
     parts = [f"{kind}: {', '.join(names)}" for kind, names in status.items() if names]

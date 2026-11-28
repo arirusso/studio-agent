@@ -23,6 +23,11 @@ dependencies = [
     "platformdirs",
 ]
 
+[project.scripts]
+# Installing writes a `studio-agent` script into the virtualenv's bin/ that
+# calls this function.
+studio-agent = "studio_agent.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest"]
 

@@ -35,7 +35,7 @@ def test_added_changed_and_removed_manuals_are_reported(indexed, sample_pdf):
     assert status == {"added": ["New Box"], "changed": ["TT-1 docs"], "removed": ["TT-1"]}
     assert search.status_message(status) == (
         "The index is out of date (added: New Box; changed: TT-1 docs; removed: TT-1). "
-        "Run: .venv/bin/python -m studio_agent.index")
+        "Run: studio-agent index")
 
 
 def test_a_touched_file_looks_changed_until_index_runs(indexed, tmp_studio):
@@ -51,4 +51,4 @@ def test_a_touched_file_looks_changed_until_index_runs(indexed, tmp_studio):
 def test_no_index_yet(monkeypatch, tmp_path):
     monkeypatch.setattr(search, "MANIFEST_FILE", tmp_path / "missing.json")
     assert search.index_status() is None
-    assert search.status_message(None) == "No index yet. Run: .venv/bin/python -m studio_agent.index"
+    assert search.status_message(None) == "No index yet. Run: studio-agent index"

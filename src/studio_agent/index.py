@@ -13,20 +13,18 @@ Each run:
      complete. A run that dies before it leaves files whose hashes don't match
      the manifest, so the next run rebuilds from scratch instead of trusting them.
 
-Run:  .venv/bin/python -m studio_agent.index          # only what changed
-      .venv/bin/python -m studio_agent.index --full   # everything: after changing extraction or chunking code
+Run:  studio-agent index          # only what changed
+      studio-agent index --full   # everything: after changing extraction or chunking code
 """
-import argparse
 import hashlib
 import json
 
 import numpy as np
-from openai import OpenAI
 
 from studio_agent.chunk import chunk
-from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, INDEX_DIR, MANIFEST_FILE, VECTORS_FILE
+from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE
 from studio_agent.extract import extract_manual
-from studio_agent.studio import files_of, manuals, quick_stat
+from studio_agent.studio import files_of, quick_stat
 
 BATCH_SIZE = 100  # chunks per API request; the endpoint accepts a list of inputs
 
@@ -151,17 +149,3 @@ def update_index(found, index_dir, client, full=False):
     meta = {"embed_model": EMBED_MODEL, "files": file_hashes(index_dir), "manuals": new_manifest}
     (index_dir / MANIFEST_FILE.name).write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     return {**summary, "chunks": len(all_chunks)}
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Update the index from the studio folder.")
-    parser.add_argument("--full", action="store_true", help="rebuild everything")
-    args = parser.parse_args()
-
-    s = update_index(manuals(), INDEX_DIR, OpenAI(), full=args.full)
-    print(f"kept {len(s['kept'])}, indexed {len(s['indexed'])}, removed {len(s['removed'])}")
-    for label in ("indexed", "removed"):
-        if s[label]:
-            print(f"  {label}: {', '.join(s[label])}")
-    print(f"{s['chunks']} chunks in the index")
-    print(f"tokens billed: {s['tokens']:,}  (about ${s['tokens'] * 0.02 / 1_000_000:.4f} at $0.02 per million)")

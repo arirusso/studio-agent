@@ -8,19 +8,17 @@ Each turn:
 Capped at MAX_TURNS model calls.
 
 Run:
-  .venv/bin/python -m studio_agent.ask_agentic "Can the BeatStep Pro drive the SR-16's tempo?"
-  .venv/bin/python -m studio_agent.ask_agentic "..." --model gpt-6.1-sol
+  studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
+  studio-agent ask "..." --model gpt-6.1-sol
 """
-import argparse
 import json
-import sys
 
 from openai import OpenAI
 
 from studio_agent.ask import format_excerpts
 from studio_agent.citation import location
-from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from studio_agent.search import devices, index_status, search, status_message
+from studio_agent.config import DEFAULT_CHAT_MODEL, PRICES
+from studio_agent.search import devices, search
 
 MAX_TURNS = 10
 
@@ -127,26 +125,3 @@ def ask_agentic(question, model=DEFAULT_CHAT_MODEL, log=lambda line: None):
         "tokens_out": tokens_out,
         "cost": cost(model, tokens_in, tokens_out),
     }
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Answer a question from the manuals (agentic RAG).")
-    parser.add_argument("question")
-    parser.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
-    args = parser.parse_args()
-
-    status = index_status()
-    if status is None:
-        sys.exit(status_message(status))  # sys.exit with a string prints it and exits with status 1
-    if warning := status_message(status):  # := assigns and tests in one go
-        print(f"{warning}\n")
-
-    result = ask_agentic(args.question, args.model, log=print)
-
-    if result["answer"] is None:
-        print(f"\nStopped after {MAX_TURNS} turns without a final answer.")
-    else:
-        print(f"\n{result['answer']}")
-
-    print(f"\n[{args.model}: {result['tokens_in']:,} in, {result['tokens_out']:,} out in total, "
-          f"about ${result['cost']:.4f}]")
