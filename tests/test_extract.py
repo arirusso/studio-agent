@@ -1,4 +1,4 @@
-from extract import extract, extract_markdown, extract_pdf
+from studio_agent.extract import extract, extract_markdown, extract_pdf
 
 from fixtures.sample_manual import DEVICE
 

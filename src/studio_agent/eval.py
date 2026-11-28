@@ -20,19 +20,21 @@ agent's searches returned one of its pages; its "rank" is the number of the
 search that first did.
 
 Run:
-  .venv/bin/python eval.py                        # top 5, as plain RAG uses
-  .venv/bin/python eval.py -k 10
-  .venv/bin/python eval.py --agent --kind cross   # the agent, cross-device questions only
+  .venv/bin/python -m studio_agent.eval                        # top 5, as plain RAG uses
+  .venv/bin/python -m studio_agent.eval -k 10
+  .venv/bin/python -m studio_agent.eval --agent --kind cross   # the agent, cross-device questions only
 """
 import argparse
 import json
 from pathlib import Path
 
-from ask_agentic import ask_agentic
-from citation import location
-from search import search
+from studio_agent.ask_agentic import ask_agentic
+from studio_agent.citation import location
+from studio_agent.search import search
 
-QUESTIONS_FILE = Path(__file__).parent / "eval" / "questions.json"
+# eval/ at the top of the repo (parents[2] from src/studio_agent/eval.py). A
+# questions-file argument replaces this with the studio-agent command.
+QUESTIONS_FILE = Path(__file__).resolve().parents[2] / "eval" / "questions.json"
 
 
 def evaluate(q, k):

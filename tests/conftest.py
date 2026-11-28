@@ -6,12 +6,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import extract as extract_module
-import search
-import studio
-from chunk import chunk
-from extract import extract
-from index import embed, embedding_text
+from studio_agent import extract as extract_module
+from studio_agent import search
+from studio_agent import studio
+from studio_agent.chunk import chunk
+from studio_agent.extract import extract
+from studio_agent.index import embed, embedding_text
 
 from fakes import FakeOpenAI
 from fixtures.sample_manual import DEVICE, build_pdf

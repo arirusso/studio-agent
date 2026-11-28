@@ -9,9 +9,9 @@ This is the one function the rest of the pipeline sees, so another OCR method
 (a vision model, say) could replace it without changes elsewhere.
 
 Run on its own to OCR one file:
-  .venv/bin/python ocr.py ~/"Studio Agent/Manuals/Jupiter-6.pdf"
+  .venv/bin/python -m studio_agent.ocr ~/"Studio Agent/Manuals/Jupiter-6.pdf"
 Or to see the decision for some files, without OCR'ing anything:
-  .venv/bin/python ocr.py --check ~/"Studio Agent/Manuals/"*.pdf
+  .venv/bin/python -m studio_agent.ocr --check ~/"Studio Agent/Manuals/"*.pdf
 """
 import re
 import sys
@@ -21,7 +21,7 @@ from pathlib import Path
 import ocrmypdf
 import pymupdf
 
-from studio import state_dir
+from studio_agent.studio import state_dir
 
 OCR_DIR = state_dir() / "ocr"
 

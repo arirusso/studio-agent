@@ -3,17 +3,17 @@
   question -> search() -> top 5 chunks -> chat model reads question + chunk text -> answer
 
 Run:
-  .venv/bin/python ask.py "How do I make the SR-16 follow an external MIDI clock?"
-  .venv/bin/python ask.py "..." --model gpt-6.1-sol
+  .venv/bin/python -m studio_agent.ask "How do I make the SR-16 follow an external MIDI clock?"
+  .venv/bin/python -m studio_agent.ask "..." --model gpt-6.1-sol
 """
 import argparse
 import sys
 
 from openai import OpenAI
 
-from citation import location
-from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from search import index_status, search, status_message
+from studio_agent.citation import location
+from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
+from studio_agent.search import index_status, search, status_message
 
 # Sent as the "instructions" (the system prompt): rules for every question.
 INSTRUCTIONS = """\

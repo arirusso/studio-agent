@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-import ask_agentic
-import search
+from studio_agent import ask_agentic
+from studio_agent import search
 
 REPO = Path(__file__).parent.parent
 
@@ -40,7 +40,7 @@ def use_query_vector(monkeypatch, vector):
 
 def test_importing_loads_nothing_and_needs_no_key():
     env = {k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"}
-    code = "import search, ask_agentic, web; assert search.index.cache_info().currsize == 0"
+    code = "from studio_agent import search, ask_agentic, web; assert search.index.cache_info().currsize == 0"
     subprocess.run([sys.executable, "-c", code], cwd=REPO, env=env, check=True)
 
 

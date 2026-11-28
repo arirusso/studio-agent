@@ -6,7 +6,7 @@ each repeating the last few lines of the part before it (the overlap), so a
 sentence cut at a split still appears whole in one of the two chunks.
 
 Run on its own to inspect the output:
-  .venv/bin/python chunk.py
+  .venv/bin/python -m studio_agent.chunk
 """
 import math
 

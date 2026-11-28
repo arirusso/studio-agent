@@ -8,8 +8,8 @@ Each turn:
 Capped at MAX_TURNS model calls.
 
 Run:
-  .venv/bin/python ask_agentic.py "Can the BeatStep Pro drive the SR-16's tempo?"
-  .venv/bin/python ask_agentic.py "..." --model gpt-6.1-sol
+  .venv/bin/python -m studio_agent.ask_agentic "Can the BeatStep Pro drive the SR-16's tempo?"
+  .venv/bin/python -m studio_agent.ask_agentic "..." --model gpt-6.1-sol
 """
 import argparse
 import json
@@ -17,10 +17,10 @@ import sys
 
 from openai import OpenAI
 
-from ask import format_excerpts
-from citation import location
-from config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
-from search import devices, index_status, search, status_message
+from studio_agent.ask import format_excerpts
+from studio_agent.citation import location
+from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL, PRICES
+from studio_agent.search import devices, index_status, search, status_message
 
 MAX_TURNS = 10
 

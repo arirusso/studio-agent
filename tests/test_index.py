@@ -10,9 +10,9 @@ import shutil
 import numpy as np
 import pytest
 
-import studio
-from config import CHUNKS_FILE, MANIFEST_FILE, VECTORS_FILE
-from index import update_index
+from studio_agent import studio
+from studio_agent.config import CHUNKS_FILE, MANIFEST_FILE, VECTORS_FILE
+from studio_agent.index import update_index
 
 from fakes import FakeOpenAI
 

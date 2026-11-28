@@ -9,16 +9,16 @@ missing or out of date.
 
 The API key stays in this process; the browser only ever talks to localhost.
 
-Run:  .venv/bin/python web.py      then open http://localhost:5001
+Run:  .venv/bin/python -m studio_agent.web      then open http://localhost:5001
 """
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
 
-from ask_agentic import ask_agentic
-from citation import location
-from config import CHAT_MODELS, DEFAULT_CHAT_MODEL
-from search import index_status, status_message
+from studio_agent.ask_agentic import ask_agentic
+from studio_agent.citation import location
+from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL
+from studio_agent.search import index_status, status_message
 
 PAGE = Path(__file__).parent / "web" / "index.html"
 PORT = 5001  # Flask's usual 5000 is taken by AirPlay Receiver on macOS

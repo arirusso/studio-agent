@@ -6,7 +6,7 @@ import unicodedata
 
 import pytest
 
-import studio
+from studio_agent import studio
 
 
 @pytest.fixture

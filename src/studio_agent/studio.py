@@ -12,7 +12,7 @@ Nothing reads this module yet; extract.py, ocr.py and config.py switch to it
 in a later step (BACKLOG.md, phase 2 item 4).
 
 Run on its own to see what it finds:
-  .venv/bin/python studio.py
+  .venv/bin/python -m studio_agent.studio
 """
 import unicodedata
 from pathlib import Path

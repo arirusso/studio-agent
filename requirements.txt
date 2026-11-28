@@ -1,6 +1,0 @@
-openai
-numpy
-pymupdf
-ocrmypdf
-flask
-platformdirs

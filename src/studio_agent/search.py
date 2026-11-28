@@ -4,8 +4,8 @@ This is the one function both ask (plain RAG) and ask-agentic (as a tool) use.
 No chat model is involved: one embedding call for the query, then arithmetic.
 
 Run on its own to inspect results:
-  .venv/bin/python search.py "how do I sync to external clock"
-  .venv/bin/python search.py "clock input" --device SR-16
+  .venv/bin/python -m studio_agent.search "how do I sync to external clock"
+  .venv/bin/python -m studio_agent.search "clock input" --device SR-16
 """
 import argparse
 import json
@@ -14,9 +14,9 @@ from functools import cache
 import numpy as np
 from openai import OpenAI
 
-from citation import location
-from config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE
-from studio import manuals, quick_stat
+from studio_agent.citation import location
+from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE
+from studio_agent.studio import manuals, quick_stat
 
 # Nothing is loaded when this module is imported, so code that imports it (and
 # the tests) needs neither an index on disk nor an API key until it searches.
@@ -60,7 +60,7 @@ def index_status():
 
 def status_message(status):
     """A line telling the user what to do, or None if the index is up to date."""
-    run = "Run: .venv/bin/python index.py"
+    run = "Run: .venv/bin/python -m studio_agent.index"
     if status is None:
         return f"No index yet. {run}"
     parts = [f"{kind}: {', '.join(names)}" for kind, names in status.items() if names]

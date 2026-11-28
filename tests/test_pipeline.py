@@ -4,8 +4,8 @@ The embeddings are fake (see fakes.py): they match words, not meaning. So these
 tests check that the pieces fit together and every result keeps its page; they
 don't check how good retrieval is, which is the eval's job.
 """
-import search
-from citation import location
+from studio_agent import search
+from studio_agent.citation import location
 
 from fixtures.sample_manual import DEVICE
 

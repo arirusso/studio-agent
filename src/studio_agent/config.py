@@ -1,5 +1,5 @@
 """Settings shared by index, ask and ask-agentic. Model names live only here."""
-from studio import state_dir
+from studio_agent.studio import state_dir
 
 # Changing this means re-running index: vectors from different embedding
 # models are not comparable.
