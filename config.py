@@ -1,5 +1,5 @@
 """Settings shared by index, ask and ask-agentic. Model names live only here."""
-from pathlib import Path
+from studio import state_dir
 
 # Changing this means re-running index: vectors from different embedding
 # models are not comparable.
@@ -16,6 +16,7 @@ PRICES = {
     "gpt-6.1-sol": (2.00, 10.00),
 }
 
-INDEX_DIR = Path(__file__).parent / "index"
+# In the app-state folder (studio.py), not the repo or the studio folder.
+INDEX_DIR = state_dir() / "index"
 VECTORS_FILE = INDEX_DIR / "vectors.npy"  # one row per chunk
 CHUNKS_FILE = INDEX_DIR / "chunks.json"   # same order as the rows above
