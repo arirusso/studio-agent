@@ -1,18 +1,17 @@
 """Pipeline step 0, for scanned manuals only: OCR a PDF so extract.py can read it.
 
 needs_ocr() decides which PDFs are scans; ocr_pdf() makes the OCR'd copy.
-extract.py calls ocr_pdf() for manuals listed in NEEDS_OCR (needs_ocr() takes
-over that list in a later step). The OCR'd copy is cached in ocr/
-(git-ignored), because OCR takes minutes per manual and its result only
-changes when the scan does.
+extract.py calls ocr_pdf() for every PDF that needs_ocr() picks. The OCR'd
+copy is cached in the app-state folder (studio.py), because OCR takes minutes
+per manual and its result only changes when the scan does.
 
 This is the one function the rest of the pipeline sees, so another OCR method
 (a vision model, say) could replace it without changes elsewhere.
 
 Run on its own to OCR one file:
-  .venv/bin/python ocr.py "docs/Roland Jupiter-6 Owner's Manual.pdf"
+  .venv/bin/python ocr.py ~/"Studio Agent/Manuals/Jupiter-6.pdf"
 Or to see the decision for some files, without OCR'ing anything:
-  .venv/bin/python ocr.py --check docs/*.pdf
+  .venv/bin/python ocr.py --check ~/"Studio Agent/Manuals/"*.pdf
 """
 import re
 import sys
@@ -22,7 +21,9 @@ from pathlib import Path
 import ocrmypdf
 import pymupdf
 
-OCR_DIR = Path(__file__).parent / "ocr"
+from studio import state_dir
+
+OCR_DIR = state_dir() / "ocr"
 
 # The OCR decision. A good text layer has plenty of real words on a typical
 # page; a scan has none, or a few stray ones, or a garbage layer from bad OCR
@@ -71,7 +72,7 @@ def ocr_pdf(src):
     if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
         return out
 
-    OCR_DIR.mkdir(exist_ok=True)
+    OCR_DIR.mkdir(parents=True, exist_ok=True)
     ocrmypdf.ocr(
         src,
         out,

@@ -11,14 +11,14 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 - **Interfaces:** the command line, and a local web page (`web.py`, Flask, bound to `127.0.0.1:5001`; port 5000 is taken by AirPlay Receiver on macOS). Both are thin layers over `ask_agentic()`, which returns a dict (answer, searches, tokens, cost) and reports progress through an optional `log` callback. No server beyond localhost. Output is prose with citations (device and page, for example [SR-16 p49] or [MIDIHub clock]).
 - **Models:** embeddings `text-embedding-3-small` ($0.02 per million tokens). Chat defaults to `gpt-6-luna` ($0.10 in, $0.50 out per million) and can be switched per run with `--model gpt-6.1-sol` ($2 in, $10 out). Prices checked Nov 12, 2026. Model names and prices live only in `config.py`. Changing the embedding model means re-running `index.py`.
 - **API:** the Responses API, not Chat Completions (the `gpt-6-luna` model page says Chat Completions supports function calling only with reasoning off).
-- **Vector storage:** local. A NumPy array (`index/vectors.npy`) with brute-force cosine similarity; chunk text and tags in `index/chunks.json` in the same row order. All access goes through `search(query, device=None)` in `search.py`, so the store can be swapped (pgvector is on the backlog).
+- **Vector storage:** local. A NumPy array (`index/vectors.npy` in the app-state folder, `~/Library/Application Support/Studio Agent` on macOS) with brute-force cosine similarity; chunk text and tags in `index/chunks.json` beside it, in the same row order. All access goes through `search(query, device=None)` in `search.py`, so the store can be swapped (pgvector is on the backlog).
 - **Source types:** `extract()` dispatches on the source. A PDF is read with PyMuPDF, plain `page.get_text()`, one record per page. A folder is read as Markdown (a docs site's source, such as a git clone), one record per `.md` file, with the file's path as its "page". Web manuals with no Markdown source can be printed to PDF from a browser.
 - **PDF weaknesses:** tables come out column by column (row relationships lost), and two-column pages can interleave lines. Markdown tables keep their rows.
 - **Licence:** AGPL-3.0 (`LICENSE`), because PyMuPDF is AGPL. New dependencies must be compatible with it (permissive licences, LGPL, MPL, GPL-3.0 and AGPL-3.0 are; GPL-2.0-only is not).
-- **OCR:** scans listed in `NEEDS_OCR` in `extract.py` are read from an OCR'd copy made by `ocr.py` (ocrmypdf with Tesseract, `force_ocr` so garbage text layers are replaced). The list is still kept by hand, but `needs_ocr()` in `ocr.py` now makes the same decision automatically (dictionary words per sampled page, against `/usr/share/dict/words`; checked to pick exactly these three) and replaces the list when the studio folder is switched on (phase 2 item 4 in `BACKLOG.md`). `.venv/bin/python ocr.py --check docs/*.pdf` shows its decision. Copies are cached in `ocr/` (git-ignored, large) and redone only when the original is newer. `ocr_pdf(src) -> path` is the only interface, so another OCR method could replace it.
+- **OCR:** `needs_ocr()` in `ocr.py` decides which PDFs are scans (dictionary words per sampled page, against `/usr/share/dict/words`; it picks exactly the three scans in the corpus), and those are read from an OCR'd copy made by `ocr_pdf()` (ocrmypdf with Tesseract, `force_ocr` so garbage text layers are replaced). `.venv/bin/python ocr.py --check ~/"Studio Agent/Manuals/"*.pdf` shows its decision. Copies are cached in `ocr/` in the app-state folder, named after the manual's file, and redone only when the original is newer. `ocr_pdf(src) -> path` is the only interface, so another OCR method could replace it.
 - **Citations use PDF page numbers**, which match a PDF viewer's "Go to Page", not printed page numbers (SR-16: printed 37 is PDF page 41).
-- **`docs/`, `ocr/` and `index/` are git-ignored.** Manuals are copyrighted and large; the OCR copies and the index are rebuilt from them.
-- **Device names** come from the `MANUALS` map in `extract.py`. They are what citations show and what the agent passes as `search(device=...)`, so keep them short and stable.
+- **User data lives outside the repo.** Manuals are in the studio folder, `~/Studio Agent/Manuals` (`studio.py`); the OCR copies and the index are in the app-state folder and can be rebuilt from the manuals. Manuals are copyrighted and never committed.
+- **Device names** are the manuals' file or folder names in `Manuals/`, without `.pdf` (`SR-16.pdf` is "SR-16"). They are what citations show and what the agent passes as `search(device=...)`, so keep them short and stable. The eval's questions name devices, so renaming a manual means updating `eval/questions.json`.
 
 ## Pipeline and entry points
 
@@ -34,9 +34,9 @@ Tests: `.venv/bin/pip install -r requirements-dev.txt`, then `.venv/bin/python -
 
 Web page: `.venv/bin/python web.py`, then open http://localhost:5001. `web/index.html` is a single static page; it posts the question to `/ask` and renders the JSON. Questions are stand-alone (no follow-ups) and the page waits for the whole answer (no streaming).
 
-Run `index.py` once, and again whenever a manual is added or `MANUALS` changes. Each entry point prints token counts and an approximate cost.
+Run `index.py` once, and again whenever a manual is added, removed or renamed. Each entry point prints token counts and an approximate cost.
 
-The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports the extraction side (`extract.py`, `ocr.py`); they meet only through the files in `index/`. Code both sides need, such as citation labels, goes in a dependency-free module (`citation.py`).
+The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports the extraction side (`extract.py`, `ocr.py`); they meet only through the index files. Code both sides need, such as citation labels and folder locations, goes in a module with no dependencies on either side (`citation.py`, `studio.py`).
 
 ## Corpus state
 
@@ -47,13 +47,13 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 | PDF, digital text | BeatStep Pro, SR-16, MX822, MG06X, Rubberneck, Class5, Fireface 802, OST-8, CabClone, MiCO |
 | PDF printed from a web page (includes some shop-page clutter) | MicroMASS, Moisturizer |
 | PDF scan, OCR'd | Jupiter-6, QuadraVerb (margins cropped in the scan, so some line starts are missing), XR10 (lines sometimes out of order) |
-| Markdown (git clone of github.com/BlokasLabs/midihub-docs in `docs/midihub-docs`) | MIDIHub |
+| Markdown (git clone of github.com/BlokasLabs/midihub-docs, as `Manuals/MIDIHub`) | MIDIHub |
 
 The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
 
-Studio folder (being built, phase 2 item 4 in `BACKLOG.md`): `studio.py` finds `~/Studio Agent`, lists the manuals in its `Manuals/` folder (file or folder name = device name), and names the app-state folder, `~/Library/Application Support/Studio Agent` on macOS. One studio for now; tests swap `studio.home()` for a temporary folder. Nothing uses it yet.
+Studio folder: `studio.py` finds `~/Studio Agent`, lists the manuals in its `Manuals/` folder (each PDF, and each folder of Markdown), and names the app-state folder, `~/Library/Application Support/Studio Agent` on macOS. One studio for now; tests swap `studio.home()` for a temporary folder. `.venv/bin/python studio.py` shows what it finds.
 
-Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. This is being replaced by a studio folder where dropping a file in is enough (phase 2 item 4 in `BACKLOG.md`). Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
+Adding a manual: put it in `~/Studio Agent/Manuals`, named after the device, re-run `index.py`, and try a question or two. Scans are found and OCR'd automatically. `index.py` rebuilds everything for now; an incremental index and a staleness check are the last two steps of phase 2 item 4 in `BACKLOG.md`. Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
 
 ## Secrets and cost
 

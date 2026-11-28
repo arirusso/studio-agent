@@ -1,9 +1,9 @@
 """Pipeline step 3: embed every chunk and save the index.
 
 Rebuilds from scratch each time: extract -> chunk -> embed -> save.
-Writes two files that must stay in step with each other:
-  index/vectors.npy   a (chunks x 1536) array, one row per chunk
-  index/chunks.json   the chunk records, in the same order as the rows
+Writes two files to the app-state folder (config.py), which must stay in step:
+  vectors.npy   a (chunks x 1536) array, one row per chunk
+  chunks.json   the chunk records, in the same order as the rows
 
 Run:  .venv/bin/python index.py
 """
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     # float32 halves the file size compared with Python's 64-bit floats.
     matrix = np.array(vectors, dtype=np.float32)
 
-    INDEX_DIR.mkdir(exist_ok=True)
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
     np.save(VECTORS_FILE, matrix)
     CHUNKS_FILE.write_text(json.dumps(chunks, indent=1, ensure_ascii=False))
 
