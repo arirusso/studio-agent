@@ -4,6 +4,9 @@
   2. server   calls ask_agentic(), which makes all the OpenAI calls
   3. browser  <--JSON {answer, searches, cost}--  server
 
+On load the page also asks GET /status, and shows a warning if the index is
+missing or out of date.
+
 The API key stays in this process; the browser only ever talks to localhost.
 
 Run:  .venv/bin/python web.py      then open http://localhost:5001
@@ -15,6 +18,7 @@ from flask import Flask, jsonify, request, send_file
 from ask_agentic import ask_agentic
 from citation import location
 from config import CHAT_MODELS, DEFAULT_CHAT_MODEL
+from search import index_status, status_message
 
 PAGE = Path(__file__).parent / "web" / "index.html"
 PORT = 5001  # Flask's usual 5000 is taken by AirPlay Receiver on macOS
@@ -34,6 +38,12 @@ def models():
     return jsonify(models=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
 
 
+@app.get("/status")
+def status():
+    """A warning about the index, or null: checked on every page load (instant)."""
+    return jsonify(warning=status_message(index_status()))
+
+
 @app.post("/ask")
 def ask():
     body = request.get_json()
@@ -43,6 +53,8 @@ def ask():
         return jsonify(error="Empty question."), 400
     if model not in CHAT_MODELS:
         return jsonify(error=f"Unknown model {model!r}."), 400
+    if index_status() is None:
+        return jsonify(error=status_message(None)), 400
 
     # log=print: the turn-by-turn progress still shows in the server's terminal.
     result = ask_agentic(question, model, log=print)

@@ -15,7 +15,8 @@ import numpy as np
 from openai import OpenAI
 
 from citation import location
-from config import CHUNKS_FILE, EMBED_MODEL, VECTORS_FILE
+from config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE
+from studio import manuals, quick_stat
 
 # Nothing is loaded when this module is imported, so code that imports it (and
 # the tests) needs neither an index on disk nor an API key until it searches.
@@ -34,6 +35,36 @@ def index():
 @cache
 def client():
     return OpenAI()
+
+
+def index_status():
+    """How the studio folder differs from the index. Instant: size and time only.
+
+    Returns {"added": [...], "changed": [...], "removed": [...]} (all empty when
+    the index is up to date), or None when there is no index yet. "changed" can
+    include a manual whose time changed but whose bytes didn't (a touched or
+    copied file); index.py then finds nothing to do and records the new time.
+    """
+    try:
+        recorded = json.loads(MANIFEST_FILE.read_text())["manuals"]
+    except FileNotFoundError:
+        return None
+    found = manuals()
+    return {
+        "added": sorted(d for d in found if d not in recorded),
+        "changed": sorted(d for d in found if d in recorded
+                          and quick_stat(found[d]) != {k: recorded[d][k] for k in ("size", "mtime")}),
+        "removed": sorted(d for d in recorded if d not in found),
+    }
+
+
+def status_message(status):
+    """A line telling the user what to do, or None if the index is up to date."""
+    run = "Run: .venv/bin/python index.py"
+    if status is None:
+        return f"No index yet. {run}"
+    parts = [f"{kind}: {', '.join(names)}" for kind, names in status.items() if names]
+    return f"The index is out of date ({'; '.join(parts)}). {run}" if parts else None
 
 
 def devices():
