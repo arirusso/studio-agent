@@ -63,14 +63,16 @@ def extract(path, device):
     return extract_pdf(path, device)
 
 
+def extract_manual(device, path):
+    """One manual's page records, read from an OCR'd copy if it's a scan."""
+    if path.is_file() and needs_ocr(path):
+        path = ocr_pdf(path)  # cached after the first run
+    return extract(path, device)
+
+
 def extract_all():
     """Every manual in the studio folder, as page records."""
-    records = []
-    for device, path in manuals().items():
-        if path.is_file() and needs_ocr(path):
-            path = ocr_pdf(path)  # cached after the first run
-        records += extract(path, device)
-    return records
+    return [r for device, path in manuals().items() for r in extract_manual(device, path)]
 
 
 if __name__ == "__main__":  # true only when run directly, not when imported
