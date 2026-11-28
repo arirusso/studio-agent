@@ -7,7 +7,7 @@ The questions worth an agent are the cross-device ones ("can device A clock devi
 ## Settled decisions
 
 - **Platform:** OpenAI API, direct, for both embeddings and chat. One SDK, one key.
-- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`, `ocrmypdf`, `flask`). OCR also needs Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
+- **Language:** Python 3.14, virtualenv in `.venv`, dependencies in `requirements.txt` (`openai`, `numpy`, `pymupdf`, `ocrmypdf`, `flask`, `platformdirs`). OCR also needs Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
 - **Interfaces:** the command line, and a local web page (`web.py`, Flask, bound to `127.0.0.1:5001`; port 5000 is taken by AirPlay Receiver on macOS). Both are thin layers over `ask_agentic()`, which returns a dict (answer, searches, tokens, cost) and reports progress through an optional `log` callback. No server beyond localhost. Output is prose with citations (device and page, for example [SR-16 p49] or [MIDIHub clock]).
 - **Models:** embeddings `text-embedding-3-small` ($0.02 per million tokens). Chat defaults to `gpt-6-luna` ($0.10 in, $0.50 out per million) and can be switched per run with `--model gpt-6.1-sol` ($2 in, $10 out). Prices checked Nov 12, 2026. Model names and prices live only in `config.py`. Changing the embedding model means re-running `index.py`.
 - **API:** the Responses API, not Chat Completions (the `gpt-6-luna` model page says Chat Completions supports function calling only with reasoning off).
@@ -50,6 +50,8 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 | Markdown (git clone of github.com/BlokasLabs/midihub-docs in `docs/midihub-docs`) | MIDIHub |
 
 The Fireface 802 is about a quarter of all text, so general searches can be crowded by it; the `device` filter works around this.
+
+Studio folder (being built, phase 2 item 4 in `BACKLOG.md`): `studio.py` finds `~/Studio Agent`, lists the manuals in its `Manuals/` folder (file or folder name = device name), and names the app-state folder, `~/Library/Application Support/Studio Agent` on macOS. One studio for now; tests swap `studio.home()` for a temporary folder. Nothing uses it yet.
 
 Adding a manual: put it in `docs/`, check a sample page for a usable text layer, add it to `MANUALS` in `extract.py` (scans also go in `NEEDS_OCR`), re-run `index.py`, and try a question or two. This is being replaced by a studio folder where dropping a file in is enough (phase 2 item 4 in `BACKLOG.md`). Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
 
