@@ -73,7 +73,10 @@ def devices():
 
 
 def search(query, device=None, k=5):
-    """Return the k chunks most similar to the query, best first, with scores."""
+    """Return the k pages most similar to the query, best first, with scores.
+
+    Each result is a chunk record; when several chunks of one page rank, its
+    text is those chunks merged (see join_chunks), so a page fills one slot."""
     vectors, chunks = index()
     if device is not None and device not in devices():
         raise ValueError(f"Unknown device {device!r}. Known devices: {', '.join(devices())}")
@@ -93,12 +96,49 @@ def search(query, device=None, k=5):
         scores[other] = -np.inf
 
     # argsort gives row numbers ordered by score, lowest first; [::-1] reverses.
-    best = np.argsort(scores)[::-1][:k]
+    ranked = np.argsort(scores)[::-1][:k * POOL]
     # A device with fewer than k chunks would otherwise be padded out with other
     # devices' chunks scored -inf (which also isn't valid JSON for the web page).
-    best = [i for i in best if scores[i] > -np.inf]
-    # {**d, "score": x} copies dict d and adds a key, like d.merge(score: x) in Ruby.
-    return [{**chunks[i], "score": float(scores[i])} for i in best]
+    ranked = [i for i in ranked if scores[i] > -np.inf]
+
+    # One result per page: walk down the ranking until there are k pages, and
+    # merge any further chunk of a page already chosen into that page's result.
+    pages = {}  # (device, page) -> its chunks' rows, best first; a dict keeps insertion order
+    for i in ranked:
+        key = (chunks[i]["device"], chunks[i]["page"])
+        if key in pages:
+            pages[key].append(i)
+        elif len(pages) < k:
+            pages[key] = [i]
+    # {**d, "text": t} copies dict d and replaces a key, like d.merge(text: t) in Ruby.
+    # A page ranks by its best chunk.
+    return [{**chunks[rows[0]], "text": join_chunks(rows, chunks), "score": float(scores[rows[0]])}
+            for rows in pages.values()]
+
+
+# How far down the ranking search() looks for more chunks of its k pages:
+# k * POOL chunks. A limit, so one long page can't pull in all its chunks.
+POOL = 3
+
+
+def join_chunks(rows, chunks):
+    """One page's chunks as one text, in page order (the index keeps each
+    manual's chunks in reading order). Neighbouring chunks share overlap lines
+    (chunk.py), so those are dropped from the later one; a gap, where a chunk
+    between them didn't rank, is marked with a line holding "…"."""
+    lines, previous = [], None
+    for i in sorted(rows):
+        new = chunks[i]["text"].split("\n")
+        if previous is not None and i == previous + 1:
+            # The longest run of lines that ends the text so far and starts this chunk.
+            shared = next((n for n in range(min(len(lines), len(new)), 0, -1)
+                           if lines[-n:] == new[:n]), 0)
+            new = new[shared:]
+        elif previous is not None:
+            lines.append("…")
+        lines += new
+        previous = i
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
