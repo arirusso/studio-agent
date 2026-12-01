@@ -44,10 +44,13 @@ def test_the_rules_and_the_devices_reach_the_app(indexed):
     assert "Indexed devices: TT-1, TT-1 docs." in instructions
 
 
-def test_search_returns_labelled_excerpts(indexed):
+def test_search_returns_labelled_excerpts_and_logs_the_call(indexed, capsys):
     error, text = call(indexed, "search_manuals", query="set the MIDI channel", device="TT-1")
     assert not error
     assert text.startswith("[TT-1 p4]\n")  # labels the model can cite
+    out, err = capsys.readouterr()
+    assert out == ""  # stdout is the protocol channel
+    assert "studio-agent: search_manuals(query='set the MIDI channel', device='TT-1') -> TT-1 p4" in err
 
 
 def test_an_unknown_device_is_an_error_naming_the_real_ones(indexed):

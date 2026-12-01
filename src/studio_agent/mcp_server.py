@@ -17,6 +17,7 @@ pick. None of it can be enforced.
 Built by server() when it runs, not on import, because the instructions and
 the search description list the indexed devices.
 """
+import sys
 from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
@@ -24,7 +25,16 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field  # installed with mcp; describes a parameter in the schema
 
 from studio_agent.ask import format_excerpts
+from studio_agent.citation import location
 from studio_agent.search import devices, index_status, search, status_message
+
+def log(line):
+    """One line on stderr per tool call. The chat app saves the server's stderr
+    (Claude Desktop: ~/Library/Logs/Claude/mcp-server-studio-agent.log), so the
+    log is a record of what the app's model searched for. stdout is the protocol
+    channel, so never there."""
+    print(f"studio-agent: {line}", file=sys.stderr, flush=True)
+
 
 RULES = """\
 The user's manuals are the authority on their gear: trust them over your own \
@@ -70,18 +80,25 @@ def server():
         device: Annotated[str | None, Field(
             description="Search only this device's manual (its exact indexed name), or omit for all.")] = None,
     ) -> str:
+        call = f"search_manuals(query={query!r}, device={device!r})"  # !r: quoted, like inspect in Ruby
         if index_status() is None:
+            log(f"{call} -> no index")
             raise ToolError(status_message(None))
         try:
-            return format_excerpts(search(query, device))
+            chunks = search(query, device)
         except ValueError as e:  # an unknown device name; the message lists the known ones
+            log(f"{call} -> unknown device")
             raise ToolError(str(e)) from None
+        labels = ", ".join(f"{c['device']} {location(c)}" for c in chunks)
+        log(f"{call} -> {labels}")
+        return format_excerpts(chunks)
 
     @mcp.tool(
         description="List the devices whose manuals are indexed, and say if the index is out of date.",
         structured_output=False,
     )
     def list_devices() -> str:
+        log("list_devices()")
         status = index_status()
         if status is None:
             return status_message(None)
