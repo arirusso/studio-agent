@@ -4,6 +4,7 @@
   studio-agent index [--full]      bring the index up to date with the studio folder
   studio-agent ask "…" [--plain]   answer a question (the agent; --plain for plain RAG)
   studio-agent web                 the local web page, on http://localhost:5001
+  studio-agent mcp                 the MCP server, for a chat app to start (not run by hand)
   studio-agent eval FILE [...]     score retrieval against a questions file
 
 pyproject.toml maps the command to main() below ([project.scripts]); installing
@@ -105,6 +106,14 @@ def web(args):
     app.run(host="127.0.0.1", port=PORT)
 
 
+def mcp(args):
+    from studio_agent.mcp_server import server
+
+    # stdio: the chat app talks to this process over stdin/stdout. Nothing else
+    # may print to stdout from here on.
+    server().run("stdio")
+
+
 def eval_(args):  # eval is a Python built-in, so the trailing _ avoids shadowing it
     from studio_agent.eval import run
 
@@ -132,6 +141,9 @@ def parser():
 
     s = sub.add_parser("web", help="start the local web page on http://localhost:5001")
     s.set_defaults(run=web)
+
+    s = sub.add_parser("mcp", help="run the MCP server, for a chat app such as Claude Desktop to start")
+    s.set_defaults(run=mcp)
 
     s = sub.add_parser("eval", help="score retrieval against a questions file (a developer tool)")
     s.add_argument("questions", help="a questions file, such as eval/questions.json")

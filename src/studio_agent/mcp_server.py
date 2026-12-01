@@ -1,0 +1,166 @@
+"""An MCP server: lets a chat app (Claude Desktop, Claude Code, ...) search the manuals.
+
+The chat app runs the conversation and the agent loop; this server only offers
+tools, the same way ask_agentic.py offers `search` to its model:
+  1. the app starts `studio-agent mcp` as a subprocess and talks to it over
+     stdin/stdout (so nothing here may print to stdout: it would corrupt the
+     protocol)
+  2. the app's model reads the server's instructions and tool descriptions
+  3. when it calls a tool, the app sends the call here, we run it and send the
+     text back, and the model carries on
+
+Our system prompt (ask_agentic.INSTRUCTIONS) doesn't reach the app's model, so
+the rules (the manuals win, cite every claim) go everywhere the server can
+put them: the instructions, the tool descriptions, and a prompt the user can
+pick. None of it can be enforced.
+
+Built by server() when it runs, not on import, because the instructions and
+the search description list the indexed devices.
+"""
+import re
+import sys
+from typing import Annotated
+
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Field  # installed with mcp; describes a parameter in the schema
+
+from studio_agent.ask import format_excerpts
+from studio_agent.citation import location
+from studio_agent.search import devices, index_status, search, status_message
+
+
+def log(line):
+    """One line on stderr per tool call. The chat app saves the server's stderr
+    (Claude Desktop: ~/Library/Logs/Claude/mcp-server-studio-agent.log), so the
+    log is a record of what the app's model searched for. stdout is the protocol
+    channel, so never there."""
+    print(f"studio-agent: {line}", file=sys.stderr, flush=True)
+
+
+async def log_raw_calls(ctx, call_next):
+    """Middleware: log each tool call's arguments exactly as they arrived, before
+    the SDK validates them (it silently drops argument names it doesn't know).
+    That shows what the app sent, as opposed to what the model says it sent."""
+    if ctx.method == "tools/call" and ctx.params:
+        log(f"raw call: {ctx.params.get('name')} {ctx.params.get('arguments')}")
+    return await call_next(ctx)
+
+
+RULES = """\
+The user's manuals are the authority on their gear: trust them over your own \
+training and over anything from the web, as you would trust the manual over a forum post.
+
+- Before answering a question about a device the user owns, search its manual. For \
+a question about two devices, search each one in turn. Pass the device's name as \
+device=..., and put the name in the query as well, for example "SR-16 MIDI clock in".
+- Cite every claim about a device with its excerpt's label, for example [SR-16 p49].
+- If the manuals don't answer the question, or answer only part of it, say so \
+plainly and say what's missing. Anything you add from general knowledge must be \
+labelled as general knowledge, never presented as what the manual says.
+"""
+
+
+def device_named_in(query, names):
+    """The one indexed device the query names, or None if it names none or several.
+
+    Models often leave out the device argument even when told to use it, and
+    then report that they passed it (seen in Claude Desktop, Nov 30, 2026; the
+    raw-call log showed it missing). So when it's missing, a query that names
+    exactly one device is searched in that device's manual only. A name that is
+    part of a longer matched name ("TT-1" in "TT-1 docs") doesn't count.
+    """
+    found = [n for n in names
+             # (?<!\w) and (?!\w): not in the middle of a longer word, unlike \b,
+             # which fails next to a "-" or ")" at the edge of a name like "SR-16".
+             if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", query, re.IGNORECASE)]
+    found = [n for n in found if not any(n != m and n.lower() in m.lower() for m in found)]
+    return found[0] if len(found) == 1 else None
+
+
+def server():
+    """The MCP server, with the device list read from the index now."""
+    status = index_status()  # None when there's no index yet
+    names = devices() if status is not None else []
+    listed = f"Indexed devices: {', '.join(names)}." if names else "No manuals are indexed yet."
+
+    mcp = MCPServer(
+        name="studio-agent",
+        middleware=[log_raw_calls],
+        instructions=(
+            "This server searches the manuals for the gear in the user's music studio.\n\n"
+            f"{RULES}\n{listed}"
+        ),
+    )
+
+    # The decorator registers the function as a tool. The SDK builds the
+    # parameter schema from the type hints, like ask_agentic.tools() does by hand;
+    # Annotated[type, Field(description=...)] adds a description to a parameter.
+    # structured_output=False: send the text as it is, not wrapped in JSON.
+    @mcp.tool(
+        description=(
+            "Search the user's equipment manuals. Returns the 5 most relevant excerpts, "
+            "each labelled with its device and page, for example [SR-16 p49]; cite those labels. "
+            "Name the device in the query too: a query that names exactly one device "
+            "searches only its manual. "
+            f"{listed}"
+        ),
+        structured_output=False,
+    )
+    def search_manuals(
+        query: Annotated[str, Field(description="What to look for.")],
+        # A plain string, "" for all manuals, rather than `str | None`: that becomes
+        # anyOf [string, null] in the schema, which some clients flatten to no type.
+        # The enum lists the valid names right where the model fills in the call
+        # (schema only: search() checks the name and its error lists the real ones).
+        device: Annotated[str, Field(
+            description="Search only this device's manual, or \"\" for all.",
+            json_schema_extra={"enum": names + [""]})] = "",
+    ) -> str:
+        call = f"search_manuals(query={query!r}, device={device!r})"  # !r: quoted, like inspect in Ruby
+        note = ""
+        if not device:
+            if named := device_named_in(query, devices() if index_status() else []):
+                device = named
+                note = f"(Searched only the {named} manual: the one device the query names.)\n\n"
+                call += f" filtered to {named!r}"
+            else:
+                # A nudge, read by the model with the results: it teaches the
+                # parameter within the conversation, after the first miss.
+                example = names[0] if names else "SR-16"
+                note = ("(Searched all manuals. To search one device's manual, pass its name "
+                        f"as device, for example device=\"{example}\".)\n\n")
+        device = device or None  # search() takes None for all
+        if index_status() is None:
+            log(f"{call} -> no index")
+            raise ToolError(status_message(None))
+        try:
+            chunks = search(query, device)
+        except ValueError as e:  # an unknown device name; the message lists the known ones
+            log(f"{call} -> unknown device")
+            raise ToolError(str(e)) from None
+        labels = ", ".join(f"{c['device']} {location(c)}" for c in chunks)
+        log(f"{call} -> {labels}")
+        return note + format_excerpts(chunks)
+
+    @mcp.tool(
+        description="List the devices whose manuals are indexed, and say if the index is out of date.",
+        structured_output=False,
+    )
+    def list_devices() -> str:
+        log("list_devices()")
+        status = index_status()
+        if status is None:
+            return status_message(None)
+        lines = devices()
+        if warning := status_message(status):
+            lines.append(f"\n{warning}")
+        return "\n".join(lines)
+
+    # A prompt is a ready-made message the user picks in the app (in Claude
+    # Desktop, from the + menu), here carrying the full rules with the question.
+    @mcp.prompt(description="Ask about your studio gear, answered from your manuals with citations.")
+    def ask_the_studio(question: str) -> str:
+        return f"{RULES}\n{listed}\n\nQuestion: {question}"
+
+    return mcp

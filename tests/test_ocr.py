@@ -6,7 +6,6 @@ nothing depends on the system's dictionary file. Whether the threshold suits
 real manuals was checked on the real corpus (see the PR); these tests check
 the counting. The OCR itself isn't tested: it needs Tesseract and takes time.
 """
-import os
 import re
 import sys
 

@@ -33,10 +33,11 @@ The package is in `src/studio_agent/`. The pipeline, in order:
 3. `index.py` embeds new or changed manuals and keeps a manifest, so unchanged ones aren't embedded again.
 4. `search.py` has `search(query, device=None)`: cosine similarity over a NumPy array.
 5. `ask_agentic.py` is the agent loop, and `ask.py` is plain RAG for comparison. `cli.py` and `web.py` are thin layers over them.
+6. `mcp_server.py` offers `search()` to a chat app's model instead, as an MCP tool. The app runs the loop.
 
 Rules the code keeps:
 
-- **The two sides meet only through the index files.** The query side (`search.py`, `ask*.py`, `web.py`) never imports the extraction side (`extract.py`, `ocr.py`). Code both sides need goes in a module that depends on neither (`citation.py`, `studio.py`).
+- **The two sides meet only through the index files.** The query side (`search.py`, `ask*.py`, `web.py`, `mcp_server.py`) never imports the extraction side (`extract.py`, `ocr.py`). Code both sides need goes in a module that depends on neither (`citation.py`, `studio.py`).
 - **All retrieval goes through `search()`**, so the vector store can be swapped without touching anything else.
 - **No work at import time.** Clients and the index load on first use, so tests can swap them, and `studio-agent --help` works without a key.
 - **Model names and prices live only in `config.py`.**
