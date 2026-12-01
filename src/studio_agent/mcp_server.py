@@ -17,6 +17,7 @@ pick. None of it can be enforced.
 Built by server() when it runs, not on import, because the instructions and
 the search description list the indexed devices.
 """
+import re
 import sys
 from typing import Annotated
 
@@ -28,6 +29,7 @@ from studio_agent.ask import format_excerpts
 from studio_agent.citation import location
 from studio_agent.search import devices, index_status, search, status_message
 
+
 def log(line):
     """One line on stderr per tool call. The chat app saves the server's stderr
     (Claude Desktop: ~/Library/Logs/Claude/mcp-server-studio-agent.log), so the
@@ -36,17 +38,44 @@ def log(line):
     print(f"studio-agent: {line}", file=sys.stderr, flush=True)
 
 
+async def log_raw_calls(ctx, call_next):
+    """Middleware: log each tool call's arguments exactly as they arrived, before
+    the SDK validates them (it silently drops argument names it doesn't know).
+    That shows what the app sent, as opposed to what the model says it sent."""
+    if ctx.method == "tools/call" and ctx.params:
+        log(f"raw call: {ctx.params.get('name')} {ctx.params.get('arguments')}")
+    return await call_next(ctx)
+
+
 RULES = """\
 The user's manuals are the authority on their gear: trust them over your own \
 training and over anything from the web, as you would trust the manual over a forum post.
 
 - Before answering a question about a device the user owns, search its manual. For \
-a question about two devices, search each one (pass device=...).
+a question about two devices, search each one in turn. Pass the device's name as \
+device=..., and put the name in the query as well, for example "SR-16 MIDI clock in".
 - Cite every claim about a device with its excerpt's label, for example [SR-16 p49].
 - If the manuals don't answer the question, or answer only part of it, say so \
 plainly and say what's missing. Anything you add from general knowledge must be \
 labelled as general knowledge, never presented as what the manual says.
 """
+
+
+def device_named_in(query, names):
+    """The one indexed device the query names, or None if it names none or several.
+
+    Models often leave out the device argument even when told to use it, and
+    then report that they passed it (seen in Claude Desktop, Nov 30, 2026; the
+    raw-call log showed it missing). So when it's missing, a query that names
+    exactly one device is searched in that device's manual only. A name that is
+    part of a longer matched name ("TT-1" in "TT-1 docs") doesn't count.
+    """
+    found = [n for n in names
+             # (?<!\w) and (?!\w): not in the middle of a longer word, unlike \b,
+             # which fails next to a "-" or ")" at the edge of a name like "SR-16".
+             if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", query, re.IGNORECASE)]
+    found = [n for n in found if not any(n != m and n.lower() in m.lower() for m in found)]
+    return found[0] if len(found) == 1 else None
 
 
 def server():
@@ -57,6 +86,7 @@ def server():
 
     mcp = MCPServer(
         name="studio-agent",
+        middleware=[log_raw_calls],
         instructions=(
             "This server searches the manuals for the gear in the user's music studio.\n\n"
             f"{RULES}\n{listed}"
@@ -71,16 +101,26 @@ def server():
         description=(
             "Search the user's equipment manuals. Returns the 5 most relevant excerpts, "
             "each labelled with its device and page, for example [SR-16 p49]; cite those labels. "
+            "Name the device in the query too: a query that names exactly one device "
+            "searches only its manual. "
             f"{listed}"
         ),
         structured_output=False,
     )
     def search_manuals(
         query: Annotated[str, Field(description="What to look for.")],
-        device: Annotated[str | None, Field(
-            description="Search only this device's manual (its exact indexed name), or omit for all.")] = None,
+        # A plain string, "" for all manuals, rather than `str | None`: that becomes
+        # anyOf [string, null] in the schema, which some clients flatten to no type.
+        device: Annotated[str, Field(
+            description="Search only this device's manual (its exact indexed name), or \"\" for all.")] = "",
     ) -> str:
         call = f"search_manuals(query={query!r}, device={device!r})"  # !r: quoted, like inspect in Ruby
+        note = ""
+        if not device and (named := device_named_in(query, devices() if index_status() else [])):
+            device = named
+            note = f"(Searched only the {named} manual: the one device the query names.)\n\n"
+            call += f" filtered to {named!r}"
+        device = device or None  # search() takes None for all
         if index_status() is None:
             log(f"{call} -> no index")
             raise ToolError(status_message(None))
@@ -91,7 +131,7 @@ def server():
             raise ToolError(str(e)) from None
         labels = ", ".join(f"{c['device']} {location(c)}" for c in chunks)
         log(f"{call} -> {labels}")
-        return format_excerpts(chunks)
+        return note + format_excerpts(chunks)
 
     @mcp.tool(
         description="List the devices whose manuals are indexed, and say if the index is out of date.",

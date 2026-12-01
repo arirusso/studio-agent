@@ -115,6 +115,8 @@ The `env` line is needed because the app doesn't read your shell's settings. Res
 
 The server tells the app's model to trust your manuals over its own knowledge and to cite every claim, but it can't enforce that the way `studio-agent ask` does. Check the citations. After running `index`, restart the app so the server loads the new index.
 
+To see what the app actually searched for, read the server's log: `~/Library/Logs/Claude/mcp-server-studio-agent.log` has a line for every search, with its arguments and the pages it returned. Don't rely on the model's own account of its searches.
+
 ## Cost
 
 - **Indexing:** about half a cent for 16 manuals (about 275,000 tokens). Later runs only pay for manuals that changed.

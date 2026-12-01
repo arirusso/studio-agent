@@ -53,6 +53,16 @@ def test_search_returns_labelled_excerpts_and_logs_the_call(indexed, capsys):
     assert "studio-agent: search_manuals(query='set the MIDI channel', device='TT-1') -> TT-1 p4" in err
 
 
+def test_device_is_a_plain_string_and_empty_means_all(indexed):
+    # anyOf [string, null] reached Claude Desktop's chat as an untyped parameter,
+    # and the device never arrived; a plain string type did.
+    tools = run(lambda c: c.list_tools(), indexed).tools
+    device = next(t for t in tools if t.name == "search_manuals").input_schema["properties"]["device"]
+    assert device["type"] == "string"
+    _, text = call(indexed, "search_manuals", query="set the MIDI channel", device="")
+    assert "[TT-1 docs " in text and "[TT-1 p" in text  # both manuals searched
+
+
 def test_an_unknown_device_is_an_error_naming_the_real_ones(indexed):
     error, text = call(indexed, "search_manuals", query="clock", device="TT-2")
     assert error and "Known devices: TT-1, TT-1 docs" in text
@@ -101,3 +111,35 @@ def test_the_command_speaks_only_mcp_on_stdout(tmp_path):
     result = asyncio.run(main())
     assert {t.name for t in result.tools} == {"search_manuals", "list_devices"}
     assert errors == []
+
+
+NAMES = ["BeatStep Pro", "SR-16", "Jupiter-6", "MiCO", "TT-1", "TT-1 docs"]
+
+
+@pytest.mark.parametrize("query, named", [
+    ("Jupiter-6 MIDI channel", "Jupiter-6"),
+    ("sr-16 clock in", "SR-16"),                     # any case
+    ("(SR-16) clock", "SR-16"),                      # punctuation around the name
+    ("MIDI receive channel", None),                  # no device named
+    ("Can the BeatStep Pro drive the SR-16?", None), # two devices: no guess
+    ("TT-1 docs clock", "TT-1 docs"),                # "TT-1" is part of the longer name
+    ("TT-1 clock", "TT-1"),
+    ("microphone input", None),                      # "MiCO" isn't a word here
+    ("SR-160 sampler", None),                        # nor "SR-16" here
+])
+def test_device_named_in(query, named):
+    assert mcp_server.device_named_in(query, NAMES) == named
+
+
+def test_a_query_naming_one_device_searches_only_its_manual(indexed, capsys):
+    # Models leave out `device` and say they passed it; the query names it anyway.
+    error, text = call(indexed, "search_manuals", query="TT-1 docs tap tempo")
+    assert not error
+    assert text.startswith("(Searched only the TT-1 docs manual")
+    assert "[TT-1 p" not in text
+    assert "filtered to 'TT-1 docs'" in capsys.readouterr().err
+
+
+def test_a_device_argument_wins_over_the_query(indexed):
+    _, text = call(indexed, "search_manuals", query="TT-1 docs tap tempo", device="TT-1")
+    assert not text.startswith("(Searched only") and "[TT-1 docs " not in text
