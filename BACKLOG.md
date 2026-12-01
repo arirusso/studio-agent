@@ -56,6 +56,13 @@ Make the project something others can install, point at their own manuals, and c
 - Costs: our instructions (cite every claim, don't fill gaps from memory) become suggestions in tool descriptions and server instructions, so the app's model may answer from its own knowledge; the eval can't score what happens inside the app; setup has meant editing the app's config file (check whether one-click extension installs cover it); and the embeddings still need an OpenAI key unless they move to a local model (phase 7 item 5).
 - Check when building: whether voice mode in the desktop app can call local MCP tools. Phone apps can't reach a local server; that would need a hosted server, which means hosting copyrighted manuals and adding authentication.
 
+**The manuals win (decided Nov 30, 2026).** The owner's manual is trusted over the app model's own training, as it would be over a forum post. Since our system prompt doesn't reach the app's model, the server says it everywhere it can: in its instructions and tool descriptions (search before answering about the user's gear; cite device and page; when the manuals don't cover something, say so, and label anything added from general knowledge as such), and in an MCP prompt, a ready-made "ask the studio" message that carries the full rules for users who pick it. None of this can be enforced, so check it by hand in Claude Desktop with a few eval questions, including one the manuals don't answer and one about famous gear (the Jupiter-6) that the model may think it knows.
+
+Build steps, one PR each:
+
+1. **The server:** `search` and `devices`, with the instructions above.
+2. **Page links in citations:** each search result carries a link that opens the manual at that page, so a citation can be checked with one click. A `file://` URL ending in `#page=N` opens the right page in a browser's PDF viewer; Preview ignores the page part, so check what a click in Claude Desktop does. Markdown manuals link to the file. The web page (phase 7) can use the same links.
+
 `ask_agentic.py`, the CLI and the web page stay single-question. They remain the loop that can be read, changed and measured by the eval, and the path for users with no chat subscription (and the local-only Ollama path).
 
 What it settles: whether the web page (phase 7) still needs to be the main interface for non-coders, or a chat app plus this server serves them better.
@@ -92,6 +99,7 @@ Starts when the cross-device row of the grown eval meets the target set in phase
 
 1. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 7. Cover where the key goes, cost, why manuals are never committed (copyright), and the connection list and mapping files.
 2. **Make the repo public.** Check the history for anything that shouldn't be public first (last checked Nov 22, 2026: no manual was ever committed; check again). Then publish to PyPI.
+3. **Issues for contributor-sized work.** Open a GitHub issue for each item a newcomer could pick up (the "Other improvements", small bugs), linking back to its section here. `BACKLOG.md` stays the plan and the design record: reasoning, dates and rejected options don't fit issues, and backlog changes get reviewed in PRs. A Projects board only if issues pile up (decided Nov 30, 2026).
 
 ## Phase 7: musician-friendly release (macOS first)
 
