@@ -31,7 +31,7 @@ The package is in `src/studio_agent/`. The pipeline, in order:
 1. `extract.py` reads PDFs, one record per page, and Markdown folders, one record per file. Scans go through `ocr.py` first.
 2. `chunk.py` splits records into pieces of about 500 tokens, never across a page.
 3. `index.py` embeds new or changed manuals and keeps a manifest, so unchanged ones aren't embedded again.
-4. `search.py` has `search(query, device=None)`: cosine similarity over a NumPy array.
+4. `search.py` has `search(query, device=None)`: cosine similarity over a NumPy array, one result per page (chunks of the same page are merged).
 5. `ask_agentic.py` is the agent loop, and `ask.py` is plain RAG for comparison. `cli.py` and `web.py` are thin layers over them.
 6. `mcp_server.py` offers `search()` to a chat app's model instead, as an MCP tool. The app runs the loop.
 

@@ -78,3 +78,38 @@ def test_unknown_device_is_an_error_naming_the_known_ones(fake_index):
 def test_tool_offers_exactly_the_indexed_devices(fake_index):
     [tool] = ask_agentic.tools()
     assert tool["parameters"]["properties"]["device"]["enum"] == ["MX822", "SR-16", None]
+
+
+# One long page split into four chunks (the second repeats the first's last
+# line, as chunk.py's overlap does), and a short page on another device.
+PAGE_CHUNKS = [
+    {"device": "SR-16", "page": 1, "text": "a\nb\nc"},
+    {"device": "SR-16", "page": 1, "text": "c\nd"},
+    {"device": "SR-16", "page": 1, "text": "e"},
+    {"device": "SR-16", "page": 1, "text": "f"},
+    {"device": "MX822", "page": 2, "text": "x"},
+]
+
+
+def use_scores(monkeypatch, scores):
+    """An index whose chunks score exactly `scores` against the query [1, 0]."""
+    vectors = np.array([[s, 0] for s in scores], dtype=np.float32)
+    monkeypatch.setattr(search, "index", lambda: (vectors, PAGE_CHUNKS))
+    use_query_vector(monkeypatch, [1, 0])
+
+
+def test_chunks_of_one_page_fill_one_slot_merged_in_page_order(monkeypatch):
+    use_scores(monkeypatch, [0.8, 0.9, 0.6, 0.5, 0.7])
+    results = search.search("anything", k=2)
+    assert [(r["device"], r["page"]) for r in results] == [("SR-16", 1), ("MX822", 2)]
+    assert results[0]["text"] == "a\nb\nc\nd\ne\nf"  # page order; the repeated "c" once
+    assert round(results[0]["score"], 3) == 0.9  # a page ranks by its best chunk
+
+
+def test_a_gap_is_marked_and_the_pool_limits_merging(monkeypatch):
+    # k=1 looks 3 chunks down the ranking: chunks 0, 2 and the MX822's.
+    # Chunk 1 ranks 4th, so it isn't merged, and the gap it leaves is marked.
+    use_scores(monkeypatch, [0.9, 0.6, 0.8, 0.1, 0.7])
+    results = search.search("anything", k=1)
+    assert [(r["device"], r["page"]) for r in results] == [("SR-16", 1)]
+    assert results[0]["text"] == "a\nb\nc\n…\ne"

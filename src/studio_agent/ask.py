@@ -1,6 +1,6 @@
 """Plain RAG: one search, chosen by our code, then one chat call.
 
-  question -> search() -> top 5 chunks -> chat model reads question + chunk text -> answer
+  question -> search() -> top 5 pages -> chat model reads question + chunk text -> answer
 
 Kept for comparison with the agent. Run:
   studio-agent ask --plain "How do I make the SR-16 follow an external MIDI clock?"
