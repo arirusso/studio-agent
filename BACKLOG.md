@@ -99,6 +99,7 @@ Starts when the cross-device row of the grown eval meets the target set in phase
 
 1. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 7. Cover where the key goes, cost, why manuals are never committed (copyright), and the connection list and mapping files.
 2. **Make the repo public.** Check the history for anything that shouldn't be public first (last checked Nov 22, 2026: no manual was ever committed; check again). Then publish to PyPI.
+3. **Issues for contributor-sized work.** Open a GitHub issue for each item a newcomer could pick up (the "Other improvements", small bugs), linking back to its section here. `BACKLOG.md` stays the plan and the design record: reasoning, dates and rejected options don't fit issues, and backlog changes get reviewed in PRs. A Projects board only if issues pile up (decided Nov 30, 2026).
 
 ## Phase 7: musician-friendly release (macOS first)
 
