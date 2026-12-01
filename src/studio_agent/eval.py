@@ -1,4 +1,5 @@
-"""Retrieval eval: does search() put the right pages in its top results?
+"""The eval: does search() put the right pages in its top results? With
+--agent, are the agent's searches and answers right?
 
 For each question in eval/questions.json:
   1. search(question): the same single search plain RAG makes; no chat model
@@ -17,7 +18,14 @@ read what came back, and add any page that does answer it to questions.json.
 With --agent, the agent answers each question instead (chat calls, so it
 costs money and varies between runs). A need counts as met if any of the
 agent's searches returned one of its pages; its "rank" is the number of the
-search that first did.
+search that first did. Its answer is then checked too (check_answer()):
+  cites   for each need, the answer cites at least one of its pages; a lower
+          bound, like recall, since a right citation to an unlisted page fails
+  says    each regex in the question's "checks": {"says": [...]} must match
+  never   no regex in "checks": {"never": [...]} may match. Aim it at the
+          wrong claim, not a word: "5-pin MIDI out" is wrong for the
+          BeatStep Pro, but "a 1/8\" to 5-pin adapter" is right.
+A failed check prints the answer, since the check itself may be what's wrong.
 
 Run (the questions file describes one studio, so it's an argument):
   studio-agent eval eval/questions.json                        # top 5, as plain RAG uses
@@ -25,6 +33,8 @@ Run (the questions file describes one studio, so it's an argument):
   studio-agent eval eval/questions.json --agent --kind cross   # the agent, cross-device questions only
 """
 import json
+import re
+import textwrap
 from pathlib import Path
 
 from studio_agent.ask_agentic import ask_agentic
@@ -45,8 +55,47 @@ def evaluate(q, k):
     return {"labels": labels, "ranks": ranks, "hit": met > 0, "recall": met / len(ranks), "cost": 0}
 
 
+def citations(answer):
+    """Every label the answer cites. "[SR-16 p49]" gives "SR-16 p49"; a group
+    like "[SR-16 p49, p61]" gives both, the bare "p61" taking the device before
+    it; a range like "[XR10 p65–66]" gives each page in it."""
+    found = set()
+    for group in re.findall(r"\[([^\]]+)\]", answer):
+        device = None
+        for part in re.split(r"\s*[,;]\s*", group.strip()):
+            if " " in part:  # "Fireface 802 p23": the device is everything before the last word
+                device, place = part.rsplit(" ", 1)
+            elif device:
+                place = part
+            else:
+                continue
+            if m := re.fullmatch(r"p(\d+)[–-]p?(\d+)", place):  # a range, en dash or hyphen
+                first, last = int(m[1]), int(m[2])
+                found |= {f"{device} p{n}" for n in range(first, min(last, first + 10) + 1)}
+            else:
+                found.add(f"{device} {place}")
+    return found
+
+
+def check_answer(answer, q):
+    """Check one answer. Returns a list of (check, passed) pairs, in the order
+    cites (one per need), says, never. An answer of None (the loop hit its turn
+    cap) fails every check."""
+    checks = q.get("checks", {})
+    # Models often write a curly apostrophe ("don’t"); make it straight, so a
+    # pattern only has to spell "don't".
+    text = (answer or "").replace("’", "'")
+    cited = citations(text)
+    # re.I: ignore case; re.S: let . match a newline, since answers span lines.
+    found = lambda pattern: re.search(pattern, text, re.I | re.S) is not None
+    results = [(f"cites one of {', '.join(need)}", bool(cited & set(need))) for need in q["needs"]]
+    results += [(f"says /{p}/", found(p)) for p in checks.get("says", [])]
+    results += [(f"never /{p}/", not found(p)) for p in checks.get("never", [])]
+    return [(check, passed and answer is not None) for check, passed in results]
+
+
 def evaluate_agent(q):
-    """Let the agent answer one question and score every search it made."""
+    """Let the agent answer one question; score every search it made, then the answer."""
     result = ask_agentic(q["question"])
     searches = [[f"{c['device']} {location(c)}" for c in s["results"]] for s in result["searches"]]
     # For each need, the number (1-based) of the first search that met it, or None.
@@ -56,8 +105,11 @@ def evaluate_agent(q):
     ]
     met = sum(r is not None for r in ranks)
     labels = sorted({l for labels in searches for l in labels})  # every distinct page it saw
+    checks = check_answer(result["answer"], q)
     return {"labels": labels, "ranks": ranks, "hit": met > 0, "recall": met / len(ranks),
-            "cost": result["cost"], "searches": len(searches)}
+            "cost": result["cost"], "searches": len(searches),
+            "answer": result["answer"], "checks": checks,
+            "passed": sum(ok for _, ok in checks) / len(checks)}
 
 
 def run(questions_file, k=5, agent=False, kind=None):
@@ -73,21 +125,30 @@ def run(questions_file, k=5, agent=False, kind=None):
         by_kind.setdefault(q["kind"], []).append(r)  # setdefault: like Hash#fetch with a default that's also stored
         mark = "ok  " if r["recall"] == 1 else ("part" if r["hit"] else "MISS")
         ranks = ", ".join("-" if x is None else str(x) for x in r["ranks"])
-        extra = f"  ({r['searches']} searches, ${r['cost']:.4f})" if agent else ""
+        extra = ""
+        if agent:
+            passed = sum(ok for _, ok in r["checks"])
+            extra = f"  ({r['searches']} searches, ${r['cost']:.4f}; answer {passed}/{len(r['checks'])})"
         print(f"{mark}  {q['kind']:8}  {q['id']:26}  {unit} of each need: {ranks}{extra}")
         if r["recall"] < 1:
             print(f"      got: {', '.join(r['labels'])}")
+        if agent and r["passed"] < 1:
+            for check, ok in r["checks"]:
+                if not ok:
+                    print(f"      failed: {check}")
+            print(textwrap.indent(r["answer"] or "(no answer: the loop hit its turn cap)", "      | "))
+
+    def row(name, rs):
+        """One line of the summary: the mean of each score over results rs."""
+        mean = lambda key: sum(r[key] for r in rs) / len(rs)
+        line = f"{name:10} {len(rs):2}  {mean('hit'):5.0%}  {mean('recall'):6.0%}"
+        return line + (f"  {mean('passed'):6.0%}" if agent else "")
 
     print(f"\n{'agent' if agent else f'plain search, top {k}'}")
-    print(f"{'kind':10} {'n':>2}    hit  recall")
-    everything = []
+    print(f"{'kind':10} {'n':>2}    hit  recall" + ("  answer" if agent else ""))
     for kind, rs in by_kind.items():
-        everything += rs
-        hit = sum(r["hit"] for r in rs) / len(rs)
-        recall = sum(r["recall"] for r in rs) / len(rs)
-        print(f"{kind:10} {len(rs):2}  {hit:5.0%}  {recall:6.0%}")
-    hit = sum(r["hit"] for r in everything) / len(everything)
-    recall = sum(r["recall"] for r in everything) / len(everything)
-    print(f"{'all':10} {len(everything):2}  {hit:5.0%}  {recall:6.0%}")
+        print(row(kind, rs))
+    print(row("all", [r for rs in by_kind.values() for r in rs]))
     if agent:
+        everything = [r for rs in by_kind.values() for r in rs]
         print(f"total cost about ${sum(r['cost'] for r in everything):.4f}")

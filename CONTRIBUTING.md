@@ -45,21 +45,24 @@ Rules the code keeps:
 
 [`CLAUDE.md`](CLAUDE.md) has the design decisions in more detail. It's written for coding agents and works as a reference for people too.
 
-## Measuring retrieval
+## Measuring retrieval and answers
 
 ```bash
 .venv/bin/studio-agent eval eval/questions.json
 ```
 
-This scores whether `search()` puts the right pages in its top 5: hit@k and recall@k for each kind of question. Run it before and after any change to extraction, chunking, search or prompts. `--agent` scores the agent's searches instead; it costs a little and varies between runs.
+This scores whether `search()` puts the right pages in its top 5: hit@k and recall@k for each kind of question. Run it before and after any change to extraction, chunking, search or prompts. `--agent` scores the agent's searches instead, and checks its answers; it costs a few cents and varies between runs, so run it twice.
 
-`eval/questions.json` describes the maintainer's studio, so it only scores well with the same manuals. For your own studio, write a file in the same shape. Each question lists the facts its answer needs, and each fact the pages that contain it:
+`eval/questions.json` describes the maintainer's studio, so it only scores well with the same manuals. For your own studio, write a file in the same shape. Each question lists the facts its answer needs, and each fact the pages that contain it. Optional `checks` are regexes the agent's answer must match (`says`) or must not (`never`):
 
 ```json
 {"id": "bsp-sr16-clock", "kind": "cross",
  "question": "Can the BeatStep Pro drive the SR-16's tempo?",
- "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]]}
+ "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]],
+ "checks": {"says": ["clock in"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}}
 ```
+
+The answer must also cite at least one page of each need. Aim a `never` pattern at the wrong claim, not a word: "5-pin MIDI out" is wrong for the BeatStep Pro, but "an adapter to 5-pin MIDI" is right.
 
 ## Making a change
 
