@@ -90,6 +90,66 @@
     "needs": [["Class5 p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]]
   },
   {
+    "id": "class5-micromass",
+    "kind": "cross",
+    "question": "Can I run the Class5 through the MicroMASS to play quieter?",
+    "needs": [["Class5 p5", "Class5 p3"], ["MicroMASS p1"]]
+  },
+  {
+    "id": "mico-fireface",
+    "kind": "cross",
+    "question": "How do I get the MiCO's output into the Fireface 802?",
+    "needs": [["MiCO p7"], ["Fireface 802 p10", "Fireface 802 p40", "Fireface 802 p42", "Fireface 802 p43"]]
+  },
+  {
+    "id": "moisturizer-mx822-loop",
+    "kind": "cross",
+    "question": "Can I use the Moisturizer as a reverb on the MX822's effects loop?",
+    "needs": [["Moisturizer p1"], ["MX822 p5", "MX822 p6", "MX822 p7"]]
+  },
+  {
+    "id": "quadraverb-mx822-send",
+    "kind": "cross",
+    "question": "How do I hook the QuadraVerb up to the MX822 as a send effect?",
+    "needs": [["QuadraVerb p19", "QuadraVerb p21", "QuadraVerb p92", "QuadraVerb p94"], ["MX822 p5", "MX822 p6", "MX822 p7"]]
+  },
+  {
+    "id": "moisturizer-in-rubberneck-loop",
+    "kind": "cross",
+    "question": "Can I put the Moisturizer in the Rubberneck's feedback loop?",
+    "needs": [["Rubberneck p3", "Rubberneck p7", "Rubberneck p9"], ["Moisturizer p1"]]
+  },
+  {
+    "id": "sr16-mg06x",
+    "kind": "cross",
+    "question": "How do I connect the SR-16's outputs to the MG06X?",
+    "needs": [["SR-16 p12", "SR-16 p37", "SR-16 p38"], ["MG06X p1"]]
+  },
+  {
+    "id": "bsp-jupiter6",
+    "kind": "cross",
+    "question": "Can the BeatStep Pro play the Jupiter-6?",
+    "needs": [["BeatStep Pro p15", "BeatStep Pro p45"], ["Jupiter-6 p30", "Jupiter-6 p37"]]
+  },
+  {
+    "id": "midihub-quadraverb-programs",
+    "kind": "cross",
+    "question": "Can the MIDIHub switch the QuadraVerb's programs?",
+    "needs": [["MIDIHub transform"], ["QuadraVerb p16", "QuadraVerb p24", "QuadraVerb p66", "QuadraVerb p101"]]
+  },
+  {
+    "id": "xr10-sr16-sync",
+    "kind": "cross",
+    "question": "Can the XR10 and the SR-16 run in sync, and which should be the master?",
+    "needs": [["XR10 p11", "XR10 p70"], ["SR-16 p49", "SR-16 p50", "SR-16 p61"]]
+  },
+  {
+    "id": "bsp-midihub-sr16-clock",
+    "kind": "cross",
+    "question": "Can the BeatStep Pro clock the SR-16 through the MIDIHub?",
+    "needs": [["BeatStep Pro p49"], ["MIDIHub midi-input", "MIDIHub midi-output"], ["SR-16 p49", "SR-16 p61"]]
+  },
+  {
     "id": "ground-loop-hum",
     "kind": "broad",
     "question": "How do I get rid of hum from a ground loop?",

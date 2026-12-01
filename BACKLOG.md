@@ -68,9 +68,10 @@ What it settles: whether the web page (phase 7) still needs to be the main inter
 
 ## Phase 4: answer quality [rungs 1–2]
 
-1. **Grow the eval.** 16 questions, 4 of them cross-device, so one question moves the cross row by 25% and tuning would mostly measure noise. Add questions, mostly cross-device (the reason for the project, and the weakest row: 50% recall). Then set the cross-device target that going public (phase 6) waits for.
-2. **Dedupe results by page [2].** First, since it also helps the MCP route, which returns `search()` results as they are. Overlapping chunks from the same page take several of the top 5 slots. Keep the best chunk per page, or fetch more and dedupe. Measure with the eval.
-3. **Prompt tuning [1].** The prompts in `ask.py` and `ask_agentic.py` are short and were never tuned. Change them one at a time and measure each change with the eval: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Only our own loop uses these prompts; through the MCP server, only the tool descriptions and server instructions reach the app's model.
+1. **Grow the eval (done Nov 30, 2026).** It had 16 questions, 4 of them cross-device, so one question moved the cross row by 25%. Now 26, 14 of them cross-device: ten added, worded the way the owner actually asks them, with gold pages found by reading the manual text rather than with `search()`, so search isn't graded against its own results. Cross-device scores: plain search 93% hit and 52% recall; the agent 100% and 96% recall over two runs (its one miss: the MIDIHub's Transform page). So the "50% recall" weak spot was plain search, which finds about one device's pages per search; the agent, searching each device in turn, was already near the ceiling. The retrieval eval therefore no longer separates good agent runs from bad ones, and the failures seen in hand checks are in the answers instead (a remembered "5-pin" in a cited sentence, a contradiction that was really OCR noise). **Target for going public (decided Nov 30, 2026):** the agent's cross-device recall stays at 90% or more (a guard against regressions), and the answer checks (item 2) pass.
+2. **Answer checks [1–2].** Score the agent's answers, not only its searches. For each eval question, a few facts the answer must contain and a few it must not: for example, the BeatStep Pro's MIDI out is not "5-pin"; the Jupiter-6 answer says the manual doesn't give the MIDI channel. Plain string matching where it works; a model as grader only where strings prove too brittle. Runs the whole agent, so it costs a few cents per run and varies between runs: run it twice. Set the pass bar when the checks are written, before any tuning.
+3. **Dedupe results by page [2].** Before prompt tuning, since it also helps the MCP route, which returns `search()` results as they are. Overlapping chunks from the same page take several of the top 5 slots. Keep the best chunk per page, or fetch more and dedupe. Measure with the eval.
+4. **Prompt tuning [1].** The prompts in `ask.py` and `ask_agentic.py` are short and were never tuned. Change them one at a time and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Only our own loop uses these prompts; through the MCP server, only the tool descriptions and server instructions reach the app's model.
 
 ## Phase 5: connections [rung 3a]
 
@@ -94,7 +95,7 @@ Items 1, 2 and 4 are what going public (phase 6) waits for; 3 and 5 can follow i
 
 ## Phase 6: go public
 
-Starts when the cross-device row of the grown eval meets the target set in phase 4, and phase 5 items 1, 2 and 4 are done.
+Starts when the target set in phase 4 item 1 is met (the agent's cross-device recall at 90% or more, and the answer checks passing), and phase 5 items 1, 2 and 4 are done.
 
 1. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 7. First drafts written early (Nov 30, 2026), so they can be revised along the way; before going public, add the connection list and mapping files (phase 5) and check every command still works.
 2. **Make the repo public.** Check the history for anything that shouldn't be public first (last checked Nov 22, 2026: no manual was ever committed; check again). Then publish to PyPI.
