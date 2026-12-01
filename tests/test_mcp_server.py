@@ -59,6 +59,7 @@ def test_device_is_a_plain_string_and_empty_means_all(indexed):
     tools = run(lambda c: c.list_tools(), indexed).tools
     device = next(t for t in tools if t.name == "search_manuals").input_schema["properties"]["device"]
     assert device["type"] == "string"
+    assert device["enum"] == ["TT-1", "TT-1 docs", ""]  # the valid names, where the model fills in the call
     _, text = call(indexed, "search_manuals", query="set the MIDI channel", device="")
     assert "[TT-1 docs " in text and "[TT-1 p" in text  # both manuals searched
 
@@ -143,3 +144,12 @@ def test_a_query_naming_one_device_searches_only_its_manual(indexed, capsys):
 def test_a_device_argument_wins_over_the_query(indexed):
     _, text = call(indexed, "search_manuals", query="TT-1 docs tap tempo", device="TT-1")
     assert not text.startswith("(Searched only") and "[TT-1 docs " not in text
+
+
+def test_a_search_of_all_manuals_suggests_the_device_argument(indexed):
+    # Nothing named, nothing passed: the result nudges the model towards `device`.
+    _, text = call(indexed, "search_manuals", query="set the MIDI channel")
+    assert text.startswith('(Searched all manuals. To search one device\'s manual, pass its name '
+                           'as device, for example device="TT-1".)')
+    _, text = call(indexed, "search_manuals", query="set the MIDI channel", device="TT-1")
+    assert text.startswith("[TT-1 p")  # no note when the model passed a device

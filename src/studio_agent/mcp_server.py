@@ -111,15 +111,25 @@ def server():
         query: Annotated[str, Field(description="What to look for.")],
         # A plain string, "" for all manuals, rather than `str | None`: that becomes
         # anyOf [string, null] in the schema, which some clients flatten to no type.
+        # The enum lists the valid names right where the model fills in the call
+        # (schema only: search() checks the name and its error lists the real ones).
         device: Annotated[str, Field(
-            description="Search only this device's manual (its exact indexed name), or \"\" for all.")] = "",
+            description="Search only this device's manual, or \"\" for all.",
+            json_schema_extra={"enum": names + [""]})] = "",
     ) -> str:
         call = f"search_manuals(query={query!r}, device={device!r})"  # !r: quoted, like inspect in Ruby
         note = ""
-        if not device and (named := device_named_in(query, devices() if index_status() else [])):
-            device = named
-            note = f"(Searched only the {named} manual: the one device the query names.)\n\n"
-            call += f" filtered to {named!r}"
+        if not device:
+            if named := device_named_in(query, devices() if index_status() else []):
+                device = named
+                note = f"(Searched only the {named} manual: the one device the query names.)\n\n"
+                call += f" filtered to {named!r}"
+            else:
+                # A nudge, read by the model with the results: it teaches the
+                # parameter within the conversation, after the first miss.
+                example = names[0] if names else "SR-16"
+                note = ("(Searched all manuals. To search one device's manual, pass its name "
+                        f"as device, for example device=\"{example}\".)\n\n")
         device = device or None  # search() takes None for all
         if index_status() is None:
             log(f"{call} -> no index")
