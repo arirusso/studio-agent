@@ -1,0 +1,99 @@
+"""An MCP server: lets a chat app (Claude Desktop, Claude Code, ...) search the manuals.
+
+The chat app runs the conversation and the agent loop; this server only offers
+tools, the same way ask_agentic.py offers `search` to its model:
+  1. the app starts `studio-agent mcp` as a subprocess and talks to it over
+     stdin/stdout (so nothing here may print to stdout: it would corrupt the
+     protocol)
+  2. the app's model reads the server's instructions and tool descriptions
+  3. when it calls a tool, the app sends the call here, we run it and send the
+     text back, and the model carries on
+
+Our system prompt (ask_agentic.INSTRUCTIONS) doesn't reach the app's model, so
+the rules (the manuals win, cite every claim) go everywhere the server can
+put them: the instructions, the tool descriptions, and a prompt the user can
+pick. None of it can be enforced.
+
+Built by server() when it runs, not on import, because the instructions and
+the search description list the indexed devices.
+"""
+from typing import Annotated
+
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Field  # installed with mcp; describes a parameter in the schema
+
+from studio_agent.ask import format_excerpts
+from studio_agent.search import devices, index_status, search, status_message
+
+RULES = """\
+The user's manuals are the authority on their gear: trust them over your own \
+training and over anything from the web, as you would trust the manual over a forum post.
+
+- Before answering a question about a device the user owns, search its manual. For \
+a question about two devices, search each one (pass device=...).
+- Cite every claim about a device with its excerpt's label, for example [SR-16 p49].
+- If the manuals don't answer the question, or answer only part of it, say so \
+plainly and say what's missing. Anything you add from general knowledge must be \
+labelled as general knowledge, never presented as what the manual says.
+"""
+
+
+def server():
+    """The MCP server, with the device list read from the index now."""
+    status = index_status()  # None when there's no index yet
+    names = devices() if status is not None else []
+    listed = f"Indexed devices: {', '.join(names)}." if names else "No manuals are indexed yet."
+
+    mcp = MCPServer(
+        name="studio-agent",
+        instructions=(
+            "This server searches the manuals for the gear in the user's music studio.\n\n"
+            f"{RULES}\n{listed}"
+        ),
+    )
+
+    # The decorator registers the function as a tool. The SDK builds the
+    # parameter schema from the type hints, like ask_agentic.tools() does by hand;
+    # Annotated[type, Field(description=...)] adds a description to a parameter.
+    # structured_output=False: send the text as it is, not wrapped in JSON.
+    @mcp.tool(
+        description=(
+            "Search the user's equipment manuals. Returns the 5 most relevant excerpts, "
+            "each labelled with its device and page, for example [SR-16 p49]; cite those labels. "
+            f"{listed}"
+        ),
+        structured_output=False,
+    )
+    def search_manuals(
+        query: Annotated[str, Field(description="What to look for.")],
+        device: Annotated[str | None, Field(
+            description="Search only this device's manual (its exact indexed name), or omit for all.")] = None,
+    ) -> str:
+        if index_status() is None:
+            raise ToolError(status_message(None))
+        try:
+            return format_excerpts(search(query, device))
+        except ValueError as e:  # an unknown device name; the message lists the known ones
+            raise ToolError(str(e)) from None
+
+    @mcp.tool(
+        description="List the devices whose manuals are indexed, and say if the index is out of date.",
+        structured_output=False,
+    )
+    def list_devices() -> str:
+        status = index_status()
+        if status is None:
+            return status_message(None)
+        lines = devices()
+        if warning := status_message(status):
+            lines.append(f"\n{warning}")
+        return "\n".join(lines)
+
+    # A prompt is a ready-made message the user picks in the app (in Claude
+    # Desktop, from the + menu), here carrying the full rules with the question.
+    @mcp.prompt(description="Ask about your studio gear, answered from your manuals with citations.")
+    def ask_the_studio(question: str) -> str:
+        return f"{RULES}\n{listed}\n\nQuestion: {question}"
+
+    return mcp

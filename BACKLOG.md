@@ -60,7 +60,7 @@ Make the project something others can install, point at their own manuals, and c
 
 Build steps, one PR each:
 
-1. **The server:** `search` and `devices`, with the instructions above.
+1. **The server (done Nov 30, 2026):** `search_manuals` and `list_devices` (prefixed, since a chat app lists every server's tools together), the `ask_the_studio` prompt, and the instructions above; `studio-agent mcp` starts it. The hand check in Claude Desktop is still to do. Known gaps: the index loads once, so the app needs a restart after `index`; the key is copied into the app's config file in plain text (a Claude Desktop extension may keep it in the Keychain instead; check that with the one-click install).
 2. **Page links in citations:** each search result carries a link that opens the manual at that page, so a citation can be checked with one click. A `file://` URL ending in `#page=N` opens the right page in a browser's PDF viewer; Preview ignores the page part, so check what a click in Claude Desktop does. Markdown manuals link to the file. The web page (phase 7) can use the same links.
 
 `ask_agentic.py`, the CLI and the web page stay single-question. They remain the loop that can be read, changed and measured by the eval, and the path for users with no chat subscription (and the local-only Ollama path).

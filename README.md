@@ -93,6 +93,28 @@ For the web page:
 
 Then open http://localhost:5001. It's reachable only from your own machine.
 
+## Use it from a chat app
+
+A chat app that supports MCP, such as Claude Desktop, can search your manuals itself. The app runs the conversation, so you get follow-up questions and the app's other features, and the chat runs on your subscription; studio-agent only pays for embedding each search (a tiny fraction of a cent).
+
+In Claude Desktop, open Settings → Developer → Edit Config, and add this to `claude_desktop_config.json`, with your own paths and key:
+
+```json
+{
+  "mcpServers": {
+    "studio-agent": {
+      "command": "/path/to/studio-agent/.venv/bin/studio-agent",
+      "args": ["mcp"],
+      "env": { "OPENAI_API_KEY": "sk-…" }
+    }
+  }
+}
+```
+
+The `env` line is needed because the app doesn't read your shell's settings. Restart the app. Then ask about your gear, or pick **ask_the_studio** from the + menu: it sends your question with the rules spelled out.
+
+The server tells the app's model to trust your manuals over its own knowledge and to cite every claim, but it can't enforce that the way `studio-agent ask` does. Check the citations. After running `index`, restart the app so the server loads the new index.
+
 ## Cost
 
 - **Indexing:** about half a cent for 16 manuals (about 275,000 tokens). Later runs only pay for manuals that changed.
