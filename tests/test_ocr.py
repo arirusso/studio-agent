@@ -1,14 +1,20 @@
-"""ocr.needs_ocr(): telling a scan from a PDF with a usable text layer.
+"""ocr.py: telling a scan from a PDF with a usable text layer, and what
+ocr_pdf() does when OCR can't run.
 
-Each test builds a small PDF and passes its own word list, so nothing depends
-on the system's dictionary file. Whether the threshold suits real manuals was
-checked on the real corpus (see the PR); these tests check the counting.
+The needs_ocr() tests build small PDFs and pass their own word list, so
+nothing depends on the system's dictionary file. Whether the threshold suits
+real manuals was checked on the real corpus (see the PR); these tests check
+the counting. The OCR itself isn't tested: it needs Tesseract and takes time.
 """
+import os
 import re
+import sys
 
 import pymupdf
+import pytest
 
-from studio_agent.ocr import SAMPLE_PAGES, needs_ocr
+from studio_agent import ocr
+from studio_agent.ocr import SAMPLE_PAGES, OCRUnavailable, needs_ocr, ocr_pdf
 
 from fixtures.sample_manual import PAGES
 
@@ -61,3 +67,32 @@ def test_only_sampled_pages_are_read(tmp_path):
 def test_a_short_pdf_samples_every_page(tmp_path):
     # Two pages: both read, not page 1 twice.
     assert not needs_ocr(make_pdf(tmp_path / "short.pdf", ["", PAGES[4]]), words=WORDS)
+
+
+@pytest.fixture
+def no_ocrmypdf(monkeypatch, tmp_path):
+    """As if the ocr extra weren't installed, with an empty OCR cache."""
+    # A None entry in sys.modules makes `import ocrmypdf` raise ImportError.
+    monkeypatch.setitem(sys.modules, "ocrmypdf", None)
+    monkeypatch.setattr(ocr, "OCR_DIR", tmp_path / "ocr")
+    return tmp_path / "ocr"
+
+
+def test_without_the_extra_ocr_is_unavailable(no_ocrmypdf, sample_pdf):
+    with pytest.raises(OCRUnavailable, match="isn't installed"):
+        ocr_pdf(sample_pdf)
+
+
+def test_a_cached_copy_is_used_without_the_extra(no_ocrmypdf, sample_pdf):
+    no_ocrmypdf.mkdir()
+    cached = no_ocrmypdf / sample_pdf.name
+    cached.write_bytes(sample_pdf.read_bytes())  # written after the original, so up to date
+    assert ocr_pdf(sample_pdf) == cached
+
+
+def test_without_tesseract_ocr_is_unavailable(monkeypatch, tmp_path, sample_pdf):
+    pytest.importorskip("ocrmypdf")  # skipped where the extra isn't installed, as in CI
+    monkeypatch.setattr(ocr, "OCR_DIR", tmp_path / "ocr")
+    monkeypatch.setenv("PATH", str(tmp_path))  # an empty folder: no programs at all
+    with pytest.raises(OCRUnavailable, match="tesseract"):
+        ocr_pdf(sample_pdf)
