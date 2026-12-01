@@ -1,0 +1,125 @@
+# studio-agent
+
+**Talk to your music studio.**
+
+Put the manuals for your gear in a folder, and ask questions about it. An AI agent searches the manuals and answers with citations to the page, so you can check them. It's most useful for questions that span devices, where the answer is split across two or more manuals:
+
+```text
+$ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
+turn 1: 372 in, 35 out
+  search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
+turn 2: 2,206 in, 38 out
+  search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
+turn 3: 3,796 in, 223 out
+
+Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock
+from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input,
+and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16
+should follow its tempo. [SR-16 p62]
+
+[gpt-6-luna: 6,374 in, 296 out in total, about $0.0008]
+```
+
+The agent searched each manual in turn. A single search for the whole question would likely have found one device's pages and missed the other's.
+
+**Status:** early. It runs on macOS, with the command line and a local web page. Where it's going (talking to it through a chat app, a list of how your studio is wired, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
+
+## How it works
+
+1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown). Scanned PDFs are OCR'd first.
+2. **Chunk:** the text is split into pieces of about 500 tokens, each tagged with its device and page.
+3. **Embed:** each piece is turned into a vector with OpenAI's embedding model and stored on your machine.
+4. **Ask:** the agent gets one tool, `search(query, device)`, and decides what to search for. It loops until it has an answer (at most 10 turns), and cites each claim as [device page].
+
+Steps 1–3 are `studio-agent index`, which you run when manuals change; it only redoes the ones that did. Step 4 is `studio-agent ask`, or the web page.
+
+## Requirements
+
+- macOS. Other systems are on the backlog.
+- Python 3.14.
+- An OpenAI API key, from platform.openai.com. API billing is separate from a ChatGPT subscription.
+- Optional, for scanned manuals: Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
+
+## Install
+
+```bash
+git clone https://github.com/arirusso/studio-agent.git
+```
+
+```bash
+cd studio-agent && python3.14 -m venv .venv && .venv/bin/pip install -e ".[ocr]"
+```
+
+Leave out `[ocr]` if you don't need scanned manuals. Without it, a scan is indexed from whatever text it has, with a warning.
+
+Put your key in your shell's environment, for example in `~/.zshrc`:
+
+```bash
+export OPENAI_API_KEY="sk-…"
+```
+
+## Set up your studio
+
+1. Make the folder `~/Studio Agent/Manuals`.
+2. Put each manual in it, named after its device: `SR-16.pdf` becomes "SR-16", the name the agent searches by and citations show. Keep names short. A folder of Markdown files (a docs site's source, for example) counts as one manual, named after the folder.
+3. Check what it found:
+
+   ```bash
+   .venv/bin/studio-agent status
+   ```
+
+4. Build the index:
+
+   ```bash
+   .venv/bin/studio-agent index
+   ```
+
+Run `index` again whenever you add, remove, rename or change a manual. `ask`, `status` and the web page tell you when it's out of date.
+
+## Use
+
+```bash
+.venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
+```
+
+- `--model gpt-6.1-sol`: a larger model, about 20 times the price.
+- `--plain`: plain RAG, one search and one model call, for comparison.
+
+For the web page:
+
+```bash
+.venv/bin/studio-agent web
+```
+
+Then open http://localhost:5001. It's reachable only from your own machine.
+
+## Cost
+
+- **Indexing:** about half a cent for 16 manuals (about 275,000 tokens). Later runs only pay for manuals that changed.
+- **A question:** about $0.001 to $0.004 on the default model, depending on how many searches it makes. Each answer prints its own cost.
+
+It's worth setting a monthly spending limit in your OpenAI account.
+
+## What leaves your machine
+
+- **Sent to OpenAI:** the text of your manuals, once, to embed it; then for each question, the question and the excerpts the agent found.
+- **Stays local:** the PDFs, the index (`~/Library/Application Support/Studio Agent`) and the web page.
+
+## Limitations
+
+- **Tables lose their rows.** PDF text extraction reads a table column by column.
+- **Scans may be patchy.** OCR'd text can miss words or put lines out of order, depending on the scan.
+- **Page numbers are the PDF's**, as a PDF viewer's "Go to Page" counts them, not the numbers printed on the page.
+- **Only what's in the manuals.** If they don't cover something, it should say so. The rest of what makes your studio yours (how things are wired, your own notes) is on the backlog.
+
+## Manuals are never committed
+
+Manuals are copyrighted, so they live in your studio folder, never in this repository. The tests use a made-up device, the Tiny Tempo TT-1, with a manual written for the project.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Licence
+
+[AGPL-3.0-or-later](LICENSE). It's AGPL because PyMuPDF, which reads the PDFs, is. You can use, change and share it freely. If you run a modified version as a service for others, you must offer them its source.
