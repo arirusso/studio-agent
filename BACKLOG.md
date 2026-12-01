@@ -2,6 +2,8 @@
 
 Phases run in order; each is done one step at a time. The "Other improvements" are unordered and can slot in when useful.
 
+**Order (revised Nov 30, 2026):** the MCP server first, since it's small and may decide what the web page is for; then the core of the tool, answer quality and connections; then going public; then the musician-friendly release. Going public waits so the patchlist and mapping formats can still change without breaking anyone's files, and so the README is written once, for the version people will use. The cost: no outside feedback on installing until then (the word list on Linux, the Tesseract setup, Python 3.14).
+
 **Audience (decided Nov 22, 2026):** for now, musicians who code: comfortable installing a Python tool and using a terminal. Later, musicians who don't. Choices made now shouldn't block that: everyday use (adding manuals, asking, rebuilding) should never need a hand-edited file or knowledge of the internals, so the same design can later be driven from Finder and the web page alone.
 
 Each item is tagged with the rung it sits on in the usual order of fixes for an LLM application. Each rung solves a different problem, and the rule is to use the lowest rung that solves it:
@@ -24,7 +26,7 @@ Three scans are already in `docs/` (QuadraVerb, Jupiter-6, Akai XR10), so this c
 
 ## Phase 2: open-source foundation
 
-Make the project something others can install, point at their own manuals, and contribute to. The repo stays private until the last step.
+Make the project something others can install, point at their own manuals, and contribute to. The repo stays private until phase 6.
 
 1. **Licence (done Nov 22, 2026): AGPL-3.0**, in `LICENSE`. PyMuPDF is AGPL-3.0, so keeping it made the project AGPL. AGPL also means anyone running a modified version as a service must offer its source. The other dependencies are permissive: ocrmypdf (MPL-2.0), Flask, NumPy, openai. Ghostscript (AGPL) is run by ocrmypdf as a separate program. If a permissive licence is ever wanted, pypdfium2 (Apache-2.0 or BSD-3, already installed with ocrmypdf) could replace PyMuPDF, checked with the eval. Relicensing then needs every contributor's consent.
 2. **CI (done Nov 22, 2026).** GitHub Actions on every PR and every push to `main`: install the dependencies on Python 3.14, check every file compiles, run `pytest`. Starts with tests for the modules that have no outside dependencies (`citation.py`, `chunk.py`), so the pipeline is green and real from the start. CI installs without the `ocr` extra, so OCR tests that need it are skipped there.
@@ -34,51 +36,41 @@ Make the project something others can install, point at their own manuals, and c
    - **Convention over configuration:** every PDF and every Markdown folder in `Manuals/` is a manual, and its file or folder name (without the extension) is the device name: `Manuals/SR-16.pdf` is "SR-16". A manual kept elsewhere can be linked into `Manuals/` (a Finder alias needs checking; a symlink works).
    - **OCR is automatic:** a PDF whose text fails the text-quality check (dictionary words per sampled page: "has text" would pass the QuadraVerb's garbage layer, and the share of real words would pass the XR10, whose few words are real) goes through OCR. Built in `ocr.py` as `needs_ocr()` (step 2). The exceptions file for overriding it waits for a manual that fools the check. Users never need to know OCR exists. If the OCR tools aren't installed, warn and index the text as it is.
    - **App state out of sight:** the OCR cache, the index and settings go in the OS's application-data folder (`~/Library/Application Support/Studio Agent` on macOS), found with `platformdirs` (MIT) so Windows and Linux work later. Not the Caches folder: macOS may clear it, and rebuilding means minutes of OCR and a few cents of embeddings.
-   - **Exceptions** (a device name the file name can't express, forcing OCR on or off) are settings, keyed by file name: a file in the application-data folder for now, the settings page later (phase 3).
+   - **Exceptions** (a device name the file name can't express, forcing OCR on or off) are settings, keyed by file name: a file in the application-data folder for now, the settings page later (phase 7).
    - **Incremental `index`:** a manifest records each manual's size, modification time and content hash. A run processes only added or changed manuals and drops removed ones. Still open: the OCR cache is named after the manual's file, so renaming a scan means OCR'ing it again; keying it by content hash would fix that.
    - **Staleness check:** `ask` and the web page compare `Manuals/` with the manifest and say when the index is out of date. Rebuilding is opt-in (a flag, or a button), since OCR of a scan takes minutes.
    - **Eval questions** are a developer tool: `eval.py` takes a questions file as an argument, defaulting to a public question set for the sample manual (item 3).
    - Open: where the word list for the quality check comes from on other systems. It uses macOS's `/usr/share/dict/words`; not every Linux has one, so probably ship a small list with Windows and Linux support.
 
-   Build steps, one PR each, each updating `CLAUDE.md` for what it changes: (1) `studio.py`, which finds the folders, lists manuals with their device names, and finds the app-state folder (done); (2) the automatic OCR decision, checked to pick exactly the three scans (done; the exceptions file waits for a manual that fools the check); (3) switch `extract.py`, `ocr.py` and `config.py` to it, move the existing studio's manuals into place under readable names, and confirm the eval scores are unchanged (done Nov 28, 2026: same 853 chunks, identical eval output; `eval.py` taking a questions file, with a public set for the sample manual, is left for packaging, item 5); (4) incremental index (done Nov 28, 2026); (5) staleness check (done Nov 28, 2026; shown in the CLIs and on the web page, not yet the Rebuild button, which is phase 3).
+   Build steps, one PR each, each updating `CLAUDE.md` for what it changes: (1) `studio.py`, which finds the folders, lists manuals with their device names, and finds the app-state folder (done); (2) the automatic OCR decision, checked to pick exactly the three scans (done; the exceptions file waits for a manual that fools the check); (3) switch `extract.py`, `ocr.py` and `config.py` to it, move the existing studio's manuals into place under readable names, and confirm the eval scores are unchanged (done Nov 28, 2026: same 853 chunks, identical eval output; `eval.py` taking a questions file, with a public set for the sample manual, is left for packaging, item 5); (4) incremental index (done Nov 28, 2026); (5) staleness check (done Nov 28, 2026; shown in the CLIs and on the web page, not yet the Rebuild button, which is phase 7).
 
-   Found in step 1: downloaded manuals have poor file names (`fface_802_e.pdf`), and the file name becomes the name in citations. Musicians who code can rename; for non-coders, something should suggest a name (from the cover page, or the manual mapping in phase 6), probably in phase 3's `status`.
-5. **Packaging.** `pyproject.toml` and one `studio-agent` command with subcommands (`index`, `ask`, `web`, `eval`), installable with `pipx` or `uv`. OCR is an optional extra, since it needs Tesseract and Ghostscript. The name `studio-agent` is free on PyPI; publishing waits for the repo to go public (item 7). Build steps, one PR each: (1) `src/` layout and `pyproject.toml`, licence `AGPL-3.0-or-later` (done Nov 28, 2026); (2) the `studio-agent` command, with `eval` taking a questions file (done Nov 28, 2026); (3) OCR as an optional extra (done Nov 28, 2026; without it, scans are indexed from their own text with a warning, and installing it later needs `index --full`). The provider interface moved to phase 3 item 5, where a second provider first needs it.
-6. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 3. Cover where the key goes, cost, and why manuals are never committed (copyright).
-7. **Make the repo public.** Last. Check the history for anything that shouldn't be public first (checked Nov 22, 2026: no manual was ever committed).
+   Found in step 1: downloaded manuals have poor file names (`fface_802_e.pdf`), and the file name becomes the name in citations. Musicians who code can rename; for non-coders, something should suggest a name (from the cover page, or the manual mapping in phase 5), probably in `status`.
+5. **Packaging (done Nov 28, 2026).** `pyproject.toml` and one `studio-agent` command with subcommands (`index`, `ask`, `web`, `eval`), installable with `pipx` or `uv`. OCR is an optional extra, since it needs Tesseract and Ghostscript. The name `studio-agent` is free on PyPI; publishing waits for the repo to go public (phase 6). Build steps, one PR each: (1) `src/` layout and `pyproject.toml`, licence `AGPL-3.0-or-later` (done Nov 28, 2026); (2) the `studio-agent` command, with `eval` taking a questions file (done Nov 28, 2026); (3) OCR as an optional extra (done Nov 28, 2026; without it, scans are indexed from their own text with a warning, and installing it later needs `index --full`). The provider interface moved to phase 7 item 5, where a second provider first needs it.
+6. **README and going public** moved to phase 6 (Nov 30, 2026).
 
-## Phase 3: musician-friendly release (macOS first)
+## Phase 3: MCP server, for conversation through a chat app
 
-1. **The web page as the main interface.** Besides asking: the list of indexed manuals, whether the index is out of date, a Rebuild button with progress (OCR is slow), and adding manuals (drop files on the page, or a button that opens `Manuals/` in Finder).
-2. **Settings page.** Paste the API key once; store it in the macOS Keychain (the `keyring` library) rather than a plain file. `OPENAI_API_KEY` in the environment still wins, for developers. Also the exceptions from phase 2 and the default model.
-3. **A musician-friendly command line.** One `studio-agent` command with plain-language subcommands and output: `ask "…"`, `index` (or `rebuild`), `web` (starts the page and opens the browser), `open` (opens `~/Studio Agent` in Finder), `status` (manuals found, index up to date, key set). Errors say what to do next ("No manuals yet: drop PDFs into ~/Studio Agent/Manuals"), never a Python traceback. Builds on the folder layout from phase 2 item 4 and the packaging from item 5.
-4. **Install guide for non-coders.** Step by step, with screenshots, including getting an OpenAI key, setting a spending limit, and what a question costs.
-5. **Local models through Ollama, no account needed.** No key and no bill, and data stays on the machine. Costs: a fairly recent Mac, a multi-gigabyte model download, and likely weaker answers than `gpt-6-luna`; measure the gap with the eval. Needs a provider interface first: the OpenAI calls behind one small interface (embed, respond with tools), built with the second provider rather than before it.
-6. **An MCP server: conversation through a chat app.** `mcp_server.py`, using the official Python SDK (`mcp`, MIT), offers `search(query, device)` and `devices()` (later `connections()`) over the existing `search()`. A chat app that supports MCP (Claude Desktop, Claude Code, ChatGPT and others) starts it locally and then runs the conversation, the agent loop, streaming and the UI.
-   - Gains: follow-up questions, history and the app's other features (voice, file uploads) without building them; the chat runs on the user's subscription, so studio-agent pays only for embedding each search query; and a chat that can search the manuals and has file access (Claude Code, or a filesystem tool in a desktop app) can also write the patchlist and manual-mapping files (phase 6) and check jack names against the manuals.
-   - Costs: our instructions (cite every claim, don't fill gaps from memory) become suggestions in tool descriptions and server instructions, so the app's model may answer from its own knowledge; the eval can't score what happens inside the app; setup has meant editing the app's config file (check whether one-click extension installs cover it); and the embeddings still need an OpenAI key unless they move to a local model (item 5).
-   - Check when building: whether voice mode in the desktop app can call local MCP tools. Phone apps can't reach a local server; that would need a hosted server, which means hosting copyrighted manuals and adding authentication.
+`mcp_server.py`, using the official Python SDK (`mcp`, MIT), offers `search(query, device)` and `devices()` (later `connections()`) over the existing `search()`. A chat app that supports MCP (Claude Desktop, Claude Code, ChatGPT and others) starts it locally and then runs the conversation, the agent loop, streaming and the UI.
 
-   `ask_agentic.py`, the CLI and the web page stay single-question. They remain the loop that can be read, changed and measured by the eval, and the path for users with no chat subscription (and the local-only Ollama path).
+- Gains: follow-up questions, history and the app's other features (voice, file uploads) without building them; the chat runs on the user's subscription, so studio-agent pays only for embedding each search query; and a chat that can search the manuals and has file access (Claude Code, or a filesystem tool in a desktop app) can also write the patchlist and manual-mapping files (phase 5) and check jack names against the manuals.
+- Costs: our instructions (cite every claim, don't fill gaps from memory) become suggestions in tool descriptions and server instructions, so the app's model may answer from its own knowledge; the eval can't score what happens inside the app; setup has meant editing the app's config file (check whether one-click extension installs cover it); and the embeddings still need an OpenAI key unless they move to a local model (phase 7 item 5).
+- Check when building: whether voice mode in the desktop app can call local MCP tools. Phone apps can't reach a local server; that would need a hosted server, which means hosting copyrighted manuals and adding authentication.
 
-Open for when this phase starts: items 1–4 assume the web page is the main interface for non-coders. If one-click installs work well, a chat app plus the MCP server may serve them better.
+`ask_agentic.py`, the CLI and the web page stay single-question. They remain the loop that can be read, changed and measured by the eval, and the path for users with no chat subscription (and the local-only Ollama path).
+
+What it settles: whether the web page (phase 7) still needs to be the main interface for non-coders, or a chat app plus this server serves them better.
 
 ## Phase 4: answer quality [rungs 1–2]
 
-1. **Prompt tuning [1].** The prompts in `ask.py` and `ask_agentic.py` are short and were never tuned. Change them one at a time and measure each change with the eval: how to cite, when to say the manuals don't cover something, how to search for a question about two devices.
-2. **Dedupe results by page [2].** Overlapping chunks from the same page take several of the top 5 slots. Keep the best chunk per page, or fetch more and dedupe. Measure with the eval.
+1. **Grow the eval.** 16 questions, 4 of them cross-device, so one question moves the cross row by 25% and tuning would mostly measure noise. Add questions, mostly cross-device (the reason for the project, and the weakest row: 50% recall). Then set the cross-device target that going public (phase 6) waits for.
+2. **Dedupe results by page [2].** First, since it also helps the MCP route, which returns `search()` results as they are. Overlapping chunks from the same page take several of the top 5 slots. Keep the best chunk per page, or fetch more and dedupe. Measure with the eval.
+3. **Prompt tuning [1].** The prompts in `ask.py` and `ask_agentic.py` are short and were never tuned. Change them one at a time and measure each change with the eval: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Only our own loop uses these prompts; through the MCP server, only the tool descriptions and server instructions reach the app's model.
 
-## Phase 5: more kinds of source [rung 2]
-
-1. **Web manuals.** If the docs site's source is on GitHub (Markdown), clone it into `Manuals/`, as with the MIDIHub; non-coders need a way that doesn't involve git. A single web page can be printed to PDF from a browser. Otherwise an **HTML extractor**: many eurorack manuals are web pages, not PDFs. Needs a decision on what "page" means in a citation for a web manual (section heading or anchor, probably) and on saving a local copy so the index can be rebuilt offline.
-2. **User notes as a source.** Facts the manuals don't cover, written by the owner: for example the Jupiter-6's MIDI channel behaviour, which its owner's manual doesn't give (its MIDI section is four lines), or how a device is set up in this studio. Likely shape: one Markdown or plain-text file per device in `Notes/`, named after the device, read by the existing Markdown extractor; possibly edited from the web page. Citations must say the source is notes, not a manual (for example [Jupiter-6 notes]), and the prompt should tell the agent the difference, so a claim from notes is never presented as the manufacturer's.
-3. **A community catalogue of manual URLs** (never the files), so users can find the official manual for their gear.
-
-## Phase 6: connections [rung 3a]
+## Phase 5: connections [rung 3a]
 
 What is actually patched to what is specific to each studio; no manual says it.
 
-1. A connection list in the studio folder, in the patchlist format (a separate project, arirusso/patchlist): a YAML file with `devices` and `connections`, which a normaliser expands to nets. Connections carry no signal type: what a cable carries is a property of the jack, from a device library later and from `search` over the manual until then. studio-agent prescribes the file, not how it gets written: a person can describe their wiring to any chat agent (one with studio-agent's MCP server, phase 3 item 6, can also check jack names against the manuals), a form can write it later, and coders can edit it by hand.
+1. A connection list in the studio folder, in the patchlist format (a separate project, arirusso/patchlist): a YAML file with `devices` and `connections`, which a normaliser expands to nets. Connections carry no signal type: what a cable carries is a property of the jack, from a device library later and from `search` over the manual until then. studio-agent prescribes the file, not how it gets written: a person can describe their wiring to any chat agent (one with studio-agent's MCP server, phase 3, can also check jack names against the manuals), a form can write it later, and coders can edit it by hand.
 2. **A manual mapping file** beside the connection list: which manual in `Manuals/` goes with each device. Needed because manual file names are the user's choice, spellings differ ("Beatstep Pro"), and one manual can cover a family of models. Again the file is prescribed, not the process: the agent that writes the connection list is the natural one to propose matches and ask about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) as devices or manuals are added. studio-agent's part:
    1. Document the format, short enough that any chat agent can write it from the docs.
    2. Read it to turn a device into the manual name that `search(device=...)` takes.
@@ -92,23 +84,48 @@ What is actually patched to what is specific to each studio; no manual says it.
 
 The `connections` tool returns each device's key and its manual's name from the mapping, so the agent can pass that to `search(device=...)`. Gear with no manual (the computer, a patchbay) can still appear in the list. Design decisions for the format live in patchlist's `CLAUDE.md`, not here.
 
-## Phase 7: live data and actions [rungs 3b, 3c]
+Items 1, 2 and 4 are what going public (phase 6) waits for; 3 and 5 can follow it.
+
+## Phase 6: go public
+
+Starts when the cross-device row of the grown eval meets the target set in phase 4, and phase 5 items 1, 2 and 4 are done.
+
+1. **README, CONTRIBUTING, LICENSE.** For developers here; the non-coder install guide is in phase 7. Cover where the key goes, cost, why manuals are never committed (copyright), and the connection list and mapping files.
+2. **Make the repo public.** Check the history for anything that shouldn't be public first (last checked Nov 22, 2026: no manual was ever committed; check again). Then publish to PyPI.
+
+## Phase 7: musician-friendly release (macOS first)
+
+Shaped by what the MCP server (phase 3) showed: items 1–4 assume the web page is the main interface for non-coders, which may no longer hold.
+
+1. **The web page as the main interface.** Besides asking: the list of indexed manuals, whether the index is out of date, a Rebuild button with progress (OCR is slow), and adding manuals (drop files on the page, or a button that opens `Manuals/` in Finder).
+2. **Settings page.** Paste the API key once; store it in the macOS Keychain (the `keyring` library) rather than a plain file. `OPENAI_API_KEY` in the environment still wins, for developers. Also the exceptions from phase 2 and the default model.
+3. **A musician-friendly command line.** Mostly done in phase 2 item 5 (`status`, `index`, `ask`, `web`, `eval`). Left: `open` (opens `~/Studio Agent` in Finder), `web` opening the browser, whether the key is set in `status`, and errors that say what to do next ("No manuals yet: drop PDFs into ~/Studio Agent/Manuals"), never a Python traceback.
+4. **Install guide for non-coders.** Step by step, with screenshots, including getting an OpenAI key, setting a spending limit, and what a question costs.
+5. **Local models through Ollama, no account needed.** No key and no bill, and data stays on the machine. Costs: a fairly recent Mac, a multi-gigabyte model download, and likely weaker answers than `gpt-6-luna`; measure the gap with the eval. Needs a provider interface first: the OpenAI calls behind one small interface (embed, respond with tools), built with the second provider rather than before it.
+
+## Phase 8: more kinds of source [rung 2]
+
+1. **Web manuals.** If the docs site's source is on GitHub (Markdown), clone it into `Manuals/`, as with the MIDIHub; non-coders need a way that doesn't involve git. A single web page can be printed to PDF from a browser. Otherwise an **HTML extractor**: many eurorack manuals are web pages, not PDFs. Needs a decision on what "page" means in a citation for a web manual (section heading or anchor, probably) and on saving a local copy so the index can be rebuilt offline.
+2. **User notes as a source.** Facts the manuals don't cover, written by the owner: for example the Jupiter-6's MIDI channel behaviour, which its owner's manual doesn't give (its MIDI section is four lines), or how a device is set up in this studio. Likely shape: one Markdown or plain-text file per device in `Notes/`, named after the device, read by the existing Markdown extractor; possibly edited from the web page. Citations must say the source is notes, not a manual (for example [Jupiter-6 notes]), and the prompt should tell the agent the difference, so a claim from notes is never presented as the manufacturer's.
+3. **A community catalogue of manual URLs** (never the files), so users can find the official manual for their gear.
+
+## Phase 9: live data and actions [rungs 3b, 3c]
 
 1. **Live data [3b].** A tool that lists the MIDI ports the computer can see right now (for example with `mido`), so "is the BeatStep connected?" is answered from fact rather than from the connection list. Later, MIDI identity requests to ask a device what it is.
 2. **Acting [3c].** A tool that sends MIDI to a device: set a receive channel, recall a MIDIHub preset, send a program change. The first point where the agent changes something outside itself, so every send needs the user's confirmation, with the exact message shown. Start with one device and one harmless message type.
 
-## Phase 8: fine-tuning [rung 4]
+## Phase 10: fine-tuning [rung 4]
 
 Only worth doing for a behaviour problem the lower rungs can't fix; the eval decides whether there is one.
 
 - **Distillation:** record agent runs from the larger model, train the smaller one to search and cite the same way, and compare the two with the eval. Check whether the provider offers fine-tuning for the small model first.
-- A model fine-tuned in one person's provider account can't be shared, which conflicts with open source. The shareable route is LoRA on an open-weight model served locally through Ollama (phase 3).
+- A model fine-tuned in one person's provider account can't be shared, which conflicts with open source. The shareable route is LoRA on an open-weight model served locally through Ollama (phase 7).
 
 ## Other improvements
 
 - **Packaged Mac app.** Python, Tesseract and Ghostscript bundled, so installing is a download and a double-click, and launching opens the web page. Much friendlier than the install guide, and real work (signing and notarization included). Ghostscript's AGPL is compatible now that the project is AGPL.
 - **Device categories.** A category (eurorack, pedal, synth, audio, and so on) per manual, possibly from subfolders of `Manuals/`, and possibly a `category` filter on `search`. Decide once a corpus is large enough that searches across all manuals return noise from the wrong kind of gear.
-- **Follow-up questions in our own loop.** The chat-app route (phase 3 item 6) covers conversation for anyone with a chat subscription. Build it here only if users without one ask. Design if so: `ask_agentic(question, history=None)` returns the updated history; keep only earlier questions and answers, not their search results (about 2,500 tokens per search, resent every turn); the web page keeps the history in the browser, so the server stays stateless (rejected: server-side sessions, lost on restart; OpenAI's `previous_response_id`, which still bills the whole context and can't be trimmed); streaming, so a chat doesn't sit silent for ten seconds a turn.
+- **Follow-up questions in our own loop.** The chat-app route (phase 3) covers conversation for anyone with a chat subscription. Build it here only if users without one ask. Design if so: `ask_agentic(question, history=None)` returns the updated history; keep only earlier questions and answers, not their search results (about 2,500 tokens per search, resent every turn); the web page keeps the history in the browser, so the server stays stateless (rejected: server-side sessions, lost on restart; OpenAI's `previous_response_id`, which still bills the whole context and can't be trimmed); streaming, so a chat doesn't sit silent for ten seconds a turn.
 - **Windows and Linux.** `platformdirs` covers the folders; the OCR tools and the packaged app are the work.
 - **Better table extraction (low priority).** Plain PDF text extraction reads tables column by column, so it loses which cell belongs to which row (for example the SR-16 troubleshooting chart, PDF page 70). Markdown sources don't have this problem. It would be a step on each page before chunking, cached like OCR. In order of preference:
   1. A table finder (PyMuPDF's `find_tables()`, or pdfplumber): rebuilds rows from word positions. Free and deterministic, and can't invent anything, but works best on ruled tables.
