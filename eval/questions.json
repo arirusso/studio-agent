@@ -3,156 +3,182 @@
     "id": "sr16-clock",
     "kind": "single",
     "question": "How do I make the SR-16 follow an external MIDI clock?",
-    "needs": [["SR-16 p49", "SR-16 p61"]]
+    "needs": [["SR-16 p49", "SR-16 p61"]],
+    "checks": {"says": ["clock in", "midi in"]}
   },
   {
     "id": "mx822-master",
     "kind": "single",
     "question": "What does the MASTER LEVEL control on the MX822 affect?",
-    "needs": [["MX822 p6"]]
+    "needs": [["MX822 p6"]],
+    "checks": {"says": ["main out", "monitor out"]}
   },
   {
     "id": "fireface-wordclock",
     "kind": "single",
     "question": "How do I sync the Fireface 802 to an external word clock?",
-    "needs": [["Fireface 802 p23", "Fireface 802 p33", "Fireface 802 p44"]]
+    "needs": [["Fireface 802 p23", "Fireface 802 p33", "Fireface 802 p44"]],
+    "checks": {"says": ["word ?clock", "(slave|autosync|clock source|clock mode)"]}
   },
   {
     "id": "cabclone-voicing",
     "kind": "single",
     "question": "What do the CabClone's voicing switch positions do?",
-    "needs": [["CabClone p3", "CabClone p7"]]
+    "needs": [["CabClone p3", "CabClone p7"]],
+    "checks": {"says": ["closed back", "open back", "vintage"]}
   },
   {
     "id": "rubberneck-loop",
     "kind": "single",
     "question": "What is the send/return jack on the Rubberneck for?",
-    "needs": [["Rubberneck p3", "Rubberneck p7"]]
+    "needs": [["Rubberneck p3", "Rubberneck p7"]],
+    "checks": {"says": ["feedback", "(tip.{0,30}send|send.{0,30}tip)", "(ring.{0,30}return|return.{0,30}ring)"]}
   },
   {
     "id": "class5-impedance",
     "kind": "single",
     "question": "What speaker impedance can I use with the Class5 head?",
-    "needs": [["Class5 p5"]]
+    "needs": [["Class5 p5"]],
+    "checks": {"says": ["\\b8 ?(Ω|ohms?)", "\\b16 ?(Ω|ohms?)"]}
   },
   {
     "id": "xr10-receive-channel",
     "kind": "ocr",
     "question": "How do I set the XR10's MIDI receive channel?",
-    "needs": [["XR10 p66"]]
+    "needs": [["XR10 p66"]],
+    "checks": {"says": ["omni", "(?<!\\d)16(?!\\d)"]}
   },
   {
     "id": "quadraverb-channel",
     "kind": "ocr",
     "question": "Which MIDI channels can the QuadraVerb receive on?",
-    "needs": [["QuadraVerb p16", "QuadraVerb p101"]]
+    "needs": [["QuadraVerb p16", "QuadraVerb p101"]],
+    "checks": {"says": ["omni", "(?<!\\d)16(?!\\d)"]}
   },
   {
     "id": "jupiter6-preset-edit",
     "kind": "ocr",
     "question": "How do I edit a patch preset on the Jupiter-6?",
-    "needs": [["Jupiter-6 p12"]]
+    "needs": [["Jupiter-6 p12"]],
+    "checks": {"says": ["write"], "never": ["contradict"]}
   },
   {
     "id": "midihub-tap-tempo",
     "kind": "markdown",
     "question": "How does tap tempo work on the MIDIHub's clock?",
-    "needs": [["MIDIHub clock"]]
+    "needs": [["MIDIHub clock"]],
+    "checks": {"says": ["tap", "average"]}
   },
   {
     "id": "midihub-route-by-channel",
     "kind": "markdown",
     "question": "Can the MIDIHub route MIDI to different ports based on the channel?",
-    "needs": [["MIDIHub channel-remap", "MIDIHub channel-filter"]]
+    "needs": [["MIDIHub channel-remap", "MIDIHub channel-filter"]],
+    "checks": {"says": ["channel ?(remap|filter)"]}
   },
   {
     "id": "bsp-sr16-clock",
     "kind": "cross",
     "question": "Can the BeatStep Pro drive the SR-16's tempo?",
-    "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]]
+    "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]],
+    "checks": {"says": ["clock in"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
   },
   {
     "id": "ost8-fireface-adat",
     "kind": "cross",
     "question": "How do I connect the OST-8's ADAT output to the Fireface 802?",
-    "needs": [["OST-8 p5", "OST-8 p7", "OST-8 p14"], ["Fireface 802 p10", "Fireface 802 p42"]]
+    "needs": [["OST-8 p5", "OST-8 p7", "OST-8 p14"], ["Fireface 802 p10", "Fireface 802 p42"]],
+    "checks": {"says": ["adat", "(optical|toslink)", "(word ?clock|master|slave|clock source|autosync)"]}
   },
   {
     "id": "bsp-xr10-drums",
     "kind": "cross",
     "question": "Can the BeatStep Pro play the XR10's drum sounds over MIDI?",
-    "needs": [["BeatStep Pro p45", "BeatStep Pro p83"], ["XR10 p66", "XR10 p68"]]
+    "needs": [["BeatStep Pro p45", "BeatStep Pro p83"], ["XR10 p66", "XR10 p68"]],
+    "checks": {"says": ["(receiv\\w*.{0,40}channel|channel.{0,40}receiv)", "drum"]}
   },
   {
     "id": "class5-cabclone",
     "kind": "cross",
     "question": "How do I connect the Class5 amp head to the CabClone?",
-    "needs": [["Class5 p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]]
+    "needs": [["Class5 p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]],
+    "checks": {"says": ["speaker out", "(\\b(8|16) ?(Ω|ohms?)|impedance)"]}
   },
   {
     "id": "class5-micromass",
     "kind": "cross",
     "question": "Can I run the Class5 through the MicroMASS to play quieter?",
-    "needs": [["Class5 p5", "Class5 p3"], ["MicroMASS p1"]]
+    "needs": [["Class5 p5", "Class5 p3"], ["MicroMASS p1"]],
+    "checks": {"says": ["(\\b(4|8|16) ?(Ω|ohms?)|impedance)", "\\b(5|10|15) ?(w|watts?)\\b"]}
   },
   {
     "id": "mico-fireface",
     "kind": "cross",
     "question": "How do I get the MiCO's output into the Fireface 802?",
-    "needs": [["MiCO p7"], ["Fireface 802 p10", "Fireface 802 p40", "Fireface 802 p42", "Fireface 802 p43"]]
+    "needs": [["MiCO p7"], ["Fireface 802 p10", "Fireface 802 p40", "Fireface 802 p42", "Fireface 802 p43"]],
+    "checks": {"says": ["(AES|S/?PDIF|line in|analog in)"]}
   },
   {
     "id": "moisturizer-mx822-loop",
     "kind": "cross",
     "question": "Can I use the Moisturizer as a reverb on the MX822's effects loop?",
-    "needs": [["Moisturizer p1"], ["MX822 p5", "MX822 p6", "MX822 p7"]]
+    "needs": [["Moisturizer p1"], ["MX822 p5", "MX822 p6", "MX822 p7"]],
+    "checks": {"says": ["send", "return", "mono"]}
   },
   {
     "id": "quadraverb-mx822-send",
     "kind": "cross",
     "question": "How do I hook the QuadraVerb up to the MX822 as a send effect?",
-    "needs": [["QuadraVerb p19", "QuadraVerb p21", "QuadraVerb p92", "QuadraVerb p94"], ["MX822 p5", "MX822 p6", "MX822 p7"]]
+    "needs": [["QuadraVerb p19", "QuadraVerb p21", "QuadraVerb p92", "QuadraVerb p94"], ["MX822 p5", "MX822 p6", "MX822 p7"]],
+    "checks": {"says": ["send", "return"]}
   },
   {
     "id": "moisturizer-in-rubberneck-loop",
     "kind": "cross",
     "question": "Can I put the Moisturizer in the Rubberneck's feedback loop?",
-    "needs": [["Rubberneck p3", "Rubberneck p7", "Rubberneck p9"], ["Moisturizer p1"]]
+    "needs": [["Rubberneck p3", "Rubberneck p7", "Rubberneck p9"], ["Moisturizer p1"]],
+    "checks": {"says": ["(TRS|Y.?cable|insert)", "feedback"]}
   },
   {
     "id": "sr16-mg06x",
     "kind": "cross",
     "question": "How do I connect the SR-16's outputs to the MG06X?",
-    "needs": [["SR-16 p12", "SR-16 p37", "SR-16 p38"], ["MG06X p1"]]
+    "needs": [["SR-16 p12", "SR-16 p37", "SR-16 p38"], ["MG06X p1"]],
+    "checks": {"says": ["main out", "(stereo|left.{0,60}right)"]}
   },
   {
     "id": "bsp-jupiter6",
     "kind": "cross",
     "question": "Can the BeatStep Pro play the Jupiter-6?",
-    "needs": [["BeatStep Pro p15", "BeatStep Pro p45"], ["Jupiter-6 p30", "Jupiter-6 p37"]]
+    "needs": [["BeatStep Pro p15", "BeatStep Pro p45", "BeatStep Pro p86"], ["Jupiter-6 p30", "Jupiter-6 p37"]],
+    "checks": {"says": ["midi", "(doesn'?t|does not|don'?t|do not|not) (say|specify|state|mention|cover|give|list)"]}
   },
   {
     "id": "midihub-quadraverb-programs",
     "kind": "cross",
     "question": "Can the MIDIHub switch the QuadraVerb's programs?",
-    "needs": [["MIDIHub transform"], ["QuadraVerb p16", "QuadraVerb p24", "QuadraVerb p66", "QuadraVerb p101"]]
+    "needs": [["MIDIHub transform"], ["QuadraVerb p16", "QuadraVerb p24", "QuadraVerb p66", "QuadraVerb p101"]],
+    "checks": {"says": ["program change"]}
   },
   {
     "id": "xr10-sr16-sync",
     "kind": "cross",
     "question": "Can the XR10 and the SR-16 run in sync, and which should be the master?",
-    "needs": [["XR10 p11", "XR10 p70"], ["SR-16 p49", "SR-16 p50", "SR-16 p61"]]
+    "needs": [["XR10 p11", "XR10 p70"], ["SR-16 p49", "SR-16 p50", "SR-16 p61"]],
+    "checks": {"says": ["master", "(clock in|midi clock)"]}
   },
   {
     "id": "bsp-midihub-sr16-clock",
     "kind": "cross",
     "question": "Can the BeatStep Pro clock the SR-16 through the MIDIHub?",
-    "needs": [["BeatStep Pro p49"], ["MIDIHub midi-input", "MIDIHub midi-output"], ["SR-16 p49", "SR-16 p61"]]
+    "needs": [["BeatStep Pro p49"], ["MIDIHub midi-input", "MIDIHub midi-output"], ["SR-16 p49", "SR-16 p61"]],
+    "checks": {"says": ["clock in", "(directly|without the midihub|not (strictly )?(needed|necessary|required)|(don'?t|do not|doesn'?t) need)"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
   },
   {
     "id": "ground-loop-hum",
     "kind": "broad",
     "question": "How do I get rid of hum from a ground loop?",
-    "needs": [["CabClone p3", "CabClone p6", "OST-8 p13"]]
+    "needs": [["CabClone p3", "CabClone p6", "OST-8 p13"]],
+    "checks": {"says": ["lift"]}
   }
 ]
