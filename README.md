@@ -22,7 +22,7 @@ should follow its tempo. [SR-16 p62]
 
 The agent searched each manual in turn. A single search for the whole question would likely have found one device's pages and missed the other's.
 
-**Status:** early. It runs on macOS, with the command line and a local web page. Where it's going (talking to it through a chat app, a list of how your studio is wired, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
+**Status:** early. Tested on macOS, with the command line and a local web page. Where it's going (talking to it through a chat app, a list of how your studio is wired, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
 ## How it works
 
@@ -35,7 +35,7 @@ Steps 1–3 are `studio-agent index`, which you run when manuals change; it only
 
 ## Requirements
 
-- macOS. Other systems are on the backlog.
+- macOS. Linux will likely work if `/usr/share/dict/words` exists (`apt install wamerican` on Debian and Ubuntu): `index` needs it to tell scans from digital PDFs. Windows is untested.
 - Python 3.14.
 - An OpenAI API key, from platform.openai.com. API billing is separate from a ChatGPT subscription.
 - Optional, for scanned manuals: Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
