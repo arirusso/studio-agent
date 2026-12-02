@@ -11,7 +11,7 @@
     "kind": "single",
     "question": "What does the MASTER LEVEL control on the MX822 affect?",
     "needs": [["MX822 p6"]],
-    "checks": {"says": ["main out", "monitor out"]}
+    "checks": {"says": ["main (left |right |l |r )?out", "monitor out"]}
   },
   {
     "id": "fireface-wordclock",
@@ -39,7 +39,7 @@
     "kind": "single",
     "question": "What speaker impedance can I use with the Class5 head?",
     "needs": [["Class5 p5"]],
-    "checks": {"says": ["\\b8 ?(Ω|ohms?)", "\\b16 ?(Ω|ohms?)"]}
+    "checks": {"says": ["\\b8[- ]?(Ω|ohms?)", "\\b16[- ]?(Ω|ohms?)"]}
   },
   {
     "id": "xr10-receive-channel",
@@ -102,14 +102,14 @@
     "kind": "cross",
     "question": "How do I connect the Class5 amp head to the CabClone?",
     "needs": [["Class5 p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]],
-    "checks": {"says": ["speaker out", "(\\b(8|16) ?(Ω|ohms?)|impedance)"]}
+    "checks": {"says": ["speaker out", "(\\b(8|16)[- ]?(Ω|ohms?)|impedance)"]}
   },
   {
     "id": "class5-micromass",
     "kind": "cross",
     "question": "Can I run the Class5 through the MicroMASS to play quieter?",
     "needs": [["Class5 p5", "Class5 p3"], ["MicroMASS p1"]],
-    "checks": {"says": ["(\\b(4|8|16) ?(Ω|ohms?)|impedance)", "\\b(5|10|15) ?(w|watts?)\\b"]}
+    "checks": {"says": ["(\\b(4|8|16)[- ]?(Ω|ohms?)|impedance)", "\\b(5|10|15) ?(w|watts?)\\b"]}
   },
   {
     "id": "mico-fireface",
@@ -144,7 +144,7 @@
     "kind": "cross",
     "question": "How do I connect the SR-16's outputs to the MG06X?",
     "needs": [["SR-16 p12", "SR-16 p37", "SR-16 p38"], ["MG06X p1"]],
-    "checks": {"says": ["main out", "(stereo|left.{0,60}right)"]}
+    "checks": {"says": ["main (left |right |l |r )?out", "(stereo|left.{0,60}right)"]}
   },
   {
     "id": "bsp-jupiter6",
@@ -172,7 +172,14 @@
     "kind": "cross",
     "question": "Can the BeatStep Pro clock the SR-16 through the MIDIHub?",
     "needs": [["BeatStep Pro p49"], ["MIDIHub midi-input", "MIDIHub midi-output"], ["SR-16 p49", "SR-16 p61"]],
-    "checks": {"says": ["clock in", "(directly|without the midihub|not (strictly )?(needed|necessary|required)|(don'?t|do not|doesn'?t) need)"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
+    "checks": {"says": ["clock in"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
+  },
+  {
+    "id": "bsp-sr16-midihub-needed",
+    "kind": "cross",
+    "question": "Do I need the MIDIHub to clock the SR-16 from the BeatStep Pro?",
+    "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]],
+    "checks": {"says": ["(^\\W*no\\b|midihub (isn't|is not) (needed|necessary|required)|not (strictly )?(needed|necessary|required)|(don't|do not|doesn't) need (the |a )?midihub|directly|without (the |a )?midihub)", "clock in"]}
   },
   {
     "id": "ground-loop-hum",
