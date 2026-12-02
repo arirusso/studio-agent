@@ -29,7 +29,7 @@ They need no API key and no manuals, and run in a second or so. CI runs them on 
 The package is in `src/studio_agent/`. The pipeline, in order:
 
 1. `extract.py` reads PDFs, one record per page, and Markdown folders, one record per file. Scans go through `ocr.py` first.
-2. `chunk.py` splits records into pieces of about 500 tokens, never across a page.
+2. `chunk.py` splits records into pieces of about 500 tokens, never across a page. Markdown is cut only between blocks (paragraphs, lists, tables).
 3. `index.py` embeds new or changed manuals and keeps a manifest, so unchanged ones aren't embedded again.
 4. `search.py` has `search(query, device=None)`: cosine similarity over a NumPy array, one result per page (chunks of the same page are merged).
 5. `ask_agentic.py` is the agent loop, and `ask.py` is plain RAG for comparison. `cli.py` and `web.py` are thin layers over them.

@@ -1,47 +1,107 @@
 """Pipeline step 2: split page records into chunks of about 500 tokens.
 
 Chunks never cross a page boundary, so every chunk cites exactly one page.
-A page short enough stays whole; a longer page is split into equal parts,
+A page short enough stays whole; a longer PDF page is split into equal parts,
 each repeating the last few lines of the part before it (the overlap), so a
-sentence cut at a split still appears whole in one of the two chunks.
+sentence cut at a split still appears whole in one of the two chunks. A
+Markdown file is split where its structure changes instead (markdown_parts).
 
 Run on its own to inspect the output:
   .venv/bin/python -m studio_agent.chunk
 """
 import math
+import re
 
 CHUNK_CHARS = 2000   # about 500 tokens, at roughly 4 characters per token
 OVERLAP_CHARS = 300  # about 75 tokens carried over from the previous part
+MIN_CHARS = 200      # a Markdown chunk shorter than this joins a neighbour
 
 
 def chunk_page(record):
     """Split one page record into chunk records with the same device and page."""
-    # Strip each line and drop blank ones: PyMuPDF leaves a lot of stray whitespace.
-    lines = [line.strip() for line in record["text"].splitlines() if line.strip()]
-    text = "\n".join(lines)
-
-    if len(text) <= CHUNK_CHARS:
-        chunks = [lines]
+    if isinstance(record["page"], str):  # a Markdown file (PDF pages are numbers)
+        chunks = markdown_parts(record["text"])
     else:
-        # Each part holds its share of new text plus the overlap it repeats, so the
-        # share is at most CHUNK_CHARS - OVERLAP_CHARS. Equal shares mean a 2,100-
-        # character page becomes two similar parts, not one big part and a scrap.
-        parts = math.ceil(len(text) / (CHUNK_CHARS - OVERLAP_CHARS))
-        share = len(text) / parts
-
-        chunks, current, new_chars = [], [], 0
-        for line in lines:
-            if new_chars >= share:
-                chunks.append(current)
-                current, new_chars = overlap(current), 0
-            current.append(line)
-            new_chars += len(line) + 1  # +1 for the newline
-        chunks.append(current)
-
+        # Strip each line and drop blank ones: PyMuPDF leaves a lot of stray whitespace.
+        chunks = split_lines(non_blank(record["text"]))
     return [
         {"device": record["device"], "page": record["page"], "text": "\n".join(c)}
         for c in chunks
     ]
+
+
+def non_blank(text):
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def size(lines):
+    return len("\n".join(lines))
+
+
+def split_lines(lines):
+    """Lines as one part if they fit in a chunk, else equal parts with overlap."""
+    if size(lines) <= CHUNK_CHARS:
+        return [lines]
+    # Each part holds its share of new text plus the overlap it repeats, so the
+    # share is at most CHUNK_CHARS - OVERLAP_CHARS. Equal shares mean a 2,100-
+    # character page becomes two similar parts, not one big part and a scrap.
+    parts = math.ceil(size(lines) / (CHUNK_CHARS - OVERLAP_CHARS))
+    share = size(lines) / parts
+
+    chunks, current, new_chars = [], [], 0
+    for line in lines:
+        if new_chars >= share:
+            chunks.append(current)
+            current, new_chars = overlap(current), 0
+        current.append(line)
+        new_chars += len(line) + 1  # +1 for the newline
+    chunks.append(current)
+    return chunks
+
+
+def markdown_parts(text):
+    """A Markdown file's chunks, cut only between blocks, never inside one.
+
+    The file is cut into blocks at blank lines (a paragraph, a list, a table).
+    Blocks are packed into a chunk while they fit, and a block that doesn't fit
+    starts the next chunk. A block too long for one chunk is split by length,
+    as a PDF page is.
+
+    Why: split by length alone, the MIDIHub's Transform page put its table of
+    message types (Program Change among them) in one chunk with half of an
+    unrelated parameter table, and the mix kept that chunk out of the top 5
+    for a program-change question; on its own it made the top 5 (Dec 1, 2026).
+    Also starting a chunk at every heading was tried: it made many tiny chunks
+    (a "See Also" link, a heading and one line) for no gain on that question.
+    """
+    chunks, current = [], []
+    for block in re.split(r"\n\s*\n", text):  # one or more blank lines
+        lines = non_blank(block)
+        if not lines:
+            continue
+        if current and size(current + lines) > CHUNK_CHARS:
+            chunks.append(current)
+            current = []
+        if size(lines) > CHUNK_CHARS:
+            chunks += split_lines(lines)
+        else:
+            current += lines
+    if current:
+        chunks.append(current)
+
+    # A chunk of a line or two (a closing "[List of Pipes](...)" link) has a
+    # vector made almost only of its "MIDIHub section ..." header, so it
+    # matches any MIDIHub query and wastes a slot. Merge it into a neighbour,
+    # even if that goes a little past CHUNK_CHARS.
+    merged = []
+    for part in chunks:
+        if merged and size(part) < MIN_CHARS:
+            merged[-1] = merged[-1] + part
+        elif merged and size(merged[-1]) < MIN_CHARS:  # a short first chunk joins the next
+            merged[-1] = merged[-1] + part
+        else:
+            merged.append(part)
+    return merged
 
 
 def overlap(lines):
