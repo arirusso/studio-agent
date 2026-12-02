@@ -172,7 +172,14 @@
     "kind": "cross",
     "question": "Can the BeatStep Pro clock the SR-16 through the MIDIHub?",
     "needs": [["BeatStep Pro p49"], ["MIDIHub midi-input", "MIDIHub midi-output"], ["SR-16 p49", "SR-16 p61"]],
-    "checks": {"says": ["clock in", "(directly|without the midihub|not (strictly )?(needed|necessary|required)|(don'?t|do not|doesn'?t) need)"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
+    "checks": {"says": ["clock in"], "never": ["5-pin (DIN )?MIDI out(?!.{0,80}adapter)"]}
+  },
+  {
+    "id": "bsp-sr16-midihub-needed",
+    "kind": "cross",
+    "question": "Do I need the MIDIHub to clock the SR-16 from the BeatStep Pro?",
+    "needs": [["BeatStep Pro p49"], ["SR-16 p49", "SR-16 p61"]],
+    "checks": {"says": ["(^\\W*no\\b|midihub (isn't|is not) (needed|necessary|required)|not (strictly )?(needed|necessary|required)|(don't|do not|doesn't) need (the |a )?midihub|directly|without (the |a )?midihub)", "clock in"]}
   },
   {
     "id": "ground-loop-hum",
