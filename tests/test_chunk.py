@@ -1,4 +1,4 @@
-from studio_agent.chunk import CHUNK_CHARS, chunk, chunk_page
+from studio_agent.chunk import CHUNK_CHARS, chunk, chunk_page, non_blank
 
 
 def page(text, page=7):
@@ -42,3 +42,47 @@ def test_no_line_is_lost():
 def test_chunk_flattens_several_pages_in_order():
     chunks = chunk([page("first", page=1), page("second", page=2)])
     assert [(c["page"], c["text"]) for c in chunks] == [(1, "first"), (2, "second")]
+
+
+def markdown(text):
+    return {"device": "MIDIHub", "page": "transform", "text": text}  # a name, not a number: Markdown
+
+
+def table(name, rows):
+    return "\n".join([f"| {name} | Description |", "| --- | --- |"]
+                     + [f"| {name} {i:03} | a parameter of the pipe |" for i in range(rows)])
+
+
+def test_markdown_packs_short_blocks_into_one_chunk():
+    chunks = chunk_page(markdown("# Transform\n\nConverts messages.\n\n- Note On\n- Program Change"))
+    assert [c["text"] for c in chunks] == ["# Transform\nConverts messages.\n- Note On\n- Program Change"]
+
+
+def test_markdown_starts_a_chunk_at_a_block_that_does_not_fit():
+    # The Transform case: an intro and a short table, then a long table that won't fit beside them.
+    intro = "# Transform\n\nIt can convert between these message types:\n\n" + table("Type", 5)
+    params = table("Parameter", 40)  # about 1,800 characters: fits a chunk on its own
+    assert len(params) < CHUNK_CHARS < len(intro) + len(params)
+    chunks = chunk_page(markdown(intro + "\n\n" + params))
+    assert [c["text"] for c in chunks] == ["\n".join(non_blank(intro)), params]
+
+
+def test_markdown_splits_a_block_too_long_for_one_chunk_by_length():
+    intro = "The parameters of the pipe, one per row, with what each one does. " * 4
+    chunks = chunk_page(markdown(intro + "\n\n" + table("Parameter", 120)))
+    assert chunks[0]["text"] == intro.strip()
+    assert len(chunks) > 2 and all(len(c["text"]) <= CHUNK_CHARS for c in chunks)
+
+
+def test_markdown_merges_a_very_short_chunk_into_its_neighbour():
+    # The closing link would be a chunk of its own, since the table fills one.
+    params = table("Parameter", 44)
+    link = "[List of Pipes](quick-links.md)"
+    assert len("# Transform\n" + params) <= CHUNK_CHARS < len("# Transform\n" + params + "\n" + link)
+    chunks = chunk_page(markdown("# Transform\n\n" + params + "\n\n" + link))
+    assert [c["text"].splitlines()[-1] for c in chunks] == ["[List of Pipes](quick-links.md)"]
+
+
+def test_markdown_merges_a_very_short_first_chunk_into_the_next():
+    chunks = chunk_page(markdown("Intro.\n\n" + table("Parameter", 120)))
+    assert chunks[0]["text"].startswith("Intro.\n| Parameter | Description |")
