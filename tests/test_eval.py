@@ -69,6 +69,11 @@ def test_a_curly_apostrophe_matches_a_straight_one():
     assert check_answer("The manual doesn’t say.", q) == [("says /doesn't say/", True)]
 
 
+def test_markdown_bold_does_not_get_in_the_way():
+    q = {"needs": [], "checks": {"says": ["main left out"]}}
+    assert check_answer("Connect the **Main Left** output.", q) == [("says /main left out/", True)]
+
+
 def test_no_answer_fails_every_check():
     # None means the loop hit its turn cap; even "never" fails, or it would score as a pass.
     assert all(not ok for _, ok in check_answer(None, QUESTION))

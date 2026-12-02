@@ -82,9 +82,10 @@ def check_answer(answer, q):
     cites (one per need), says, never. An answer of None (the loop hit its turn
     cap) fails every check."""
     checks = q.get("checks", {})
-    # Models often write a curly apostrophe ("don’t"); make it straight, so a
-    # pattern only has to spell "don't".
-    text = (answer or "").replace("’", "'")
+    # Models often write a curly apostrophe ("don’t") and Markdown bold
+    # ("**Main Left** output"); straighten the one and drop the other, so a
+    # pattern only has to spell "don't" and "main left output".
+    text = (answer or "").replace("’", "'").replace("**", "")
     cited = citations(text)
     # re.I: ignore case; re.S: let . match a newline, since answers span lines.
     found = lambda pattern: re.search(pattern, text, re.I | re.S) is not None
