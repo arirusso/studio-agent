@@ -4,20 +4,11 @@
 
 Put the manuals for your gear in a folder, optionally list how it's cabled, and ask questions about it:
 
-```text
-$ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
-  search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
-  search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
+> **You:** Can the BeatStep Pro drive the SR-16's tempo?
+>
+> **studio-agent:** Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input, and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16 should follow its tempo. [SR-16 p62]
 
-Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock
-from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input,
-and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16
-should follow its tempo. [SR-16 p62]
-
-[gpt-6-luna: 6,374 in, 296 out in total, about $0.0008]
-```
-
-The agent searched each manual in turn. A single search for the whole question would likely have found one device's pages and missed the other's.
+Each bracket is a page in your manual, so you can check the answer. To find them, it searched the BeatStep Pro's manual and the SR-16's in turn.
 
 **Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
@@ -95,7 +86,7 @@ Easiest: stand with your gear and describe the cables to your favorite chat agen
 .venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
 ```
 
-While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The intro example, with its turns:
+While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The question above, as the command line shows it:
 
 ```text
 $ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
