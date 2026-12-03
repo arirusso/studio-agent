@@ -95,6 +95,23 @@ Easiest: stand with your gear and describe the cables to your favorite chat agen
 .venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
 ```
 
+While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The intro example, with its turns:
+
+```text
+$ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
+turn 1: 372 in, 35 out
+  search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
+turn 2: 2,206 in, 38 out
+  search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
+turn 3: 3,796 in, 223 out
+
+Yes. Set the BeatStep Pro to Internal sync (INT lit); …
+
+[gpt-6-luna: 6,374 in, 296 out in total, about $0.0008]
+```
+
+Every turn resends the whole conversation so far, which is why the input tokens grow.
+
 - `--model gpt-6.1-sol`: a larger model, about 20 times the price.
 - `--plain`: plain RAG, one search and one model call, for comparison.
 
