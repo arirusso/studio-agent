@@ -10,6 +10,22 @@ Put the manuals for your gear in a folder, optionally list how it's cabled, and 
 
 Note the citations!
 
+It knows how your studio is wired, too:
+
+> **You:** My Kick Lancet is silent. What's in its chain, and what should I check?
+>
+> **studio-agent:** MIDI: BeatStep Pro → MIDIHub IN A → MIDIHub OUT A → Kick Lancet MIDI IN. Audio: Kick Lancet → patchbay → Symetrix 525 → MX822 channel 4. [connections]
+>
+> 1. Press TRIG on the Lancet. If that's silent too, start with power and the audio path, not the sequencer. [Kick Lancet p9, p14]
+> 2. If TRIG works, check the MIDI: by default it listens on channel 1, note 36. [Kick Lancet p11] The cable list can't show whether the MIDIHub routes IN A to OUT A, so check its pipeline. [MIDIHub midi-output]
+> 3. Watch channel 4's SIGNAL light on the MX822. [MX822 p6] …
+
+And it says when it doesn't know:
+
+> **You:** What year did the MX822 come out?
+>
+> **studio-agent:** The MX822 manual doesn't state what year it came out. [MX822 p1]
+
 **Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
 ## How it works
