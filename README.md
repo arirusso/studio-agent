@@ -26,6 +26,8 @@ And it says when it doesn't know:
 >
 > **studio-agent:** The MX822 manual doesn't state what year it came out. [MX822 p1]
 
+You can ask all of this from a chat app like Claude Desktop, too, by voice if you like: talk to your studio.
+
 **Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
 ## How it works
