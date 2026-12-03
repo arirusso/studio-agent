@@ -4,31 +4,36 @@
 
 Put the manuals for your gear in a folder, optionally list how it's cabled, and ask questions about it:
 
-> **You:** Can the BeatStep Pro drive the SR-16's tempo?
->
-> **studio-agent:** Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input, and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16 should follow its tempo. [SR-16 p62]
+```text
+You:    Can the BeatStep Pro drive the SR-16's tempo?
 
-Note the citations!
+Agent:  Yes. Set the BeatStep Pro to Internal sync; as master, it sends MIDI
+        clock from its MIDI output. [BeatStep Pro p49] Connect that to the
+        SR-16's MIDI input, and set its Clock In to ON. [SR-16 p49] …
+```
 
-It knows how your studio is wired, too:
+Note the citations! It knows how your studio is wired, too:
 
-> **You:** My Kick Lancet is silent. What's in its chain, and what should I check?
->
-> **studio-agent:** MIDI: BeatStep Pro → MIDIHub IN A → MIDIHub OUT A → Kick Lancet MIDI IN. Audio: Kick Lancet → patchbay → Symetrix 525 → MX822 channel 4. [connections]
->
-> 1. Press TRIG on the Lancet. If that's silent too, start with power and the audio path, not the sequencer. [Kick Lancet p9, p14]
-> 2. If TRIG works, check the MIDI: by default it listens on channel 1, note 36. [Kick Lancet p11] The cable list can't show whether the MIDIHub routes IN A to OUT A, so check its pipeline. [MIDIHub midi-output]
-> 3. Watch channel 4's SIGNAL light on the MX822. [MX822 p6] …
+```text
+You:    My Kick Lancet is silent. What's in its chain, and what should I check?
+
+Agent:  MIDI:  BeatStep Pro → MIDIHub → Kick Lancet
+        Audio: Kick Lancet → patchbay → Symetrix 525 → MX822 channel 4
+        [connections]
+
+        Press TRIG on the Lancet. If that's silent too, start with power and
+        the audio path, not the sequencer. [Kick Lancet p9, p14] …
+```
 
 And it says when it doesn't know:
 
-> **You:** What year did the MX822 come out?
->
-> **studio-agent:** The MX822 manual doesn't state what year it came out. [MX822 p1]
+```text
+You:    What year did the MX822 come out?
 
-You can ask all of this from a chat app like Claude Desktop, too, by voice if you like: talk to your studio.
+Agent:  The MX822 manual doesn't state what year it came out. [MX822 p1]
+```
 
-Coming later: controlling your gear directly, over MIDI.
+Ask from a chat app like Claude Desktop too, by voice if you like. Coming later: controlling your gear directly, over MIDI.
 
 **Status:** early, a work in progress. Tested on macOS. The plan is in [`BACKLOG.md`](BACKLOG.md).
 
