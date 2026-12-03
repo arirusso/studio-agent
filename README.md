@@ -2,7 +2,7 @@
 
 **Talk to your music studio.**
 
-Put the manuals for your gear in a folder, and ask questions about it. An AI agent searches the manuals and answers with citations to the page, so you can check them. It's most useful for questions that span devices, where the answer is split across two or more manuals:
+Put the manuals for your gear in a folder, optionally list how it's cabled, and ask questions about it:
 
 ```text
 $ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
@@ -22,7 +22,7 @@ should follow its tempo. [SR-16 p62]
 
 The agent searched each manual in turn. A single search for the whole question would likely have found one device's pages and missed the other's.
 
-**Status:** early. Tested on macOS, with the command line and a local web page. Where it's going (talking to it through a chat app, a list of how your studio is wired, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
+**Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
 ## How it works
 
@@ -76,6 +76,22 @@ export OPENAI_API_KEY="sk-…"
 
 Run `index` again whenever you add, remove, rename or change a manual. `ask`, `status` and the web page tell you when it's out of date.
 
+### Optional: how your studio is wired
+
+List your cables in `~/Studio Agent/connections.yaml`, in the [patchlist](https://github.com/arirusso/patchlist) format, and the agent can answer questions like "what's plugged into the SR-16?":
+
+```yaml
+devices:
+  "BeatStep Pro": { brand: "Arturia", model: "BeatStep Pro" }
+  "SR-16":        { brand: "Alesis", model: "SR-16" }
+
+connections:
+  - from: { device: "BeatStep Pro", jack: "MIDI OUT" }
+    to:   { device: "SR-16", jack: "MIDI IN" }
+```
+
+Easiest: stand with your gear and describe the cables to your favorite chat agent in voice mode, and have it write the file.
+
 ## Use
 
 ```bash
@@ -95,7 +111,7 @@ Then open http://localhost:5001. It's reachable only from your own machine.
 
 ## Use it from a chat app
 
-A chat app that supports MCP, such as Claude Desktop, can search your manuals itself. The app runs the conversation, so you get follow-up questions and the app's other features, and the chat runs on your subscription; studio-agent only pays for embedding each search (a tiny fraction of a cent).
+A chat app that supports MCP, such as Claude Desktop, can search your manuals and read your connection list itself. The app runs the conversation, so you get follow-up questions and the app's other features, and the chat runs on your subscription; studio-agent only pays for embedding each search (a tiny fraction of a cent).
 
 In Claude Desktop, open Settings → Developer → Edit Config, and add this to `claude_desktop_config.json`, with your own paths and key:
 
@@ -115,7 +131,7 @@ The `env` line is needed because the app doesn't read your shell's settings. Res
 
 The server tells the app's model to trust your manuals over its own knowledge and to cite every claim, but it can't enforce that the way `studio-agent ask` does. Check the citations. After running `index`, restart the app so the server loads the new index.
 
-To see what the app actually searched for, read the server's log: `~/Library/Logs/Claude/mcp-server-studio-agent.log` has a line for every search, with its arguments and the pages it returned. Don't rely on the model's own account of its searches.
+To see what the app actually searched for, read the server's log: `~/Library/Logs/Claude/mcp-server-studio-agent.log` has a line for every tool call, with its arguments, and for each search the pages it returned. Don't rely on the model's own account of its searches.
 
 ## Cost
 
@@ -134,7 +150,8 @@ It's worth setting a monthly spending limit in your OpenAI account.
 - **Tables lose their rows.** PDF text extraction reads a table column by column.
 - **Scans may be patchy.** OCR'd text can miss words or put lines out of order, depending on the scan.
 - **Page numbers are the PDF's**, as a PDF viewer's "Go to Page" counts them, not the numbers printed on the page.
-- **Only what's in the manuals.** If they don't cover something, it should say so. The rest of what makes your studio yours (how things are wired, your own notes) is on the backlog.
+- **Only what's in the manuals and the connection list.** If they don't cover something, it should say so. Your own notes about your gear are on the backlog.
+- **The connection list shows cables, not signal flow.** Patchbay normals, routing inside a device and comments in the file are invisible to the agent.
 
 ## Manuals are never committed
 
