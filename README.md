@@ -8,7 +8,7 @@ Put the manuals for your gear in a folder, optionally list how it's cabled, and 
 >
 > **studio-agent:** Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input, and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16 should follow its tempo. [SR-16 p62]
 
-Each bracket is a page in your manual, so you can check the answer. To find them, it searched the BeatStep Pro's manual and the SR-16's in turn.
+Note the citations!
 
 **Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
 
