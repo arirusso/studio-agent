@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from studio_agent import connections
 from studio_agent import extract as extract_module
 from studio_agent import search
 from studio_agent import studio
@@ -17,6 +18,20 @@ from fakes import FakeOpenAI
 from fixtures.sample_manual import DEVICE, build_pdf
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)  # autouse: applies to every test without being named
+def no_real_connections(tmp_path, monkeypatch):
+    """Never read the real ~/Studio Agent/connections.yaml: point at a file
+    that doesn't exist. Tests that want one use the `wired` fixture."""
+    monkeypatch.setattr(connections, "path", lambda: tmp_path / "no-connections.yaml")
+
+
+@pytest.fixture
+def wired(tmp_studio, monkeypatch):
+    """A studio with the sample manuals and the sample connection list."""
+    monkeypatch.setattr(connections, "path", lambda: FIXTURES / "connections.yaml")
+    return FIXTURES / "connections.yaml"
 
 
 @pytest.fixture(scope="session")  # built once per test run, shared by all tests

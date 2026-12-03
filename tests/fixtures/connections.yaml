@@ -1,0 +1,18 @@
+# A made-up studio for the tests, in the patchlist format. The TT-1 is the
+# made-up device whose manual is the test fixture (sample_manual.py); the
+# others have no manual.
+devices:
+  "TT-1":         { brand: "Tiny Tempo", model: "TT-1" }
+  "Synth":        {}
+  "Drum Machine": {}
+  "Mixer":        {}
+
+connections:
+  - from: { device: "TT-1", jack: "MIDI OUT" }
+    to:   { device: "Synth", jack: "MIDI IN" }
+
+  - from: { device: "TT-1", jack: "CLOCK OUT" }
+    to:   { device: "Drum Machine", jack: "CLOCK IN" }
+
+  - from: { device: "Synth", jack: "OUT" }
+    to:   { device: "Mixer", jack: "IN 1" }

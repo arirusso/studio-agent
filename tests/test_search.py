@@ -76,7 +76,7 @@ def test_unknown_device_is_an_error_naming_the_known_ones(fake_index):
 
 
 def test_tool_offers_exactly_the_indexed_devices(fake_index):
-    [tool] = ask_agentic.tools()
+    tool = ask_agentic.search_tool()
     assert tool["parameters"]["properties"]["device"]["enum"] == ["MX822", "SR-16", None]
 
 

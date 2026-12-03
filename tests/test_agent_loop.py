@@ -14,7 +14,7 @@ import pytest
 from studio_agent import ask_agentic as agent
 from studio_agent.config import PRICES
 
-from fakes import ScriptedModel, message, search_call
+from fakes import ScriptedModel, connections_call, message, search_call
 
 
 @pytest.fixture
@@ -111,3 +111,22 @@ def test_history_grows_every_turn(use_model):
     agent.ask_agentic("q")
 
     assert [len(i) for i in model.inputs] == [1, 3, 5]
+
+
+def test_a_connections_call_gets_the_cable_list(use_model, wired):
+    model = use_model(ScriptedModel(
+        [connections_call("TT-1")],
+        [search_call("TT-1 CLOCK OUT pulses", "TT-1", call_id="call_2")],
+        [message("Yes [connections], 24 pulses per quarter note [TT-1 p3].")],
+    ))
+    result = agent.ask_agentic("What does the TT-1's clock drive?")
+
+    [sent] = outputs(model.inputs[1])
+    assert "TT-1 CLOCK OUT → Drum Machine CLOCK IN" in sent["output"]
+    assert result["lookups"] == ["TT-1"]
+    assert [s["device"] for s in result["searches"]] == ["TT-1"]  # searches stay separate
+
+
+def test_the_connections_tool_offers_the_devices_in_the_list(wired):
+    tool = agent.connections_tool()
+    assert tool["parameters"]["properties"]["device"]["enum"] == ["TT-1", "Synth", "Drum Machine", "Mixer", None]

@@ -38,7 +38,7 @@ def indexed(sample_index, monkeypatch):
 
 def test_the_rules_and_the_devices_reach_the_app(indexed):
     result = run(lambda c: c.list_tools(), indexed)
-    assert {t.name for t in result.tools} == {"search_manuals", "list_devices"}
+    assert {t.name for t in result.tools} == {"search_manuals", "list_devices", "connections"}
     instructions = indexed.instructions
     assert "trust them over your own training" in instructions
     assert "Indexed devices: TT-1, TT-1 docs." in instructions
@@ -110,7 +110,7 @@ def test_the_command_speaks_only_mcp_on_stdout(tmp_path):
             return await client.list_tools()
 
     result = asyncio.run(main())
-    assert {t.name for t in result.tools} == {"search_manuals", "list_devices"}
+    assert {t.name for t in result.tools} == {"search_manuals", "list_devices", "connections"}
     assert errors == []
 
 
@@ -153,3 +153,25 @@ def test_a_search_of_all_manuals_suggests_the_device_argument(indexed):
                            'as device, for example device="TT-1".)')
     _, text = call(indexed, "search_manuals", query="set the MIDI channel", device="TT-1")
     assert text.startswith("[TT-1 p")  # no note when the model passed a device
+
+
+def test_connections_lists_the_cables_of_one_device(sample_index, wired, monkeypatch, capsys):
+    monkeypatch.setattr(mcp_server, "index_status", lambda: UP_TO_DATE)
+    server = mcp_server.server()
+    error, text = call(server, "connections", device="TT-1")
+    assert not error
+    assert "TT-1 CLOCK OUT → Drum Machine CLOCK IN" in text
+    assert "Mixer" not in text  # not cabled to the TT-1
+    assert "connections(device='TT-1')" in capsys.readouterr().err
+
+    # The device parameter offers exactly the devices in the list, plus "" for all.
+    tools = run(lambda c: c.list_tools(), server).tools
+    [tool] = [t for t in tools if t.name == "connections"]
+    assert tool.input_schema["properties"]["device"]["enum"] == ["TT-1", "Synth", "Drum Machine", "Mixer", ""]
+
+
+def test_connections_with_an_unknown_device_is_an_error(sample_index, wired, monkeypatch):
+    monkeypatch.setattr(mcp_server, "index_status", lambda: UP_TO_DATE)
+    error, text = call(mcp_server.server(), "connections", device="TR-808")
+    assert error
+    assert "Unknown device 'TR-808'" in text and "Drum Machine" in text
