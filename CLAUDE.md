@@ -1,6 +1,6 @@
 # studio-agent
 
-A command-line reference agent for the gear in a music studio: synths, drum machines, audio tools (mixers, effects), MIDI gear, eurorack modules, and possibly guitar pedals and amps. It answers questions from the equipment manuals, with citations.
+An agent for the gear in a music studio: synths, drum machines, audio tools (mixers, effects), MIDI gear, eurorack modules, and possibly guitar pedals and amps. For now it answers questions from the equipment manuals and the studio's connection list, with citations; acting on the gear (over MIDI) is on the backlog. Keep descriptions open to that without promising it.
 
 The questions worth an agent are the cross-device ones ("can device A clock device B over USB?", "what's the cleanest way to get the SR-16 into the mixer?"). A single retrieval handles these badly; an agent that can search each manual in turn handles them well.
 

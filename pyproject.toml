@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "studio-agent"
 version = "0.1.0"
-description = "Ask questions about your studio gear and get answers from its manuals, with citations."
+description = "An agent for your music studio. For now, it answers questions about your gear from its manuals and wiring, with citations."
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"

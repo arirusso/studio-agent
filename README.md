@@ -4,25 +4,33 @@
 
 Put the manuals for your gear in a folder, optionally list how it's cabled, and ask questions about it:
 
-```text
-$ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
-turn 1: 372 in, 35 out
-  search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
-turn 2: 2,206 in, 38 out
-  search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
-turn 3: 3,796 in, 223 out
+> **You:** Can the BeatStep Pro drive the SR-16's tempo?
+>
+> **studio-agent:** Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input, and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16 should follow its tempo. [SR-16 p62]
 
-Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock
-from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input,
-and set the SR-16's Clock In to ON. [SR-16 p49] Then start the BeatStep Pro: the SR-16
-should follow its tempo. [SR-16 p62]
+Note the citations!
 
-[gpt-6-luna: 6,374 in, 296 out in total, about $0.0008]
-```
+It knows how your studio is wired, too:
 
-The agent searched each manual in turn. A single search for the whole question would likely have found one device's pages and missed the other's.
+> **You:** My Kick Lancet is silent. What's in its chain, and what should I check?
+>
+> **studio-agent:** MIDI: BeatStep Pro → MIDIHub IN A → MIDIHub OUT A → Kick Lancet MIDI IN. Audio: Kick Lancet → patchbay → Symetrix 525 → MX822 channel 4. [connections]
+>
+> 1. Press TRIG on the Lancet. If that's silent too, start with power and the audio path, not the sequencer. [Kick Lancet p9, p14]
+> 2. If TRIG works, check the MIDI: by default it listens on channel 1, note 36. [Kick Lancet p11] The cable list can't show whether the MIDIHub routes IN A to OUT A, so check its pipeline. [MIDIHub midi-output]
+> 3. Watch channel 4's SIGNAL light on the MX822. [MX822 p6] …
 
-**Status:** early. Tested on macOS, with the command line and a local web page. It can also be used from a chat app, and can read a list of how your studio is wired. Where it's going (a generated schematic of your studio, and later controlling gear over MIDI) is in [`BACKLOG.md`](BACKLOG.md).
+And it says when it doesn't know:
+
+> **You:** What year did the MX822 come out?
+>
+> **studio-agent:** The MX822 manual doesn't state what year it came out. [MX822 p1]
+
+You can ask all of this from a chat app like Claude Desktop, too, by voice if you like: talk to your studio.
+
+Coming later: controlling your gear directly, over MIDI.
+
+**Status:** early, a work in progress. Tested on macOS. The plan is in [`BACKLOG.md`](BACKLOG.md).
 
 ## How it works
 
@@ -97,6 +105,23 @@ Easiest: stand with your gear and describe the cables to your favorite chat agen
 ```bash
 .venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
 ```
+
+While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The question above, as the command line shows it:
+
+```text
+$ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
+turn 1: 372 in, 35 out
+  search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
+turn 2: 2,206 in, 38 out
+  search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
+turn 3: 3,796 in, 223 out
+
+Yes. Set the BeatStep Pro to Internal sync (INT lit); …
+
+[gpt-6-luna: 6,374 in, 296 out in total, about $0.0008]
+```
+
+Every turn resends the whole conversation so far, which is why the input tokens grow.
 
 - `--model gpt-6.1-sol`: a larger model, about 20 times the price.
 - `--plain`: plain RAG, one search and one model call, for comparison.
