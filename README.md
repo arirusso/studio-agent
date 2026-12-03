@@ -6,11 +6,8 @@ Put the manuals for your gear in a folder, optionally list how it's cabled, and 
 
 ```text
 $ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
-turn 1: 372 in, 35 out
   search({"query":"MIDI clock tempo receive external clock …","device":"SR-16"}) -> SR-16 p49, SR-16 p61, …
-turn 2: 2,206 in, 38 out
   search({"query":"MIDI clock output send clock sync …","device":"BeatStep Pro"}) -> BeatStep Pro p49, …
-turn 3: 3,796 in, 223 out
 
 Yes. Set the BeatStep Pro to Internal sync (INT lit); as master, it sends MIDI clock
 from its MIDI output. [BeatStep Pro p49] Connect that output to the SR-16's MIDI input,
