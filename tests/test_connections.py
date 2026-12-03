@@ -1,0 +1,103 @@
+"""connections.py: reading the connection list and describing it for the model.
+
+Most tests use the sample list (tests/fixtures/connections.yaml, through the
+`wired` fixture): the TT-1, which has a manual, cabled to three devices that don't.
+"""
+import pytest
+
+from studio_agent import connections as c
+
+
+def test_everything_when_no_device_is_named(wired):
+    assert c.connections() == "\n".join([
+        "Devices, with the manual to search for each:",
+        '  TT-1: manual "TT-1"',
+        "  Synth: no manual",
+        "  Drum Machine: no manual",
+        "  Mixer: no manual",
+        "Cables (→ points from the sending jack to the receiving jack):",
+        "  TT-1 MIDI OUT → Synth MIDI IN",
+        "  TT-1 CLOCK OUT → Drum Machine CLOCK IN",
+        "  Synth OUT → Mixer IN 1",
+    ])
+
+
+def test_one_device_shows_its_cables_and_what_they_reach(wired):
+    text = c.connections("Synth")
+    assert "  TT-1 MIDI OUT → Synth MIDI IN" in text
+    assert "  Synth OUT → Mixer IN 1" in text
+    assert "CLOCK" not in text        # a TT-1 cable, but not the Synth's
+    assert "Drum Machine" not in text  # so the Drum Machine isn't listed
+    assert '  TT-1: manual "TT-1"' in text  # the model can search the TT-1 next
+
+
+def test_an_unknown_device_names_the_real_ones(wired):
+    with pytest.raises(ValueError, match="Unknown device 'TR-808'.*Drum Machine"):
+        c.connections("TR-808")
+
+
+def test_no_file_says_where_it_goes():
+    # The autouse fixture in conftest.py points at a file that doesn't exist.
+    assert c.connections().startswith("There is no connection list yet.")
+
+
+def write(tmp_path, monkeypatch, text):
+    path = tmp_path / "connections.yaml"
+    path.write_text(text)
+    monkeypatch.setattr(c, "path", lambda: path)
+
+
+def test_unquoted_names_are_read_as_strings(tmp_path, monkeypatch):
+    # YAML reads an unquoted 1 as a number and On as true.
+    write(tmp_path, monkeypatch, """
+devices:
+  1: {}
+  Amp: {}
+connections:
+  - from: { device: 1, jack: On }
+    to:   { device: Amp, jack: 2 }
+""")
+    assert "  1 True → Amp 2" in c.connections("1")
+
+
+def test_other_cable_types(tmp_path, monkeypatch):
+    write(tmp_path, monkeypatch, """
+devices: { Computer: {}, Hub: {}, Comp: {}, Mixer: {}, Snake: {} }
+connections:
+  - type: usb
+    host:       { device: Computer, jack: USB 1 }
+    peripheral: { device: Hub, jack: USB }
+  - type: custom                   # a Y cable: one output into two inputs
+    nets:
+      - ends:
+          - { device: Comp, jack: OUT, role: out }
+          - { device: Mixer, jack: IN 4, role: in }
+          - { device: Snake, jack: "1", role: in }
+""")
+    text = c.connections()
+    assert "  Computer USB 1 ↔ Hub USB (usb)" in text
+    assert "  Comp OUT → Mixer IN 4, Snake 1" in text
+
+
+def test_an_unknown_cable_type_is_an_error(tmp_path, monkeypatch):
+    write(tmp_path, monkeypatch, """
+devices: { A: {}, B: {} }
+connections:
+  - type: snake
+    a: { device: A, jack: X }
+""")
+    with pytest.raises(ValueError, match="Unknown cable type 'snake'"):
+        c.connections()
+
+
+@pytest.mark.parametrize("key, fields, expected", [
+    ("SR-16", {}, "SR-16"),                                     # the key itself
+    ("beatstep pro", {}, "BeatStep Pro"),                       # ignoring case and spaces
+    ("SR16", {}, "SR-16"),                                      # and hyphens
+    ("525 Drums", {"brand": "Symetrix", "model": "525"}, "Symetrix 525"),  # brand + model
+    ("Drum Machine", {"brand": "Alesis", "model": "SR-16"}, "SR-16"),      # the model alone
+    ("Mixer", {}, None),
+])
+def test_manual_for(key, fields, expected):
+    manuals = ["BeatStep Pro", "SR-16", "Symetrix 525"]
+    assert c.manual_for(key, fields, manuals) == expected

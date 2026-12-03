@@ -29,7 +29,7 @@ The agent searched each manual in turn. A single search for the whole question w
 1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown). Scanned PDFs are OCR'd first.
 2. **Chunk:** the text is split into pieces of about 500 tokens, each tagged with its device and page.
 3. **Embed:** each piece is turned into a vector with OpenAI's embedding model and stored on your machine.
-4. **Ask:** the agent gets one tool, `search(query, device)`, and decides what to search for. It loops until it has an answer (at most 10 turns), and cites each claim as [device page].
+4. **Ask:** the agent gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It loops until it has an answer (at most 10 turns), and cites each claim as [device page].
 
 Steps 1–3 are `studio-agent index`, which you run when manuals change; it only redoes the ones that did. Step 4 is `studio-agent ask`, or the web page.
 

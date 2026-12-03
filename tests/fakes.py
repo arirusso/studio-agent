@@ -75,3 +75,9 @@ def message(text):
     """An output item with plain text: the model's answer."""
     return SimpleNamespace(type="message", role="assistant",
                            content=[SimpleNamespace(type="output_text", text=text)])
+
+
+def connections_call(device=None, call_id="call_1"):
+    """An output item asking for connections(device)."""
+    return SimpleNamespace(type="function_call", name="connections", call_id=call_id,
+                           arguments=json.dumps({"device": device}))

@@ -1,4 +1,5 @@
-"""An MCP server: lets a chat app (Claude Desktop, Claude Code, ...) search the manuals.
+"""An MCP server: lets a chat app (Claude Desktop, Claude Code, ...) search the
+manuals and read the studio's connection list.
 
 The chat app runs the conversation and the agent loop; this server only offers
 tools, the same way ask_agentic.py offers `search` to its model:
@@ -27,6 +28,7 @@ from pydantic import Field  # installed with mcp; describes a parameter in the s
 
 from studio_agent.ask import format_excerpts
 from studio_agent.citation import location
+from studio_agent.connections import connections as read_connections, load as load_connections
 from studio_agent.search import devices, index_status, search, status_message
 
 
@@ -58,6 +60,9 @@ device=..., and put the name in the query as well, for example "SR-16 MIDI clock
 - If the manuals don't answer the question, or answer only part of it, say so \
 plainly and say what's missing. Anything you add from general knowledge must be \
 labelled as general knowledge, never presented as what the manual says.
+- For how the user's gear is cabled, use the connections tool and cite it as \
+[connections]. It lists cables only, not a patchbay's normals or routing inside a \
+device, so don't claim more than it shows.
 """
 
 
@@ -88,7 +93,8 @@ def server():
         name="studio-agent",
         middleware=[log_raw_calls],
         instructions=(
-            "This server searches the manuals for the gear in the user's music studio.\n\n"
+            "This server searches the manuals for the gear in the user's music studio, "
+            "and reads the list of how that gear is cabled.\n\n"
             f"{RULES}\n{listed}"
         ),
     )
@@ -156,6 +162,30 @@ def server():
         if warning := status_message(status):
             lines.append(f"\n{warning}")
         return "\n".join(lines)
+
+    wired = list(load_connections()[0]) if load_connections() else []
+
+    @mcp.tool(
+        description=(
+            "Look up how the user's studio is cabled: the cables touching a device (or all "
+            "cables, with \"\"), each as sending jack → receiving jack, and which manual to "
+            "search for each device. From the user's connection list, not from a manual."
+        ),
+        structured_output=False,
+    )
+    def connections(
+        device: Annotated[str, Field(
+            description="A device from the connection list, or \"\" for every cable.",
+            json_schema_extra={"enum": wired + [""]} if wired else None)] = "",
+    ) -> str:
+        call = f"connections(device={device!r})"
+        try:
+            text = read_connections(device or None)
+        except ValueError as e:  # a device not in the list; the message lists the real ones
+            log(f"{call} -> unknown device")
+            raise ToolError(str(e)) from None
+        log(call)
+        return text
 
     # A prompt is a ready-made message the user picks in the app (in Claude
     # Desktop, from the + menu), here carrying the full rules with the question.

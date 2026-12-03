@@ -1,0 +1,133 @@
+"""The connection list: what is cabled to what in the studio.
+
+The wiring lives in ~/Studio Agent/connections.yaml, in the patchlist format
+(arirusso/patchlist): `devices`, a mapping, and `connections`, a list of
+cables. The agent's `connections` tool reads it. This is a lookup, not
+retrieval:
+  1. read the YAML file
+  2. keep the cables that touch the device asked about (an exact name match),
+     or all of them
+  3. return them as lines of text, with each device's manual name, so the
+     model can go on to search that manual
+No embeddings: the file is small and structured, so code finds the answer
+exactly, and only when the model asks (the file isn't pasted into every prompt).
+
+Not done yet: following a signal through a patchbay's normals or inside a
+device; patchlist has no normaliser for that so far. And YAML comments
+("# unverified") are dropped when the file is read, so the model never sees them.
+
+Run on its own to see what the model would get:
+  .venv/bin/python -m studio_agent.connections            # everything
+  .venv/bin/python -m studio_agent.connections "TT-1"     # one device
+"""
+import re
+import sys
+
+import yaml
+
+from studio_agent import studio
+
+FILE_NAME = "connections.yaml"
+
+# For each patchlist cable type: its ends, and each end's role ("out" sends,
+# "in" receives, None for a two-way end such as USB). A "custom" cable lists
+# its nets itself, each end with its own role.
+CABLE_ENDS = {
+    "simple": [("from", "out"), ("to", "in")],
+    "usb":    [("host", None), ("peripheral", None)],
+    "link":   [("a", None), ("b", None)],
+}
+
+
+def path():
+    return studio.home() / FILE_NAME
+
+
+def load():
+    """Read the file. Returns (devices, nets), or None if there's no file.
+
+      devices  {device key: its fields, e.g. {"brand": ..., "model": ...}}
+      nets     one entry per net (a set of jacks joined by a cable), each
+               {"type": cable type, "ends": [(device, jack, role), ...]}
+    """
+    if not path().exists():
+        return None
+    data = yaml.safe_load(path().read_text()) or {}
+    # str(): YAML reads an unquoted 1 as a number and On as true. patchlist
+    # says device keys and jack names are always strings.
+    devices = {str(key): fields or {} for key, fields in (data.get("devices") or {}).items()}
+    nets = [net for cable in data.get("connections") or [] for net in nets_of(cable)]
+    return devices, nets
+
+
+def nets_of(cable):
+    """A cable as a list of nets (most cables are one net; an insert cable is two)."""
+    kind = cable.get("type", "simple")
+    end = lambda e, role: (str(e["device"]), str(e["jack"]), role)
+    if kind == "custom":
+        return [{"type": kind, "ends": [end(e, e.get("role")) for e in net["ends"]]}
+                for net in cable["nets"]]
+    if kind not in CABLE_ENDS:
+        raise ValueError(f"Unknown cable type {kind!r} in {FILE_NAME}. "
+                         f"Known types: {', '.join(CABLE_ENDS)}, custom")
+    return [{"type": kind, "ends": [end(cable[name], role) for name, role in CABLE_ENDS[kind]]}]
+
+
+def describe(net):
+    """One net as a line of text: senders → receivers, two-way ends joined by ↔."""
+    names = lambda role: [f"{d} {j}" for d, j, r in net["ends"] if r == role]
+    outs, ins, both = names("out"), names("in"), names(None)
+    text = f"{', '.join(outs)} → {', '.join(ins)}" if outs or ins else ""
+    text = " ↔ ".join(filter(None, [text] + both))  # filter(None, ...) drops the empty ""
+    return text + (f" ({net['type']})" if net["type"] in ("usb", "link") else "")
+
+
+def simplify(name):
+    return re.sub(r"[\s-]", "", name).lower()  # ignore case, spaces and hyphens
+
+
+def manual_for(key, fields, manuals):
+    """The manual that goes with a device, by plain name matching, or None.
+
+    Tried in turn: the device key ("SR-16"), then brand + model, so two units
+    of one model ("525 Drums", "525 Bus") share its manual ("Symetrix 525"),
+    then the model alone. A mapping file (BACKLOG phase 5 item 2) can come
+    when a real studio has a name this can't match.
+    """
+    by_name = {simplify(m): m for m in manuals}
+    brand, model = str(fields.get("brand", "")), str(fields.get("model", ""))
+    for name in (key, f"{brand} {model}", model):
+        if name.strip() and simplify(name) in by_name:
+            return by_name[simplify(name)]
+    return None
+
+
+def connections(device=None):
+    """The cables touching one device (or all of them), as text for the model.
+    Raises ValueError for a device that isn't in the list."""
+    loaded = load()
+    if loaded is None:
+        return f"There is no connection list yet. It goes in {path()} (patchlist format)."
+    devices, nets = loaded
+    if device is not None and device not in devices:
+        raise ValueError(f"Unknown device {device!r}. Devices in the connection list: "
+                         f"{', '.join(devices)}")
+
+    kept = [net for net in nets if device is None or any(d == device for d, _, _ in net["ends"])]
+    # The devices to report: every one when listing all, else the device and
+    # whatever it's cabled to, in the file's order.
+    shown = [d for d in devices
+             if device is None or d == device or any(d == e[0] for net in kept for e in net["ends"])]
+    manuals = studio.manuals()
+
+    lines = ["Devices, with the manual to search for each:"]
+    for d in shown:
+        manual = manual_for(d, devices[d], manuals)
+        lines.append(f"  {d}: " + (f'manual "{manual}"' if manual else "no manual"))
+    lines.append("Cables (→ points from the sending jack to the receiving jack):")
+    lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(connections(sys.argv[1] if len(sys.argv) > 1 else None))
