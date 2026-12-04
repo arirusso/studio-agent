@@ -39,7 +39,7 @@ Ask from a chat app like Claude Desktop too, by voice if you like. Coming later:
 
 ## How it works
 
-1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown). Scanned PDFs are OCR'd first.
+1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown; a long file is split at its headings). Scanned PDFs are OCR'd first.
 2. **Chunk:** the text is split into pieces of about 500 tokens, each tagged with its device and page.
 3. **Embed:** each piece is turned into a vector with OpenAI's embedding model and stored on your machine.
 4. **Ask:** the agent gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It loops until it has an answer (at most 10 turns), and cites each claim as [device page] or [connections].
