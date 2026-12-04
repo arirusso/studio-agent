@@ -138,6 +138,12 @@ Two findings. Whether a PDF table extracts column by column depends on the order
 
 Also found: ligatures (U+FB01 "ﬁ") in 15 chunks of the real index; see "Expand ligatures at extraction" in the backlog.
 
+### The test studio's connection list (done Dec 4, 2026)
+
+`test-studio/connections.yaml`, 9 devices and 13 cables, with jack names from the manuals. A MIDI chain, keyboard → Anushri → MIDIpal → Ambika → Shruthi, where every hop depends on a device setting (the Anushri's Thru filter, the MIDIpal's app, the Ambika's MIDI out mode). The Ambika's mix on LM-62 channel 1 through the Shruthi's filter on its insert, the Anushri and an Ambika voice to channels 3 and 4 through a half-normalled patchbay, and monitors. The keyboard, patchbay and monitors have no manual.
+
+First questions, `gpt-6-luna`. "The Ambika is playing but I hear nothing on mixer channel 1. Why?": right in 2 of 2 (the insert loop through the Shruthi, citing the LM-62's insert normal and troubleshooting table; one run also said it can't see the patchbay's routing). "If I play the keyboard, does the Shruthi hear it?": wrong in 3 of 3. The agent looked up only the two ends and never followed the chain; see "Follow a chain across devices" in the backlog. Also found: the tool shows each device's manual but drops its other fields, so the model can't see that the patchbay is half-normalled.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

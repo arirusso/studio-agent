@@ -1,0 +1,58 @@
+# How the test studio is cabled, in the patchlist format (see connections.py).
+# Jack names are the ones each device's manual uses. Written to give the
+# cross-device questions real answers: a MIDI chain whose behaviour depends on
+# each device's settings, an insert that can silence a channel, and a
+# patchbay whose normals studio-agent can't follow yet.
+
+devices:
+  "Keyboard":      { model: "MIDI keyboard" }   # any keyboard with a MIDI out; no manual
+  "Anushri":       { brand: "Mutable Instruments", model: "Anushri" }
+  "MIDIpal":       { brand: "Mutable Instruments", model: "MIDIpal" }
+  "Ambika":        { brand: "Mutable Instruments", model: "Ambika" }
+  "Shruthi":       { brand: "Mutable Instruments", model: "Shruthi" }
+  "LM-62":         { brand: "Sumwell", model: "LM-62" }
+  "Patchbay":      { type: patchbay, points: 8, normalling: half }
+  "Monitor Left":  { model: "powered monitor" }   # no manual
+  "Monitor Right": { model: "powered monitor" }   # no manual
+
+connections:
+  # --- MIDI: one chain, keyboard to Shruthi ---
+  # Each hop passes notes on only if that device is set to (the Anushri's MIDI
+  # out filter, the MIDIpal's app, the Ambika's MIDI out mode).
+  - from: { device: "Keyboard", jack: "MIDI OUT" }
+    to:   { device: "Anushri", jack: "MIDI IN" }
+  - from: { device: "Anushri", jack: "MIDI OUT" }
+    to:   { device: "MIDIpal", jack: "MIDI IN" }
+  - from: { device: "MIDIpal", jack: "MIDI OUT" }
+    to:   { device: "Ambika", jack: "MIDI IN" }
+  - from: { device: "Ambika", jack: "MIDI OUT" }
+    to:   { device: "Shruthi", jack: "MIDI IN" }
+
+  # --- Audio: the Ambika on channel 1, through the Shruthi's filter ---
+  - from: { device: "Ambika", jack: "MIX OUT" }
+    to:   { device: "LM-62", jack: "CHANNEL 1 INPUT" }
+  - type: custom                  # insert cable: one TRS plug, two TS plugs
+    nets:
+      - ends:                     # tip: the send
+          - { device: "LM-62", jack: "CHANNEL 1 INSERT", role: out }
+          - { device: "Shruthi", jack: "AUDIO IN", role: in }
+      - ends:                     # ring: the return
+          - { device: "Shruthi", jack: "AUDIO OUT", role: out }
+          - { device: "LM-62", jack: "CHANNEL 1 INSERT", role: in }
+
+  # --- Audio through the patchbay: sources into the rear bottom row, the
+  # mixer's inputs from the rear top row ---
+  - from: { device: "Anushri", jack: "AUDIO OUT" }
+    to:   { device: "Patchbay", jack: "REAR BOTTOM 1" }
+  - from: { device: "Patchbay", jack: "REAR TOP 1" }
+    to:   { device: "LM-62", jack: "CHANNEL 3 INPUT" }
+  - from: { device: "Ambika", jack: "INDIVIDUAL OUT 1" }
+    to:   { device: "Patchbay", jack: "REAR BOTTOM 2" }
+  - from: { device: "Patchbay", jack: "REAR TOP 2" }
+    to:   { device: "LM-62", jack: "CHANNEL 4 INPUT" }
+
+  # --- Monitoring ---
+  - from: { device: "LM-62", jack: "MAIN OUT L" }
+    to:   { device: "Monitor Left", jack: "INPUT" }
+  - from: { device: "LM-62", jack: "MAIN OUT R" }
+    to:   { device: "Monitor Right", jack: "INPUT" }
