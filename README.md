@@ -89,6 +89,8 @@ export OPENAI_API_KEY="sk-…"
 
 Run `index` again whenever you add, remove, rename or change a manual. `ask`, `status` and the web page tell you when it's out of date.
 
+To use a studio folder other than `~/Studio Agent`, add `--studio FOLDER` to any command, or set `STUDIO_AGENT_HOME`. Each folder keeps its own index.
+
 ### Optional: how your studio is wired
 
 List your cables in `~/Studio Agent/connections.yaml`, in the [patchlist](https://github.com/arirusso/patchlist) format, and the agent can answer questions like "what's plugged into the SR-16?":
@@ -173,7 +175,7 @@ It's worth setting a monthly spending limit in your OpenAI account.
 ## What leaves your machine
 
 - **Sent to OpenAI:** the text of your manuals, once, to embed it; then for each question, the question and the excerpts the agent found.
-- **Stays local:** the PDFs, the index (`~/Library/Application Support/Studio Agent`) and the web page.
+- **Stays local:** the PDFs, the index and OCR cache (in a hidden `.studio-agent` folder in `~/Studio Agent`) and the web page.
 
 ## Limitations
 

@@ -3,7 +3,6 @@
 The list is the plan, in order: reorder it by moving lines. Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **[Test studio](#test-studio)**
-  - [Point studio-agent at another folder](#point-studio-agent-at-another-folder)
   - [Mutable Instruments manuals in the repo](#mutable-instruments-manuals-in-the-repo)
   - [A made-up mixer](#a-made-up-mixer)
   - [Its connection list](#its-connection-list)
@@ -82,10 +81,6 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 
 A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
 
-### Point studio-agent at another folder
-
-`studio.home()` is fixed to `~/Studio Agent`. The test studio and the README examples each need their own folder. Could later become a `studio-agent demo` command.
-
 ### Mutable Instruments manuals in the repo
 
 The manuals of four discontinued Mutable Instruments desktop devices: the Shruthi (mono synth), Ambika (6-voice synth), Anushri (mono synth and drum machine, with a clock input) and MIDIpal (MIDI processor: arpeggiator, clock, filters). All have MIDI in and out, none has USB. Markdown, about 6,000 to 12,000 words each, from [the DIY archive](https://github.com/pichenettes/mutable-instruments-diy-archive), CC BY-SA 3.0: they can be committed with credit to Mutable Instruments, and stay under that licence.
@@ -146,7 +141,7 @@ First drafts exist. Before going public, check that every command still works.
 
 ### README examples from popular gear
 
-Re-run the intro's examples on well-known gear (for example a Roland TR-8S, a Korg Minilogue, a Mackie mixer) in a separate demo studio folder with its own connection file, so readers recognise the gear. The manuals stay out of the repo (copyright).
+Re-run the intro's examples on well-known gear (for example a Roland TR-8S, a Korg Minilogue, a Mackie mixer) in a separate demo studio folder with its own connection file, so readers recognise the gear. The manuals stay out of the repo (copyright). Could later become a `studio-agent demo` command.
 
 ### Make the repo public
 
@@ -264,7 +259,7 @@ Only if users without a chat subscription ask; the MCP server covers the rest. D
 
 ### Windows and Linux
 
-`platformdirs` covers the folders. Left: the OCR tools, the packaged app, and the word list for the OCR quality check (it uses macOS's `/usr/share/dict/words`; ship a small list instead).
+Left: the OCR tools, the packaged app, and the word list for the OCR quality check (it uses macOS's `/usr/share/dict/words`; ship a small list instead).
 
 ### Check voice mode with the MCP server
 

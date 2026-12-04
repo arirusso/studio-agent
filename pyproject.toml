@@ -19,7 +19,6 @@ dependencies = [
     "numpy",
     "pymupdf",
     "flask",
-    "platformdirs",
     "mcp>=2.3",  # 2.x renamed FastMCP to MCPServer; mcp_server.py uses the 2.x API
     "pyyaml",  # reads the connection list (connections.py)
 ]

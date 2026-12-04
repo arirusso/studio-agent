@@ -95,7 +95,7 @@ def compare(found, manifest):
 
 def file_hashes(index_dir):
     """A hash of each index file as it is on disk."""
-    return {f.name: hashlib.sha256((index_dir / f.name).read_bytes()).hexdigest()
+    return {f: hashlib.sha256((index_dir / f).read_bytes()).hexdigest()
             for f in (VECTORS_FILE, CHUNKS_FILE)}
 
 
@@ -108,11 +108,11 @@ def load(index_dir):
     model (they can't be compared with new ones).
     """
     try:
-        meta = json.loads((index_dir / MANIFEST_FILE.name).read_text())
+        meta = json.loads((index_dir / MANIFEST_FILE).read_text())
         if meta.get("files") != file_hashes(index_dir) or meta.get("embed_model") != EMBED_MODEL:
             return None
-        vectors = np.load(index_dir / VECTORS_FILE.name)
-        chunks = json.loads((index_dir / CHUNKS_FILE.name).read_text())
+        vectors = np.load(index_dir / VECTORS_FILE)
+        chunks = json.loads((index_dir / CHUNKS_FILE).read_text())
     except FileNotFoundError:
         return None
     return vectors, chunks, meta["manuals"]
@@ -144,8 +144,8 @@ def update_index(found, index_dir, client, full=False):
     all_chunks = [chunks[i] for i in rows] + new_chunks
 
     index_dir.mkdir(parents=True, exist_ok=True)
-    np.save(index_dir / VECTORS_FILE.name, matrix)
-    (index_dir / CHUNKS_FILE.name).write_text(json.dumps(all_chunks, indent=1, ensure_ascii=False))
+    np.save(index_dir / VECTORS_FILE, matrix)
+    (index_dir / CHUNKS_FILE).write_text(json.dumps(all_chunks, indent=1, ensure_ascii=False))
     meta = {"embed_model": EMBED_MODEL, "files": file_hashes(index_dir), "manuals": new_manifest}
-    (index_dir / MANIFEST_FILE.name).write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    (index_dir / MANIFEST_FILE).write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     return {**summary, "chunks": len(all_chunks)}

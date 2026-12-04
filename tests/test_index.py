@@ -26,9 +26,9 @@ def run(tmp_studio, full=False):
 
 def saved(tmp_studio):
     _, index_dir = tmp_studio
-    vectors = np.load(index_dir / VECTORS_FILE.name)
-    chunks = json.loads((index_dir / CHUNKS_FILE.name).read_text())
-    manifest = json.loads((index_dir / MANIFEST_FILE.name).read_text())
+    vectors = np.load(index_dir / VECTORS_FILE)
+    chunks = json.loads((index_dir / CHUNKS_FILE).read_text())
+    manifest = json.loads((index_dir / MANIFEST_FILE).read_text())
     return vectors, chunks, manifest
 
 
@@ -48,10 +48,10 @@ def test_the_first_run_indexes_everything(tmp_studio):
 
 def test_nothing_changed_means_nothing_embedded_or_written(tmp_studio):
     run(tmp_studio)
-    before = (tmp_studio[1] / CHUNKS_FILE.name).stat().st_mtime_ns
+    before = (tmp_studio[1] / CHUNKS_FILE).stat().st_mtime_ns
     summary, calls = run(tmp_studio)
     assert (summary["indexed"], summary["removed"], calls) == ([], [], 0)
-    assert (tmp_studio[1] / CHUNKS_FILE.name).stat().st_mtime_ns == before
+    assert (tmp_studio[1] / CHUNKS_FILE).stat().st_mtime_ns == before
 
 
 def test_a_touched_file_with_the_same_bytes_is_not_embedded_again(tmp_studio):
@@ -102,16 +102,16 @@ def test_an_unusable_index_is_rebuilt(tmp_studio, damage):
     run(tmp_studio)
     index_dir = tmp_studio[1]
     if damage == "model":  # made with another embedding model: vectors not comparable
-        meta = json.loads((index_dir / MANIFEST_FILE.name).read_text())
-        (index_dir / MANIFEST_FILE.name).write_text(json.dumps({**meta, "embed_model": "other"}))
+        meta = json.loads((index_dir / MANIFEST_FILE).read_text())
+        (index_dir / MANIFEST_FILE).write_text(json.dumps({**meta, "embed_model": "other"}))
     elif damage == "rows":  # a run died between writing the vectors and the chunks
-        vectors = np.load(index_dir / VECTORS_FILE.name)
-        np.save(index_dir / VECTORS_FILE.name, vectors[:-1])
+        vectors = np.load(index_dir / VECTORS_FILE)
+        np.save(index_dir / VECTORS_FILE, vectors[:-1])
     elif damage == "swapped":  # same number of rows, but vectors and chunks don't pair up
-        vectors = np.load(index_dir / VECTORS_FILE.name)
-        np.save(index_dir / VECTORS_FILE.name, vectors[::-1])
+        vectors = np.load(index_dir / VECTORS_FILE)
+        np.save(index_dir / VECTORS_FILE, vectors[::-1])
     else:
-        (index_dir / MANIFEST_FILE.name).unlink()
+        (index_dir / MANIFEST_FILE).unlink()
     summary, _ = run(tmp_studio)
     assert summary["indexed"] == ["TT-1", "TT-1 docs"]
     vectors, chunks, _ = saved(tmp_studio)

@@ -11,8 +11,7 @@ import sys
 import openai
 import pytest
 
-from studio_agent import cli, config, search
-from studio_agent.config import MANIFEST_FILE
+from studio_agent import cli
 
 from fakes import FakeOpenAI
 
@@ -43,18 +42,20 @@ def test_each_command_reaches_its_handler(argv, handler):
     assert args.run is handler
 
 
-def test_ask_with_no_index_says_what_to_do(monkeypatch, tmp_path):
-    monkeypatch.setattr(search, "MANIFEST_FILE", tmp_path / "missing.json")
+def test_ask_with_no_index_says_what_to_do():
     with pytest.raises(SystemExit) as e:
         cli.main(["ask", "anything"])
     assert e.value.code == "No index yet. Run: studio-agent index"
 
 
+def test_studio_option_picks_the_folder(tmp_path, capsys):
+    cli.main(["status", "--studio", str(tmp_path / "Test Studio")])
+    assert f"Studio folder:  {tmp_path / 'Test Studio'}" in capsys.readouterr().out
+
+
 def test_index_then_status(tmp_studio, monkeypatch, capsys):
     manuals, index_dir = tmp_studio
     monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)  # cli.index() imports OpenAI when it runs
-    monkeypatch.setattr(config, "INDEX_DIR", index_dir)
-    monkeypatch.setattr(search, "MANIFEST_FILE", index_dir / MANIFEST_FILE.name)
 
     cli.main(["index"])
     assert "kept 0, indexed 2, removed 0" in capsys.readouterr().out

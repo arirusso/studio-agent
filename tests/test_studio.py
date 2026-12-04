@@ -26,15 +26,31 @@ def add(home, *names):
 
 
 def test_the_studio_is_studio_agent_in_the_home_folder(monkeypatch, tmp_path):
+    monkeypatch.delenv(studio.ENV_VAR)  # set by the autouse fixture in conftest.py
     monkeypatch.setenv("HOME", str(tmp_path))  # Path.home() reads $HOME
     assert studio.home() == tmp_path / "Studio Agent"
     assert studio.manuals_dir() == tmp_path / "Studio Agent" / "Manuals"
 
 
-def test_app_state_is_out_of_the_studio_folder(monkeypatch, tmp_path):
-    monkeypatch.setenv("HOME", str(tmp_path))
-    assert studio.state_dir().name == "Studio Agent"
-    assert not studio.state_dir().is_relative_to(studio.home())
+def test_the_variable_picks_another_studio(monkeypatch, tmp_path):
+    monkeypatch.setenv(studio.ENV_VAR, str(tmp_path / "Test Studio"))
+    assert studio.manuals_dir() == tmp_path / "Test Studio" / "Manuals"
+
+
+def test_each_studio_keeps_its_own_index(monkeypatch, tmp_path):
+    from studio_agent.config import index_dir
+
+    dirs = []
+    for name in ("Studio A", "Studio B"):
+        monkeypatch.setenv(studio.ENV_VAR, str(tmp_path / name))
+        dirs.append(index_dir())
+    assert dirs == [tmp_path / "Studio A" / ".studio-agent" / "index",
+                    tmp_path / "Studio B" / ".studio-agent" / "index"]
+
+
+def test_the_state_folder_is_not_a_manual(studio_home):
+    (studio_home / ".studio-agent" / "index").mkdir(parents=True)
+    assert studio.scan() == ({}, [])  # hidden: neither a manual nor reported as ignored
 
 
 def test_pdf_file_name_is_the_device_name(studio_home):

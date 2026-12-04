@@ -6,7 +6,6 @@ import pytest
 
 from studio_agent import search
 from studio_agent import studio
-from studio_agent.config import MANIFEST_FILE
 from studio_agent.index import update_index
 
 from fakes import FakeOpenAI
@@ -16,8 +15,7 @@ from fakes import FakeOpenAI
 def indexed(tmp_studio, monkeypatch):
     """The temporary studio, indexed, with index_status() reading its manifest."""
     manuals, index_dir = tmp_studio
-    update_index(studio.manuals(), index_dir, FakeOpenAI())
-    monkeypatch.setattr(search, "MANIFEST_FILE", index_dir / MANIFEST_FILE.name)
+    update_index(studio.manuals(), index_dir, FakeOpenAI())  # index_status() reads it from there
     return manuals
 
 
@@ -48,7 +46,6 @@ def test_a_touched_file_looks_changed_until_index_runs(indexed, tmp_studio):
     assert search.index_status()["changed"] == []  # and it recorded the new time
 
 
-def test_no_index_yet(monkeypatch, tmp_path):
-    monkeypatch.setattr(search, "MANIFEST_FILE", tmp_path / "missing.json")
+def test_no_index_yet():  # the autouse fixture's empty studio has none
     assert search.index_status() is None
     assert search.status_message(None) == "No index yet. Run: studio-agent index"
