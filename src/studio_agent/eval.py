@@ -109,6 +109,9 @@ def evaluate_agent(q):
     checks = check_answer(result["answer"], q)
     return {"labels": labels, "ranks": ranks, "hit": met > 0, "recall": met / len(ranks),
             "cost": result["cost"], "searches": len(searches),
+            # connections calls: counted so the report shows whether the cable
+            # list is used, and whether it crowds out searches of the manuals
+            "lookups": len(result["lookups"]),
             "answer": result["answer"], "checks": checks,
             "passed": sum(ok for _, ok in checks) / len(checks)}
 
@@ -129,7 +132,8 @@ def run(questions_file, k=5, agent=False, kind=None):
         extra = ""
         if agent:
             passed = sum(ok for _, ok in r["checks"])
-            extra = f"  ({r['searches']} searches, ${r['cost']:.4f}; answer {passed}/{len(r['checks'])})"
+            extra = (f"  ({r['searches']} searches, {r['lookups']} lookups, ${r['cost']:.4f}; "
+                     f"answer {passed}/{len(r['checks'])})")
         print(f"{mark}  {q['kind']:8}  {q['id']:26}  {unit} of each need: {ranks}{extra}")
         if r["recall"] < 1:
             print(f"      got: {', '.join(r['labels'])}")

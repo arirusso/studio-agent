@@ -91,6 +91,7 @@ def test_agent_eval_reports_the_answer_checks(sample_index, tmp_path, monkeypatc
 
     cli.main(["eval", str(path), "--agent"])
     out = capsys.readouterr().out
+    assert "(1 searches, 0 lookups, $" in out  # connections calls are counted too
     assert "answer 1/2" in out
     assert "failed: cites one of TT-1 p3" in out
     assert "| CLOCK OUT sends 24 pulses per quarter note." in out  # the answer, to judge the check by
