@@ -5,7 +5,7 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 - **[Connections as a first-class source](#connections-as-a-first-class-source)**
   - [Eval questions about connections](#eval-questions-about-connections)
 - **[Test studio](#test-studio)**
-  - [Mutable Instruments manuals in the repo](#mutable-instruments-manuals-in-the-repo)
+  - [Split Markdown at headings](#split-markdown-at-headings) [2]
   - [A made-up mixer](#a-made-up-mixer)
   - [Its connection list](#its-connection-list)
   - [Its eval questions](#its-eval-questions)
@@ -91,9 +91,9 @@ No eval question needs the connection list, so the go-public target can't catch 
 
 A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
 
-### Mutable Instruments manuals in the repo
+### Split Markdown at headings
 
-The manuals of four discontinued Mutable Instruments desktop devices: the Shruthi (mono synth), Ambika (6-voice synth), Anushri (mono synth and drum machine, with a clock input) and MIDIpal (MIDI processor: arpeggiator, clock, filters). All have MIDI in and out, none has USB. Markdown, about 6,000 to 12,000 words each, from [the DIY archive](https://github.com/pichenettes/mutable-instruments-diy-archive), CC BY-SA 3.0: they can be committed with credit to Mutable Instruments, and stay under that licence.
+The extractor makes one page per Markdown file, so a manual that is a single file (each Mutable manual, 6,000 to 12,000 words) is one page: every citation says `[Shruthi manual]`, and dedupe merges a search into one result per device (a Shruthi search: 1 result of 4,861 words). Split a file at its headings, each section its own page, cited by heading (`[Shruthi Oscillator 1]`). To decide: which heading levels, and what happens to tiny sections (a one-line `##### saw: Sawtooth`). Check that the MIDIHub's manual (a folder of small files) doesn't get worse, with the eval. The same idea applies to long PDF pages saved from the web ("Split very long pages").
 
 ### A made-up mixer
 

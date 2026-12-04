@@ -122,6 +122,10 @@ The connection list had been treated as an add-on to the manuals: `ask` and the 
 
 **The index and OCR cache moved into the studio folder (decided Dec 3, 2026)**, in a hidden `.studio-agent/`, reversing phase 2's "app state out of sight". With one shared app-data folder, indexing a second studio would have treated the first one's manuals as removed and dropped them, and switching back would re-embed them all. They're derived from the studio's manuals, so they belong to it: moving or renaming the folder keeps them, and two studios can't clash. Finder hides dot-folders, so users still see only `Manuals/` and `connections.yaml`. Rejected: a subfolder of the app-data folder per studio, named by a hash of its path, which is lost when the folder moves. `platformdirs` is no longer needed. Weakness: a studio folder inside iCloud Drive or Dropbox syncs its index and OCR copies too.
 
+### Mutable Instruments manuals in the repo (done Dec 4, 2026)
+
+`test-studio/Manuals/` holds the user manuals of four discontinued Mutable Instruments desktop devices: the Shruthi (mono synth), Ambika (6-voice synth), Anushri (mono synth and drum machine, with a clock input) and MIDIpal (MIDI processor: arpeggiator, clock, filters). All have MIDI in and out; none has USB. Copied unchanged from the DIY archive at commit `a274c13`, under CC BY-SA 3.0, with credit in `test-studio/README.md`. Chosen because they can be committed (so the eval can be rerun by anyone), are modern, and have real cross-device MIDI questions; rejected for this role: well-known gear (manuals can't be committed; used for the README instead) and public-domain manuals (too old for MIDI). Indexing them (119 chunks, about $0.001) showed the next problem: each manual is one Markdown file, so one page (see "Split Markdown at headings" in the backlog).
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
