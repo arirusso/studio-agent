@@ -2,6 +2,12 @@
 
 The list is the plan, in order: reorder it by moving lines. Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
+- **[Test studio](#test-studio)**
+  - [Point studio-agent at another folder](#point-studio-agent-at-another-folder)
+  - [Mutable Instruments manuals in the repo](#mutable-instruments-manuals-in-the-repo)
+  - [A made-up mixer](#a-made-up-mixer)
+  - [Its connection list](#its-connection-list)
+  - [Its eval questions](#its-eval-questions)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
 - **Connections**
@@ -15,7 +21,6 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 - **[Go public](#go-public)**
   - [README, CONTRIBUTING, LICENSE](#readme-contributing-license)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
-    - [Point studio-agent at another folder](#point-studio-agent-at-another-folder)
   - [Make the repo public](#make-the-repo-public)
   - [Issues for contributor-sized work](#issues-for-contributor-sized-work)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
@@ -58,7 +63,7 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 
 **Audience:** musicians who code for now; later, musicians who don't. Everyday use (adding manuals, asking, rebuilding) should never need a hand-edited file or knowledge of the internals.
 
-**Order:** finish the core (answer quality, connections), then go public, then the musician-friendly release. Going public waits so the file formats can still change without breaking anyone's files. The cost: no outside feedback on installing until then.
+**Order:** build the test studio, finish the core against it (answer quality, connections), then go public, then the musician-friendly release. Going public waits so the file formats can still change without breaking anyone's files. The cost: no outside feedback on installing until then.
 
 **Rungs:** the numbers in brackets are the rung each item sits on, in the usual order of fixes for an LLM application. Use the lowest rung that solves the problem:
 
@@ -68,6 +73,30 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 4. **Fine-tuning:** train a model further on examples, for a behaviour problem.
 
 ## Details
+
+### Test studio
+
+A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
+
+### Point studio-agent at another folder
+
+`studio.home()` is fixed to `~/Studio Agent`. The test studio and the README examples each need their own folder. Could later become a `studio-agent demo` command.
+
+### Mutable Instruments manuals in the repo
+
+The manuals of four discontinued Mutable Instruments desktop devices: the Shruthi (mono synth), Ambika (6-voice synth), Anushri (mono synth and drum machine, with a clock input) and MIDIpal (MIDI processor: arpeggiator, clock, filters). All have MIDI in and out, none has USB. Markdown, about 6,000 to 12,000 words each, from [the DIY archive](https://github.com/pichenettes/mutable-instruments-diy-archive), CC BY-SA 3.0: they can be committed with credit to Mutable Instruments, and stay under that licence.
+
+### A made-up mixer
+
+None of the four is an audio mixer or interface. A short manual written for the project, like the TT-1's, so audio wiring can be asked about too.
+
+### Its connection list
+
+The four devices and the mixer, wired the way a small studio would be, with the MIDIpal between the sequencer and the synths, so the cross-device questions ("can the Anushri clock the Shruthi through the MIDIpal?") have real answers.
+
+### Its eval questions
+
+Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here.
 
 ### Prompt tuning
 
@@ -105,7 +134,7 @@ The schematic plus a section per device (ports in use, what each connects to, a 
 
 ### Go public
 
-Starts when the agent's cross-device recall is 90% or more, and the cross-device answer checks pass at 90% or more over two runs with no `never` check failing.
+Starts when, on the test studio's eval, the agent's cross-device recall is 90% or more, and the cross-device answer checks pass at 90% or more over two runs with no `never` check failing.
 
 ### README, CONTRIBUTING, LICENSE
 
@@ -114,10 +143,6 @@ First drafts exist. Before going public, check that every command still works.
 ### README examples from popular gear
 
 Re-run the intro's examples on well-known gear (for example a Roland TR-8S, a Korg Minilogue, a Mackie mixer) in a separate demo studio folder with its own connection file, so readers recognise the gear. The manuals stay out of the repo (copyright).
-
-#### Point studio-agent at another folder
-
-`studio.home()` is fixed to `~/Studio Agent`. The demo folder could later become a `studio-agent demo` command.
 
 ### Make the repo public
 
