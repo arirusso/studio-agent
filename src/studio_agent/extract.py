@@ -11,6 +11,9 @@ either:
     from their own text, with a warning, if OCR isn't installed.
   - a folder of Markdown files (a docs site's source): one record per file,
     "page" is the file's path without ".md", for example "clock" (a str).
+    A long file (a whole manual in one file) is split at its headings, one
+    record per section, named file/heading: "manual/oscillator-1"
+    (sections(), below).
 
 Run on its own to inspect the output:
   .venv/bin/python -m studio_agent.extract                 # summary per device
@@ -24,6 +27,21 @@ import pymupdf
 
 from studio_agent.ocr import OCRUnavailable, needs_ocr, ocr_pdf
 from studio_agent.studio import manuals
+
+# A Markdown file longer than this is split at its headings (sections()).
+# About 5 chunks: every MIDIHub page is shorter, so the MIDIHub is unchanged;
+# a Mutable Instruments manual (one file of up to 70,000 characters) is not.
+SPLIT_CHARS = 10_000
+# A section shorter than this joins the one before it, so a one-line
+# "##### saw: Sawtooth" never becomes a page of its own.
+MIN_SECTION_CHARS = 500
+
+# A Markdown heading: "### Oscillator 1" gives ("###", "Oscillator 1").
+HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t#]*$", re.M)
+# The other way to write a heading, underlined: "Reference" over "---------"
+# is a level-2 heading, over "=========" level 1. Only after a blank line, so a
+# rule under a paragraph isn't taken for one.
+UNDERLINED = re.compile(r"(\A|\n\n)([^\n]*\S[^\n]*)\n(=+|-+)[ \t]*$", re.M)
 
 
 def extract_pdf(path, device):
@@ -53,8 +71,74 @@ def extract_markdown(folder, device):
             # with_suffix("") strips ".md"; as_posix() gives "a/b" style paths.
             page = path.relative_to(folder).with_suffix("").as_posix()
             page = page.removeprefix("docs/")  # MkDocs keeps pages in a docs/ folder
-            records.append({"device": device, "page": page, "text": text})
+            records += [{"device": device, "page": name, "text": part}
+                        for name, part in sections(text, page)]
     return records
+
+
+def slug(heading):
+    """A heading as a citation-friendly name: "**Oscillator 1**" gives "oscillator-1"."""
+    words = re.sub(r"[^a-z0-9]+", "-", heading.lower())  # anything but letters and digits: "-"
+    return words.strip("-") or "section"
+
+
+def sections(text, page):
+    """One file's text as [(page name, text)]: the file whole if it's short,
+    else one entry per section, named page/heading.
+
+    Split at the file's top heading level; a section still over SPLIT_CHARS
+    splits again at the next level, and so on. Text before the first heading
+    keeps the file's own name. Short sections join the one before.
+    """
+    if len(text) <= SPLIT_CHARS:
+        return [(page, text)]
+    # Rewrite underlined headings as "## Reference", so there's one kind to split at.
+    text = UNDERLINED.sub(lambda m: f"{m[1]}{'#' if m[3][0] == '=' else '##'} {m[2]}", text)
+    levels = sorted({len(m[1]) for m in HEADING.finditer(text)})  # e.g. [2, 3, 4, 5] for ##, ###, ####, #####
+    parts = split_at_headings(text, levels, title=None)
+
+    joined = []
+    for title, part in parts:
+        if joined and len(part) < MIN_SECTION_CHARS:
+            joined[-1] = (joined[-1][0], joined[-1][1] + "\n\n" + part)
+        else:
+            joined.append((title, part))
+
+    named, seen = [], {}
+    for title, part in joined:
+        name = f"{page}/{slug(title)}" if title else page
+        seen[name] = seen.get(name, 0) + 1
+        if seen[name] > 1:
+            name += f"-{seen[name]}"  # a repeated heading: "manual/overview-2"
+        named.append((name, part))
+    return named
+
+
+def split_at_headings(text, levels, title):
+    """[(heading or None, text)], cut before each heading of levels[0];
+    a part still over SPLIT_CHARS is cut again at the next level.
+
+    The text before the first cut (a section's own heading and intro, before
+    its subsections) goes with the first subsection if it's short, so a bare
+    "## Reference" doesn't end up on its own or at the end of the section before.
+    """
+    if not levels or len(text) <= SPLIT_CHARS:
+        return [(title, text)]
+    level, deeper = levels[0], levels[1:]
+    # (?m)^ matches at each line start; (?=...) cuts before the heading and keeps it.
+    pieces = re.split(rf"(?m)^(?=#{{{level}}}[ \t])", text)
+    parts = []
+    for piece in pieces:
+        piece = piece.strip()
+        if not piece:
+            continue
+        m = HEADING.match(piece)
+        heading = m[2].replace("*", "").replace("`", "").strip() if m and len(m[1]) == level else title
+        parts += split_at_headings(piece, deeper, heading)
+    if len(parts) > 1 and parts[0][0] == title and len(parts[0][1]) < MIN_SECTION_CHARS:
+        (_, intro), (first, rest) = parts[0], parts[1]
+        parts[:2] = [(first, intro + "\n\n" + rest)]
+    return parts
 
 
 def extract(path, device):

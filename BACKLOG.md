@@ -5,7 +5,6 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 - **[Connections as a first-class source](#connections-as-a-first-class-source)**
   - [Eval questions about connections](#eval-questions-about-connections)
 - **[Test studio](#test-studio)**
-  - [Split Markdown at headings](#split-markdown-at-headings) [2]
   - [A made-up mixer](#a-made-up-mixer)
   - [Its connection list](#its-connection-list)
   - [Its eval questions](#its-eval-questions)
@@ -90,10 +89,6 @@ No eval question needs the connection list, so the go-public target can't catch 
 ### Test studio
 
 A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
-
-### Split Markdown at headings
-
-The extractor makes one page per Markdown file, so a manual that is a single file (each Mutable manual, 6,000 to 12,000 words) is one page: every citation says `[Shruthi manual]`, and dedupe merges a search into one result per device (a Shruthi search: 1 result of 4,861 words). Split a file at its headings, each section its own page, cited by heading (`[Shruthi Oscillator 1]`). To decide: which heading levels, and what happens to tiny sections (a one-line `##### saw: Sawtooth`). Check that the MIDIHub's manual (a folder of small files) doesn't get worse, with the eval. The same idea applies to long PDF pages saved from the web ("Split very long pages").
 
 ### A made-up mixer
 
@@ -229,7 +224,7 @@ Needs a decision on what "page" means in a citation (a heading or anchor, probab
 
 #### Split very long pages
 
-A manual saved from a web page is one PDF page of up to 11 chunks (MG06X p2), so every citation says p1 or p2. Split by heading.
+A manual saved from a web page is one PDF page of up to 11 chunks (MG06X p2), so every citation says p1 or p2. Split by heading, as long Markdown files already are (`sections()` in `extract.py`); a PDF's headings have to be found from font sizes first.
 
 ### User notes as a source
 

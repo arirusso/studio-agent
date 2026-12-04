@@ -44,3 +44,68 @@ def test_a_scan_without_ocr_is_read_as_it_is_with_a_warning(sample_pdf, monkeypa
     assert extract_manual(DEVICE, sample_pdf) == extract_pdf(sample_pdf, DEVICE)
     err = capsys.readouterr().err
     assert f"{DEVICE} looks like a scan" in err and "index --full" in err
+
+
+# sections(): long Markdown files split at headings. The limits are lowered so
+# a few lines of text count as long.
+
+def para(n):
+    """n characters of filler text."""
+    return ("word " * n)[:n]
+
+
+def small_limits(monkeypatch):
+    monkeypatch.setattr(extract_module, "SPLIT_CHARS", 100)
+    monkeypatch.setattr(extract_module, "MIN_SECTION_CHARS", 20)
+
+
+def test_a_short_file_stays_whole(monkeypatch):
+    small_limits(monkeypatch)
+    text = "### Clock\n\n" + para(50)
+    assert extract_module.sections(text, "manual") == [("manual", text)]
+
+
+def test_a_long_file_splits_at_its_top_headings(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"Intro {para(40)}\n\n### Oscillator 1\n\n{para(60)}\n\n### **MIDI** `out`\n\n{para(60)}"
+    names = [name for name, _ in extract_module.sections(text, "manual")]
+    assert names == ["manual", "manual/oscillator-1", "manual/midi-out"]
+
+
+def test_a_section_still_too_long_splits_at_the_next_level(monkeypatch):
+    small_limits(monkeypatch)
+    text = (f"### Synthesis\n\n{para(30)}\n\n#### Filter\n\n{para(60)}\n\n#### Mixer\n\n{para(60)}"
+            f"\n\n### Sequencer\n\n{para(60)}")
+    names = [name for name, _ in extract_module.sections(text, "manual")]
+    assert names == ["manual/synthesis", "manual/filter", "manual/mixer", "manual/sequencer"]
+
+
+def test_a_short_section_joins_the_one_before(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"### Filter\n\n{para(80)}\n\n### Cutoff\n\nshort\n\n### Mixer\n\n{para(80)}"
+    parts = extract_module.sections(text, "manual")
+    assert [name for name, _ in parts] == ["manual/filter", "manual/mixer"]
+    assert "### Cutoff" in parts[0][1]
+
+
+def test_a_bare_heading_goes_with_the_section_after_it(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"### Reference\n\n#### Filter\n\n{para(80)}\n\n#### Mixer\n\n{para(80)}"
+    parts = extract_module.sections(text, "manual")
+    assert [name for name, _ in parts] == ["manual/filter", "manual/mixer"]
+    assert parts[0][1].startswith("### Reference")
+
+
+def test_underlined_headings_count_as_headings(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"Getting started\n---------------\n\n{para(80)}\n\nReference\n---------\n\n{para(80)}"
+    parts = extract_module.sections(text, "manual")
+    assert [name for name, _ in parts] == ["manual/getting-started", "manual/reference"]
+    assert parts[1][1].startswith("## Reference")
+
+
+def test_a_repeated_heading_gets_a_number(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"### Overview\n\n{para(60)}\n\n### Overview\n\n{para(60)}"
+    names = [name for name, _ in extract_module.sections(text, "manual")]
+    assert names == ["manual/overview", "manual/overview-2"]
