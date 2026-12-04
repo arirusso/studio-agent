@@ -32,6 +32,7 @@ def fake_client(query_vector):
 def fake_index(monkeypatch):
     # monkeypatch undoes each setattr when the test ends.
     monkeypatch.setattr(search, "index", lambda: (VECTORS, CHUNKS))
+    monkeypatch.setattr(search, "index_status", lambda: {"added": [], "changed": [], "removed": []})
 
 
 def use_query_vector(monkeypatch, vector):

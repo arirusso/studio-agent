@@ -38,22 +38,52 @@ def require_index():
         print(f"{warning}\n")
 
 
+def require_a_source():
+    """Exit with what to do if there are neither manuals nor a connection list.
+    Either is enough for the agent; say which one it's missing, or if the index is stale."""
+    from studio_agent.search import index_status, nothing_to_answer_from, status_message
+
+    if message := nothing_to_answer_from():
+        sys.exit(message)
+    status = index_status()
+    if status is None:
+        print("(No manuals indexed yet: answering from the connection list.)\n")
+    elif warning := status_message(status):
+        print(f"{warning}\n")
+
+
 def status(args):
+    import yaml
+
+    from studio_agent import connections
     from studio_agent.search import index_status, status_message
     from studio_agent.studio import home, manuals_dir, scan, state_dir
 
     found, ignored = scan()
     print(f"Studio folder:  {home()}")
     print(f"Index and OCR:  {state_dir()}")
+
     if not manuals_dir().is_dir():
         print(f"\nNo Manuals folder yet. Create {manuals_dir()} and put PDFs in it.")
+    else:
+        print(f"\n{len(found)} manuals:")
+        for device, path in found.items():
+            print(f"  {device:20} {path.name}")
+        for path in ignored:
+            print(f"  (ignored)            {path.name}")
+        print(f"\n{status_message(index_status()) or 'The index is up to date.'}")
+
+    try:
+        loaded = connections.load()
+    except (ValueError, yaml.YAMLError) as e:  # a file that can't be read is worth saying so
+        print(f"\nConnection list: can't read {connections.path()}: {e}")
         return
-    print(f"\n{len(found)} manuals:")
-    for device, path in found.items():
-        print(f"  {device:20} {path.name}")
-    for path in ignored:
-        print(f"  (ignored)            {path.name}")
-    print(f"\n{status_message(index_status()) or 'The index is up to date.'}")
+    if loaded is None:
+        print(f"\nNo connection list yet. List how your gear is cabled in {connections.path()} "
+              "(patchlist format).")
+    else:
+        devices, nets = loaded
+        print(f"\nConnection list: {len(devices)} devices, {len(nets)} cables.")
 
 
 def index(args):
@@ -73,10 +103,11 @@ def index(args):
 
 
 def ask(args):
-    require_index()
-    if args.plain:
+    if args.plain:  # plain RAG has only the manuals
+        require_index()
         ask_plain(args)
         return
+    require_a_source()
     from studio_agent.ask_agentic import MAX_TURNS, ask_agentic
 
     result = ask_agentic(args.question, args.model, log=print)

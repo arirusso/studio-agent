@@ -22,22 +22,22 @@ from studio_agent.ask import format_excerpts
 from studio_agent.citation import location
 from studio_agent.config import DEFAULT_CHAT_MODEL, PRICES
 from studio_agent.connections import connections, load as load_connections
-from studio_agent.search import devices, search
+from studio_agent.search import has_index, indexed_devices, search, status_message
 
 MAX_TURNS = 10
 
 INSTRUCTIONS = """\
-You answer questions about music equipment using excerpts from the equipment manuals.
-Use the search tool to find excerpts. You can search as many times as you need.
+You answer questions about the user's music and audio gear (synths, drum machines, samplers, mixers, effects, audio interfaces and MIDI gear)
+from two sources: its manuals (the search tool) and the list of how it's cabled (the
+connections tool). Use either or both, as many times as you need.
 
-- Every claim about a specific device must come from an excerpt. You may use general
-  background knowledge (what MIDI clock is, for example) only to understand the excerpts.
-- Cite each claim with the excerpt's label, for example [SR-16 p49].
-- If the manuals don't contain the answer, or contain only part of it, say so plainly
+- Every claim about a specific device or cable must come from a source. You may use
+  general background knowledge (what MIDI clock is, for example) only to understand them.
+- Cite each claim: an excerpt's label, for example [SR-16 p49], or [connections].
+- The connection list shows cables only, not a patchbay's normals or routing inside a
+  device, so don't claim more than it shows.
+- If the sources don't contain the answer, or contain only part of it, say so plainly
   and say what information is missing. Do not fill gaps from memory.
-- For how the user's gear is cabled, use the connections tool, and cite it as
-  [connections]. It lists cables only: it doesn't show a patchbay's normals or
-  routing inside a device, so don't claim more than it shows.
 """
 
 # The tool as the model sees it. The device list comes from the index, so the
@@ -50,13 +50,16 @@ def tools():
 
 
 def search_tool():
+    # Offered even with no index (a studio with only a connection list): the
+    # call then returns what to do, so the model can tell the user.
+    names = indexed_devices()
     return {
         "type": "function",
         "name": "search",
         "description": (
-            "Search the indexed equipment manuals. Returns the 5 most relevant excerpts, "
-            "each labelled with its device and page. "
-            f"Indexed devices: {', '.join(devices())}."
+            "Search the manuals for the user's music and audio gear. Returns the 5 most "
+            "relevant excerpts, each labelled with its device and page. "
+            + (f"Indexed devices: {', '.join(names)}." if names else "No manuals are indexed yet.")
         ),
         "strict": True,
         "parameters": {
@@ -65,7 +68,7 @@ def search_tool():
                 "query": {"type": "string", "description": "What to look for."},
                 "device": {
                     "type": ["string", "null"],
-                    "enum": devices() + [None],
+                    "enum": names + [None],
                     "description": "Search only this device's manual, or null for all.",
                 },
             },
@@ -111,6 +114,8 @@ def run_connections(args):
 
 def run_search(args):
     """Run one search the model asked for. Returns (text for the model, chunks)."""
+    if not has_index():
+        return status_message(None), []  # "No index yet. Run: studio-agent index"
     try:
         chunks = search(args["query"], args["device"])
     except ValueError as e:

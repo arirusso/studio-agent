@@ -42,10 +42,34 @@ def test_each_command_reaches_its_handler(argv, handler):
     assert args.run is handler
 
 
-def test_ask_with_no_index_says_what_to_do():
+def test_ask_with_nothing_to_answer_from_says_what_to_do():
     with pytest.raises(SystemExit) as e:
         cli.main(["ask", "anything"])
+    assert e.value.code.startswith("Nothing to answer from yet. Put your manuals in")
+    assert "connections.yaml" in e.value.code  # the other way in, offered as an equal
+
+
+def test_ask_with_only_a_connection_list_runs_the_agent(tmp_studio, wired, monkeypatch, capsys):
+    # tmp_studio has manuals but no index; the connection list is enough.
+    import studio_agent.ask_agentic as agent
+    monkeypatch.setattr(agent, "ask_agentic", lambda question, model, log: {
+        "answer": "The TT-1 clocks the Drum Machine. [connections]",
+        "tokens_in": 0, "tokens_out": 0, "cost": 0.0})
+    cli.main(["ask", "What does the TT-1 clock?"])
+    out = capsys.readouterr().out
+    assert "answering from the connection list" in out
+    assert "The TT-1 clocks the Drum Machine. [connections]" in out
+
+
+def test_ask_plain_still_needs_manuals(tmp_studio, wired):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["ask", "anything", "--plain"])
     assert e.value.code == "No index yet. Run: studio-agent index"
+
+
+def test_status_reports_the_connection_list(tmp_studio, wired, capsys):
+    cli.main(["status"])
+    assert "Connection list: 4 devices, 3 cables." in capsys.readouterr().out
 
 
 def test_studio_option_picks_the_folder(tmp_path, capsys):
@@ -63,7 +87,8 @@ def test_index_then_status(tmp_studio, monkeypatch, capsys):
     cli.main(["status"])
     out = capsys.readouterr().out
     assert "2 manuals:" in out and "TT-1 docs" in out
-    assert out.rstrip().endswith("The index is up to date.")
+    assert "The index is up to date." in out
+    assert "No connection list yet." in out
 
 
 def test_eval_scores_a_questions_file(sample_index, tmp_path, capsys):

@@ -2,7 +2,7 @@
 
 **Talk to your music studio.**
 
-Put the manuals for your gear in a folder, optionally list how it's cabled, and ask questions about it:
+Put the manuals for your gear in a folder, list how it's cabled, or both, and ask questions about it:
 
 ```text
 You:    Can the BeatStep Pro drive the SR-16's tempo?
@@ -42,7 +42,7 @@ Ask from a chat app like Claude Desktop too, by voice if you like. Coming later:
 1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown). Scanned PDFs are OCR'd first.
 2. **Chunk:** the text is split into pieces of about 500 tokens, each tagged with its device and page.
 3. **Embed:** each piece is turned into a vector with OpenAI's embedding model and stored on your machine.
-4. **Ask:** the agent gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It loops until it has an answer (at most 10 turns), and cites each claim as [device page].
+4. **Ask:** the agent gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It loops until it has an answer (at most 10 turns), and cites each claim as [device page] or [connections].
 
 Steps 1–3 are `studio-agent index`, which you run when manuals change; it only redoes the ones that did. Step 4 is `studio-agent ask`, or the web page.
 
@@ -73,6 +73,10 @@ export OPENAI_API_KEY="sk-…"
 
 ## Set up your studio
 
+studio-agent answers from two sources: your manuals, and a list of how your gear is cabled. Either is enough to start; both is best.
+
+### Manuals
+
 1. Make the folder `~/Studio Agent/Manuals`.
 2. Put each manual in it, named after its device: `SR-16.pdf` becomes "SR-16", the name the agent searches by and citations show. Keep names short. A folder of Markdown files (a docs site's source, for example) counts as one manual, named after the folder.
 3. Check what it found:
@@ -89,9 +93,7 @@ export OPENAI_API_KEY="sk-…"
 
 Run `index` again whenever you add, remove, rename or change a manual. `ask`, `status` and the web page tell you when it's out of date.
 
-To use a studio folder other than `~/Studio Agent`, add `--studio FOLDER` to any command, or set `STUDIO_AGENT_HOME`. Each folder keeps its own index.
-
-### Optional: how your studio is wired
+### How your studio is wired
 
 List your cables in `~/Studio Agent/connections.yaml`, in the [patchlist](https://github.com/arirusso/patchlist) format, and the agent can answer questions like "what's plugged into the SR-16?":
 
@@ -106,6 +108,10 @@ connections:
 ```
 
 Easiest: stand with your gear and describe the cables to your favorite chat agent in voice mode, and have it write the file.
+
+### Another studio folder
+
+To use a studio folder other than `~/Studio Agent`, add `--studio FOLDER` to any command, or set `STUDIO_AGENT_HOME`. Each folder keeps its own index.
 
 ## Use
 

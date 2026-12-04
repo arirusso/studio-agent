@@ -55,6 +55,7 @@ def sample_index(sample_pdf, sample_markdown, monkeypatch):
     vectors, tokens = embed(client, [embedding_text(c) for c in chunks])
     monkeypatch.setattr(search, "index", lambda: (np.array(vectors, dtype=np.float32), chunks))
     monkeypatch.setattr(search, "client", lambda: client)
+    monkeypatch.setattr(search, "index_status", lambda: {"added": [], "changed": [], "removed": []})
     return chunks, tokens
 
 

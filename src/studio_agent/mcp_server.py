@@ -29,7 +29,9 @@ from pydantic import Field  # installed with mcp; describes a parameter in the s
 from studio_agent.ask import format_excerpts
 from studio_agent.citation import location
 from studio_agent.connections import connections as read_connections, load as load_connections
+from studio_agent.connections import manual_for, path as connections_path
 from studio_agent.search import devices, index_status, search, status_message
+from studio_agent.studio import manuals
 
 
 def log(line):
@@ -50,19 +52,24 @@ async def log_raw_calls(ctx, call_next):
 
 
 RULES = """\
-The user's manuals are the authority on their gear: trust them over your own \
-training and over anything from the web, as you would trust the manual over a forum post.
+The user's manuals and connection list are the authority on their gear: trust them \
+over your own training and over anything from the web, as you would trust the manual \
+over a forum post.
 
-- Before answering a question about a device the user owns, search its manual. For \
-a question about two devices, search each one in turn. Pass the device's name as \
-device=..., and put the name in the query as well, for example "SR-16 MIDI clock in".
-- Cite every claim about a device with its excerpt's label, for example [SR-16 p49].
-- If the manuals don't answer the question, or answer only part of it, say so \
-plainly and say what's missing. Anything you add from general knowledge must be \
-labelled as general knowledge, never presented as what the manual says.
-- For how the user's gear is cabled, use the connections tool and cite it as \
-[connections]. It lists cables only, not a patchbay's normals or routing inside a \
+- Before answering a question about the user's gear, use the source it needs. Search \
+the manuals for what a device can do and how to set it up. Use the connections tool \
+when the answer depends on how this studio is set up: what's plugged into what, \
+signal or MIDI paths, troubleshooting a chain. Many questions need both.
+- For a question about two devices, search each one's manual in turn. Pass the \
+device's name as device=..., and put the name in the query as well, for example \
+"SR-16 MIDI clock in".
+- Cite every claim with its source: an excerpt's label, for example [SR-16 p49], or \
+[connections] for the connection list.
+- The connection list shows cables only, not a patchbay's normals or routing inside a \
 device, so don't claim more than it shows.
+- If the sources don't answer the question, or answer only part of it, say so plainly \
+and say what's missing. Anything you add from general knowledge must be labelled as \
+general knowledge, never presented as what the manual says.
 """
 
 
@@ -83,19 +90,33 @@ def device_named_in(query, names):
     return found[0] if len(found) == 1 else None
 
 
+def wired_devices():
+    """{device key: its manual's name or None} from the connection list, or None
+    when there's no list."""
+    loaded = load_connections()
+    if loaded is None:
+        return None
+    found = manuals()
+    return {key: manual_for(key, fields, found) for key, fields in loaded[0].items()}
+
+
 def server():
-    """The MCP server, with the device list read from the index now."""
+    """The MCP server, with the device lists read from the index and the connection list now."""
     status = index_status()  # None when there's no index yet
     names = devices() if status is not None else []
+    wired = wired_devices()
     listed = f"Indexed devices: {', '.join(names)}." if names else "No manuals are indexed yet."
+    cabled = (f"Devices in the connection list: {', '.join(wired)}." if wired is not None
+              else f"No connection list yet (it goes in {connections_path()}).")
 
     mcp = MCPServer(
         name="studio-agent",
         middleware=[log_raw_calls],
         instructions=(
-            "This server searches the manuals for the gear in the user's music studio, "
-            "and reads the list of how that gear is cabled.\n\n"
-            f"{RULES}\n{listed}"
+            "This server answers questions about the gear in the user's music studio: "
+            "synths, drum machines, samplers, mixers, effects, audio interfaces and MIDI gear. "
+            "It has two sources: the manuals for that gear, and the list of how it's cabled.\n\n"
+            f"{RULES}\n{listed}\n{cabled}"
         ),
     )
 
@@ -105,7 +126,7 @@ def server():
     # structured_output=False: send the text as it is, not wrapped in JSON.
     @mcp.tool(
         description=(
-            "Search the user's equipment manuals. Returns the 5 most relevant excerpts, "
+            "Search the manuals for the user's music and audio gear. Returns the 5 most relevant excerpts, "
             "each labelled with its device and page, for example [SR-16 p49]; cite those labels. "
             "Name the device in the query too: a query that names exactly one device "
             "searches only its manual. "
@@ -150,20 +171,28 @@ def server():
         return note + format_excerpts(chunks)
 
     @mcp.tool(
-        description="List the devices whose manuals are indexed, and say if the index is out of date.",
+        description=(
+            "List the user's devices from both sources: those with an indexed manual, and "
+            "those in the connection list (with the manual to search for each). Says if "
+            "the index is out of date or a source is missing."
+        ),
         structured_output=False,
     )
     def list_devices() -> str:
         log("list_devices()")
         status = index_status()
-        if status is None:
-            return status_message(None)
-        lines = devices()
-        if warning := status_message(status):
-            lines.append(f"\n{warning}")
+        lines = ["Manuals (search_manuals):"]
+        lines += [f"  {d}" for d in devices()] if status is not None else [f"  {status_message(None)}"]
+        if status is not None and (warning := status_message(status)):
+            lines.append(f"  {warning}")
+        now_wired = wired_devices()
+        lines.append("Connection list (connections):")
+        if now_wired is None:
+            lines.append(f"  No connection list yet. It goes in {connections_path()} (patchlist format).")
+        lines += [f"  {d}: " + (f'manual "{m}"' if m else "no manual") for d, m in (now_wired or {}).items()]
         return "\n".join(lines)
 
-    wired = list(load_connections()[0]) if load_connections() else []
+    wired_names = list(wired or [])  # for the connections tool's enum
 
     @mcp.tool(
         description=(
@@ -176,7 +205,7 @@ def server():
     def connections(
         device: Annotated[str, Field(
             description="A device from the connection list, or \"\" for every cable.",
-            json_schema_extra={"enum": wired + [""]} if wired else None)] = "",
+            json_schema_extra={"enum": wired_names + [""]} if wired_names else None)] = "",
     ) -> str:
         call = f"connections(device={device!r})"
         try:
@@ -191,6 +220,6 @@ def server():
     # Desktop, from the + menu), here carrying the full rules with the question.
     @mcp.prompt(description="Ask about your studio gear, answered from your manuals with citations.")
     def ask_the_studio(question: str) -> str:
-        return f"{RULES}\n{listed}\n\nQuestion: {question}"
+        return f"{RULES}\n{listed}\n{cabled}\n\nQuestion: {question}"
 
     return mcp

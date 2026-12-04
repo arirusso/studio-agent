@@ -18,7 +18,7 @@ from flask import Flask, jsonify, request, send_file
 from studio_agent.ask_agentic import ask_agentic
 from studio_agent.citation import location
 from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL
-from studio_agent.search import index_status, status_message
+from studio_agent.search import index_status, nothing_to_answer_from, status_message
 
 PAGE = Path(__file__).parent / "web" / "index.html"
 PORT = 5001  # Flask's usual 5000 is taken by AirPlay Receiver on macOS
@@ -53,8 +53,8 @@ def ask():
         return jsonify(error="Empty question."), 400
     if model not in CHAT_MODELS:
         return jsonify(error=f"Unknown model {model!r}."), 400
-    if index_status() is None:
-        return jsonify(error=status_message(None)), 400
+    if message := nothing_to_answer_from():  # either manuals or a connection list is enough
+        return jsonify(error=message), 400
 
     # log=print: the turn-by-turn progress still shows in the server's terminal.
     result = ask_agentic(question, model, log=print)

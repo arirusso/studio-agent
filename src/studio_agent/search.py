@@ -16,7 +16,7 @@ from openai import OpenAI
 
 from studio_agent.citation import location
 from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE, index_dir
-from studio_agent.studio import manuals, quick_stat
+from studio_agent.studio import manuals, manuals_dir, quick_stat
 
 # Nothing is loaded when this module is imported, so code that imports it (and
 # the tests) needs neither an index on disk nor an API key until it searches.
@@ -70,6 +70,27 @@ def status_message(status):
 def devices():
     """The device names in the index, sorted."""
     return sorted({c["device"] for c in index()[1]})  # {...} is a set: unique names
+
+
+def has_index():
+    return index_status() is not None
+
+
+def indexed_devices():
+    """The device names in the index, or [] when there's no index yet."""
+    return devices() if has_index() else []
+
+
+def nothing_to_answer_from():
+    """What to do when there are neither manuals nor a connection list, or None
+    when there's either: each is enough on its own."""
+    from studio_agent import connections  # here, not at the top: connections isn't needed to search
+
+    if index_status() is not None or connections.load() is not None:
+        return None
+    return (f"Nothing to answer from yet. Put your manuals in {manuals_dir()} and run: "
+            f"studio-agent index\nOr list how your gear is cabled in {connections.path()} "
+            "(patchlist format). Either is enough; both is best.")
 
 
 def search(query, device=None, k=5):
