@@ -25,9 +25,10 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
   - [Issues for contributor-sized work](#issues-for-contributor-sized-work)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
+    - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
+    - [Index without a terminal](#index-without-a-terminal)
+    - [Reload the index without restarting the chat app](#reload-the-index-without-restarting-the-chat-app)
   - [Install guide for non-coders](#install-guide-for-non-coders)
-  - [Web page as the main interface](#web-page-as-the-main-interface)
-  - [Settings page](#settings-page)
   - [Friendlier command line](#friendlier-command-line)
   - [Suggested manual names](#suggested-manual-names)
   - [Local models through Ollama](#local-models-through-ollama)
@@ -44,11 +45,12 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
 - **[Fine-tuning](#fine-tuning)**
   - [Distillation](#distillation) [4]
 - **Icebox** (unordered; slot in when useful)
+  - [Web page as the main interface](#web-page-as-the-main-interface)
+  - [Settings page](#settings-page)
   - [Packaged Mac app](#packaged-mac-app)
   - [Device categories](#device-categories)
   - [Follow-up questions in our own loop](#follow-up-questions-in-our-own-loop)
   - [Windows and Linux](#windows-and-linux)
-  - [Reload the index without restarting the chat app](#reload-the-index-without-restarting-the-chat-app)
   - [Check voice mode with the MCP server](#check-voice-mode-with-the-mcp-server)
   - [OCR cache keyed by content](#ocr-cache-keyed-by-content)
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
@@ -155,15 +157,19 @@ An issue for each item a newcomer could pick up, linking back here. `BACKLOG.md`
 
 ### Musician-friendly release
 
-These items assume the web page is the main interface for non-coders. A chat app with the MCP server may serve them better; decide before building.
+Non-coders use studio-agent through a chat app (Claude Desktop) with the MCP server: install, ask, and keep the index current without a terminal (decided Dec 3, 2026). The web page is in the Icebox.
 
 ### Web page as the main interface
 
 Asking, the list of indexed manuals, whether the index is out of date, a Rebuild button with progress (OCR is slow), and adding manuals (drop files on the page, or open `Manuals/` in Finder).
 
+Iceboxed (Dec 3, 2026): the chat app covers asking, and Finder covers adding manuals. Bring it back if a rebuild is too slow for a chat tool call (OCR of a scan takes minutes; whether tool calls time out is unchecked), for people with no chat app, or for the Ollama route.
+
 ### Settings page
 
 The API key, stored in the macOS Keychain (`keyring`); `OPENAI_API_KEY` in the environment still wins. Also the default model, and exceptions: a device name the file name can't express, or forcing OCR on or off.
+
+Part of the web page, so iceboxed with it. The Claude Desktop extension's install dialog takes the API key.
 
 ### Friendlier command line
 
@@ -176,6 +182,18 @@ Downloaded manuals have poor file names (`fface_802_e.pdf`), and the file name b
 ### One-click install in Claude Desktop
 
 Setup now means editing the app's config file, with the API key copied in as plain text. Check whether a Claude Desktop extension installs in one click and keeps the key in the Keychain.
+
+#### Python and OCR on a non-coder's Mac
+
+Check whether an extension can run a Python server on a Mac without Python, and what happens to OCR, which needs Tesseract and Ghostscript. If it can't, the packaged Mac app moves out of the Icebox.
+
+#### Index without a terminal
+
+Today only `studio-agent index` builds the index. The server indexes on its own: when it starts, or through a rebuild tool the chat can call.
+
+#### Reload the index without restarting the chat app
+
+The MCP server loads the index once, so the chat app needs a restart after `index`.
 
 ### Install guide for non-coders
 
@@ -240,10 +258,6 @@ Only if users without a chat subscription ask; the MCP server covers the rest. D
 ### Windows and Linux
 
 `platformdirs` covers the folders. Left: the OCR tools, the packaged app, and the word list for the OCR quality check (it uses macOS's `/usr/share/dict/words`; ship a small list instead).
-
-### Reload the index without restarting the chat app
-
-The MCP server loads the index once, so the chat app needs a restart after `index`.
 
 ### Check voice mode with the MCP server
 
