@@ -8,9 +8,6 @@ device name: Manuals/SR-16.pdf is "SR-16".
     Manuals/                                     manuals_dir()
   ~/Library/Application Support/Studio Agent/    state_dir(): index, OCR cache (macOS)
 
-Nothing reads this module yet; extract.py, ocr.py and config.py switch to it
-in a later step (BACKLOG.md, phase 2 item 4).
-
 To see what it finds:  studio-agent status
 """
 import unicodedata

@@ -66,7 +66,7 @@ The answer must also cite at least one page of each need. Aim a `never` pattern 
 
 ## Making a change
 
-1. **Start from the plan.** Bigger changes come from [`BACKLOG.md`](BACKLOG.md), which holds the plan and the reasoning behind it. Add new ideas there.
+1. **Start from the plan.** Bigger changes come from [`BACKLOG.md`](BACKLOG.md), which holds the plan; [`HISTORY.md`](HISTORY.md) holds what's done and why. Add new ideas to the backlog.
 2. **One change per pull request**, small enough to review in about 15 minutes. Nothing is pushed to `main` directly.
 3. **Say in the description:**
    - what changed and why,

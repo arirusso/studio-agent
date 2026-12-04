@@ -91,7 +91,7 @@ def manual_for(key, fields, manuals):
 
     Tried in turn: the device key ("SR-16"), then brand + model, so two units
     of one model ("525 Drums", "525 Bus") share its manual ("Symetrix 525"),
-    then the model alone. A mapping file (BACKLOG phase 5 item 2) can come
+    then the model alone. A mapping file ("Manual mapping file" in BACKLOG.md) can come
     when a real studio has a name this can't match.
     """
     by_name = {simplify(m): m for m in manuals}
