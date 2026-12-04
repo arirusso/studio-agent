@@ -51,6 +51,7 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
   - [Reload the index without restarting the chat app](#reload-the-index-without-restarting-the-chat-app)
   - [Check voice mode with the MCP server](#check-voice-mode-with-the-mcp-server)
   - [OCR cache keyed by content](#ocr-cache-keyed-by-content)
+  - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Better table extraction](#better-table-extraction) [2] (low priority)
     - [Table finder](#table-finder)
@@ -88,7 +89,7 @@ The manuals of four discontinued Mutable Instruments desktop devices: the Shruth
 
 ### A made-up mixer
 
-None of the four is an audio mixer or interface. A short manual written for the project, like the TT-1's, so audio wiring can be asked about too.
+None of the four is an audio mixer or interface, and no open-licensed manual for a real desktop mixer turned up. So a short manual written for the project, like the TT-1's, with what a studio mixer has: channels, an aux send and return, a stereo bus. Make it a PDF with a table in it (a channel spec table, say), since the Mutable manuals are clean Markdown and would otherwise never exercise PDF extraction or tables.
 
 ### Its connection list
 
@@ -251,6 +252,10 @@ Untested: whether the desktop app's voice mode calls local MCP tools. Phone apps
 ### OCR cache keyed by content
 
 The cache is named after the manual's file, so renaming a scan means running OCR on it again. Key it by content hash.
+
+### Public-domain scan for OCR tests
+
+A scanned manual that can be committed, so OCR can be tested in CI: a US government manual (always public domain; military audio gear, for example), or a US one from 1931–1963 whose copyright was never renewed (check the renewal records). Likely tube-era gear.
 
 ### Drop near-empty chunks
 
