@@ -27,6 +27,7 @@ def no_real_studio(tmp_path, monkeypatch):
     connection list): every test starts in an empty studio folder. Tests that
     want a studio use `tmp_studio`; a connection list, `wired`."""
     monkeypatch.setenv(studio.ENV_VAR, str(tmp_path / "empty studio"))
+    monkeypatch.setattr(studio, "_chosen", None)  # and undo any --studio after the test
 
 
 @pytest.fixture

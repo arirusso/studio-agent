@@ -112,7 +112,7 @@ A second agent tool, for example `connections(device=None)`, so the agent can an
 
 ### Point studio-agent at another folder (done Dec 3, 2026)
 
-`STUDIO_AGENT_HOME`, or `--studio FOLDER` on any command, picks the studio folder; without either it's `~/Studio Agent`. The variable is what a chat app's config can set for the MCP server; `--studio` sets the same variable. Paths are read on each call rather than at import, so the option takes effect after the modules load.
+`STUDIO_AGENT_HOME`, or `--studio FOLDER` on any command, picks the studio folder; without either it's `~/Studio Agent`. The variable is what a chat app's config can set for the MCP server; `--studio` calls `studio.use()`, which wins over the variable. Paths are read on each call rather than at import, so the option takes effect after the modules load.
 
 **The index and OCR cache moved into the studio folder (decided Dec 3, 2026)**, in a hidden `.studio-agent/`, reversing phase 2's "app state out of sight". With one shared app-data folder, indexing a second studio would have treated the first one's manuals as removed and dropped them, and switching back would re-embed them all. They're derived from the studio's manuals, so they belong to it: moving or renaming the folder keeps them, and two studios can't clash. Finder hides dot-folders, so users still see only `Manuals/` and `connections.yaml`. Rejected: a subfolder of the app-data folder per studio, named by a hash of its path, which is lost when the folder moves. `platformdirs` is no longer needed. Weakness: a studio folder inside iCloud Drive or Dropbox syncs its index and OCR copies too.
 

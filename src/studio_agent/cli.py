@@ -20,10 +20,10 @@ Each subcommand is a function taking the parsed arguments. The heavy imports
 and works without an API key.
 """
 import argparse
-import os
 import sys
 
 from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL
+from studio_agent import studio
 from studio_agent.studio import ENV_VAR
 
 
@@ -168,7 +168,5 @@ def main(argv=None):
     """Parse the command line (or argv, in tests) and run the chosen subcommand."""
     args = parser().parse_args(argv)
     if args.studio:
-        # The same variable a chat app's config can set, so --studio and
-        # STUDIO_AGENT_HOME work alike, and studio.home() reads it on each call.
-        os.environ[ENV_VAR] = args.studio
+        studio.use(args.studio)
     args.run(args)

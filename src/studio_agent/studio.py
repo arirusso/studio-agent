@@ -10,7 +10,8 @@ device name: Manuals/SR-16.pdf is "SR-16".
     .studio-agent/          state_dir(): the index and OCR cache, hidden in Finder
 
 Another studio folder (a test studio, a demo) is chosen with the
-STUDIO_AGENT_HOME environment variable, or `--studio FOLDER` on any command.
+STUDIO_AGENT_HOME environment variable (what a chat app's config can set),
+or `--studio FOLDER` on any command (use(), below).
 Each studio keeps its own index in its own .studio-agent/, so switching
 between them never overwrites one with the other.
 
@@ -24,13 +25,25 @@ APP_NAME = "Studio Agent"
 ENV_VAR = "STUDIO_AGENT_HOME"
 
 
-# Read on every call, never stored at import, so `--studio` (which sets the
-# variable after the modules are loaded) and tests (which patch these
-# functions or set the variable) both take effect.
+# The folder chosen with use() (the --studio option), or None.
+_chosen = None
+
+
+def use(folder):
+    """Use this studio folder from now on, over $STUDIO_AGENT_HOME (cli.py's --studio)."""
+    global _chosen  # global: assign the module's variable, not a new local one
+    _chosen = Path(folder).expanduser()  # expanduser: "~/x" means x in the home folder
+
+
+# Worked out on every call, never stored at import, so use() (called after
+# the modules are loaded) and tests both take effect.
 def home():
-    """The studio folder: $STUDIO_AGENT_HOME if set, else ~/Studio Agent."""
+    """The studio folder: the one chosen with use(), else $STUDIO_AGENT_HOME,
+    else ~/Studio Agent."""
+    if _chosen:
+        return _chosen
     if folder := os.environ.get(ENV_VAR):  # := assigns and tests in one go
-        return Path(folder).expanduser()     # expanduser: "~/x" means x in the home folder
+        return Path(folder).expanduser()
     return Path.home() / APP_NAME
 
 
