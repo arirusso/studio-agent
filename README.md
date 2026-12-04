@@ -191,9 +191,9 @@ It's worth setting a monthly spending limit in your OpenAI account.
 - **Only what's in the manuals and the connection list.** If they don't cover something, it should say so. Your own notes about your gear are on the backlog.
 - **The connection list shows cables, not signal flow.** Patchbay normals, routing inside a device and comments in the file are invisible to the agent.
 
-## Manuals are never committed
+## Manuals in this repository
 
-Manuals are copyrighted, so they live in your studio folder, never in this repository. The tests use a made-up device, the Tiny Tempo TT-1, with a manual written for the project.
+Manuals are copyrighted, so yours live in your studio folder, never in this repository. Two exceptions, both free to share: the tests use a made-up device, the Tiny Tempo TT-1, with a manual written for the project; and [`test-studio/`](test-studio/) holds four Mutable Instruments manuals published under CC BY-SA 3.0 (credit and details in its README).
 
 ## Contributing
 
@@ -201,4 +201,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 
-[AGPL-3.0-or-later](LICENSE). It's AGPL because PyMuPDF, which reads the PDFs, is. You can use, change and share it freely. If you run a modified version as a service for others, you must offer them its source.
+[AGPL-3.0-or-later](LICENSE). It's AGPL because PyMuPDF, which reads the PDFs, is. You can use, change and share it freely. If you run a modified version as a service for others, you must offer them its source. The Mutable Instruments manuals in `test-studio/Manuals/` are not covered by it: they stay under CC BY-SA 3.0.

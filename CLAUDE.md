@@ -55,6 +55,10 @@ Studio folder: `studio.py` finds `~/Studio Agent`, lists the manuals in its `Man
 
 Adding a manual: put it in `~/Studio Agent/Manuals`, named after the device, re-run `studio-agent index`, and try a question or two. Scans are found and OCR'd automatically, and only the new manual is embedded. `ask.py`, `ask_agentic.py` and the web page say when to re-run `studio-agent index`: `index_status()` in `search.py` compares `Manuals/` with the manifest by size and modification time only (about a millisecond), so a touched file shows as changed until the next `index.py` run, which finds nothing to embed. With no index, the agent still answers from the connection list (its search tool then says how to add manuals); only with neither manuals nor a connection list do `ask` and the page refuse, saying how to add either (`nothing_to_answer_from()` in `search.py`). Plain RAG (`ask --plain`) still needs the index. Audience: musicians who code for now, musicians who don't later (see `BACKLOG.md`).
 
+## Test studio
+
+`test-studio/` is a studio folder in the repo, for building and measuring against with `--studio test-studio`; its index goes in its own git-ignored `.studio-agent/`. `Manuals/` holds four Mutable Instruments manuals (Shruthi, Ambika, Anushri, MIDIpal), single Markdown files copied unchanged from the DIY archive under CC BY-SA 3.0; its README carries the credit and the upstream commit. Keep them unchanged, or note any change there, as the licence requires. Each is one `manual.md`, so until Markdown is split at headings every citation is `[Shruthi manual]` and a search returns one merged result per device (Dec 4, 2026: a Shruthi search gave 1 result of 4,861 words).
+
 ## Connection list
 
 A source on a par with the manuals, not an add-on: a studio can have either or both, and the prompts, server instructions, `status` and `list_devices` treat them as equals (decided Dec 4, 2026).
