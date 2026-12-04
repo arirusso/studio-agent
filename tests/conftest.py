@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from studio_agent import connections
+from studio_agent.config import index_dir
 from studio_agent import extract as extract_module
 from studio_agent import search
 from studio_agent import studio
@@ -21,10 +22,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(autouse=True)  # autouse: applies to every test without being named
-def no_real_connections(tmp_path, monkeypatch):
-    """Never read the real ~/Studio Agent/connections.yaml: point at a file
-    that doesn't exist. Tests that want one use the `wired` fixture."""
-    monkeypatch.setattr(connections, "path", lambda: tmp_path / "no-connections.yaml")
+def no_real_studio(tmp_path, monkeypatch):
+    """Never touch the real ~/Studio Agent (its manuals, index, OCR cache or
+    connection list): every test starts in an empty studio folder. Tests that
+    want a studio use `tmp_studio`; a connection list, `wired`."""
+    monkeypatch.setenv(studio.ENV_VAR, str(tmp_path / "empty studio"))
 
 
 @pytest.fixture
@@ -66,6 +68,6 @@ def tmp_studio(tmp_path, sample_pdf, sample_markdown, monkeypatch):
     manuals.mkdir()
     shutil.copy(sample_pdf, manuals / "TT-1.pdf")
     shutil.copytree(sample_markdown, manuals / "TT-1 docs")
-    monkeypatch.setattr(studio, "home", lambda: tmp_path)
+    monkeypatch.setenv(studio.ENV_VAR, str(tmp_path))
     monkeypatch.setattr(extract_module, "needs_ocr", lambda path: False)
-    return manuals, tmp_path / "index"
+    return manuals, index_dir()

@@ -4,24 +4,33 @@ Folder as config: nothing here is set in a file. A manual is any PDF, or any
 folder of Markdown files, in Manuals/, and its name (without ".pdf") is the
 device name: Manuals/SR-16.pdf is "SR-16".
 
-  ~/Studio Agent/                                home(): what the user touches
-    Manuals/                                     manuals_dir()
-  ~/Library/Application Support/Studio Agent/    state_dir(): index, OCR cache (macOS)
+  ~/Studio Agent/          home(): what the user touches
+    Manuals/                manuals_dir()
+    connections.yaml        connections.py
+    .studio-agent/          state_dir(): the index and OCR cache, hidden in Finder
+
+Another studio folder (a test studio, a demo) is chosen with the
+STUDIO_AGENT_HOME environment variable, or `--studio FOLDER` on any command.
+Each studio keeps its own index in its own .studio-agent/, so switching
+between them never overwrites one with the other.
 
 To see what it finds:  studio-agent status
 """
+import os
 import unicodedata
 from pathlib import Path
 
-from platformdirs import user_data_dir
-
 APP_NAME = "Studio Agent"
+ENV_VAR = "STUDIO_AGENT_HOME"
 
 
-# One studio for now. Tests point these functions elsewhere (monkeypatch),
-# the way they swap search.index().
+# Read on every call, never stored at import, so `--studio` (which sets the
+# variable after the modules are loaded) and tests (which patch these
+# functions or set the variable) both take effect.
 def home():
-    """The studio folder."""
+    """The studio folder: $STUDIO_AGENT_HOME if set, else ~/Studio Agent."""
+    if folder := os.environ.get(ENV_VAR):  # := assigns and tests in one go
+        return Path(folder).expanduser()     # expanduser: "~/x" means x in the home folder
     return Path.home() / APP_NAME
 
 
@@ -30,12 +39,13 @@ def manuals_dir():
 
 
 def state_dir():
-    """Where the index and OCR cache live, out of sight. Not created here.
+    """Where the index and OCR cache live: a hidden folder in the studio folder.
+    Not created here.
 
-    platformdirs picks the OS's place for app data, so Windows and Linux
-    work later; appauthor=False leaves out a company-name folder (Windows).
+    They're derived from the studio's manuals, so they belong to the studio:
+    moving or renaming the folder keeps them, and two studios can't clash.
     """
-    return Path(user_data_dir(APP_NAME, appauthor=False))
+    return home() / ".studio-agent"
 
 
 def scan():

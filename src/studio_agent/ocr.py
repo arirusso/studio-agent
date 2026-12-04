@@ -27,7 +27,6 @@ import pymupdf
 
 from studio_agent.studio import state_dir
 
-OCR_DIR = state_dir() / "ocr"
 
 # The OCR decision. A good text layer has plenty of real words on a typical
 # page; a scan has none, or a few stray ones, or a garbage layer from bad OCR
@@ -70,13 +69,18 @@ def needs_ocr(path, words=None):
     return found / len(sample) < MIN_WORDS_PER_PAGE
 
 
+def ocr_dir():
+    """The current studio's OCR cache (see studio.py)."""
+    return state_dir() / "ocr"
+
+
 def ocr_pdf(src):
     """Return the path of an OCR'd copy of src, making it if missing or out of date.
 
     Raises OCRUnavailable if a copy is needed and OCR can't run.
     """
     src = Path(src)
-    out = OCR_DIR / src.name
+    out = ocr_dir() / src.name
 
     # Reuse the cached copy unless the original was modified after it was made.
     # st_mtime is the file's modification time, in seconds since 1970.
@@ -89,7 +93,7 @@ def ocr_pdf(src):
     except ImportError:
         raise OCRUnavailable("ocrmypdf isn't installed (in the checkout: pip install -e '.[ocr]')") from None
 
-    OCR_DIR.mkdir(parents=True, exist_ok=True)
+    ocr_dir().mkdir(parents=True, exist_ok=True)
     try:
         ocrmypdf.ocr(
             src,

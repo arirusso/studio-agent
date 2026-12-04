@@ -73,7 +73,7 @@ def no_ocrmypdf(monkeypatch, tmp_path):
     """As if the ocr extra weren't installed, with an empty OCR cache."""
     # A None entry in sys.modules makes `import ocrmypdf` raise ImportError.
     monkeypatch.setitem(sys.modules, "ocrmypdf", None)
-    monkeypatch.setattr(ocr, "OCR_DIR", tmp_path / "ocr")
+    monkeypatch.setattr(ocr, "ocr_dir", lambda: tmp_path / "ocr")
     return tmp_path / "ocr"
 
 
@@ -91,7 +91,7 @@ def test_a_cached_copy_is_used_without_the_extra(no_ocrmypdf, sample_pdf):
 
 def test_without_tesseract_ocr_is_unavailable(monkeypatch, tmp_path, sample_pdf):
     pytest.importorskip("ocrmypdf")  # skipped where the extra isn't installed, as in CI
-    monkeypatch.setattr(ocr, "OCR_DIR", tmp_path / "ocr")
+    monkeypatch.setattr(ocr, "ocr_dir", lambda: tmp_path / "ocr")
     monkeypatch.setenv("PATH", str(tmp_path))  # an empty folder: no programs at all
     with pytest.raises(OCRUnavailable, match="tesseract"):
         ocr_pdf(sample_pdf)

@@ -16,8 +16,12 @@ PRICES = {
     "gpt-6.1-sol": (2.00, 10.00),
 }
 
-# In the app-state folder (studio.py), not the repo or the studio folder.
-INDEX_DIR = state_dir() / "index"
-VECTORS_FILE = INDEX_DIR / "vectors.npy"  # one row per chunk
-CHUNKS_FILE = INDEX_DIR / "chunks.json"   # same order as the rows above
-MANIFEST_FILE = INDEX_DIR / "manifest.json"  # what each manual looked like when indexed
+# The index's files, in index_dir().
+VECTORS_FILE = "vectors.npy"      # one row per chunk
+CHUNKS_FILE = "chunks.json"       # same order as the rows above
+MANIFEST_FILE = "manifest.json"   # what each manual looked like when indexed
+
+
+def index_dir():
+    """The current studio's index (in its hidden .studio-agent folder; see studio.py)."""
+    return state_dir() / "index"

@@ -7,6 +7,9 @@
   studio-agent mcp                 the MCP server, for a chat app to start (not run by hand)
   studio-agent eval FILE [...]     score retrieval against a questions file
 
+Every command takes --studio FOLDER to use a studio folder other than
+~/Studio Agent (studio.py), for example a test studio.
+
 pyproject.toml maps the command to main() below ([project.scripts]); installing
 the package writes a small `studio-agent` script into the virtualenv's bin/
 that imports this module and calls main(). `python -m studio_agent` does the
@@ -17,9 +20,11 @@ Each subcommand is a function taking the parsed arguments. The heavy imports
 and works without an API key.
 """
 import argparse
+import os
 import sys
 
 from studio_agent.config import CHAT_MODELS, DEFAULT_CHAT_MODEL
+from studio_agent.studio import ENV_VAR
 
 
 def require_index():
@@ -39,7 +44,7 @@ def status(args):
 
     found, ignored = scan()
     print(f"Studio folder:  {home()}")
-    print(f"App state:      {state_dir()}")
+    print(f"Index and OCR:  {state_dir()}")
     if not manuals_dir().is_dir():
         print(f"\nNo Manuals folder yet. Create {manuals_dir()} and put PDFs in it.")
         return
@@ -54,11 +59,11 @@ def status(args):
 def index(args):
     from openai import OpenAI
 
-    from studio_agent.config import INDEX_DIR
+    from studio_agent.config import index_dir
     from studio_agent.index import update_index
     from studio_agent.studio import manuals
 
-    s = update_index(manuals(), INDEX_DIR, OpenAI(), full=args.full)
+    s = update_index(manuals(), index_dir(), OpenAI(), full=args.full)
     print(f"kept {len(s['kept'])}, indexed {len(s['indexed'])}, removed {len(s['removed'])}")
     for label in ("indexed", "removed"):
         if s[label]:
@@ -125,27 +130,32 @@ def parser():
     # Each subparser stores its handler function as args.run (set_defaults), so
     # main() can call it without a chain of ifs, like a Thor command in Ruby.
     sub = p.add_subparsers(title="commands", required=True, metavar="COMMAND")
+    # Options every command takes: each add_parser below gets them through
+    # parents=[common], so they go after the command (studio-agent index --studio …).
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--studio", metavar="FOLDER",
+                        help=f"use this studio folder instead of ~/Studio Agent (or set {ENV_VAR})")
 
-    s = sub.add_parser("status", help="show the studio folder, its manuals and whether the index is up to date")
+    s = sub.add_parser("status", parents=[common], help="show the studio folder, its manuals and whether the index is up to date")
     s.set_defaults(run=status)
 
-    s = sub.add_parser("index", help="bring the index up to date with the studio folder")
+    s = sub.add_parser("index", parents=[common], help="bring the index up to date with the studio folder")
     s.add_argument("--full", action="store_true", help="rebuild everything (after changing extraction or chunking code)")
     s.set_defaults(run=index)
 
-    s = sub.add_parser("ask", help="answer a question from the manuals")
+    s = sub.add_parser("ask", parents=[common], help="answer a question from the manuals")
     s.add_argument("question")
     s.add_argument("--model", choices=CHAT_MODELS, default=DEFAULT_CHAT_MODEL)
     s.add_argument("--plain", action="store_true", help="plain RAG (one search, one model call), for comparison")
     s.set_defaults(run=ask)
 
-    s = sub.add_parser("web", help="start the local web page on http://localhost:5001")
+    s = sub.add_parser("web", parents=[common], help="start the local web page on http://localhost:5001")
     s.set_defaults(run=web)
 
-    s = sub.add_parser("mcp", help="run the MCP server, for a chat app such as Claude Desktop to start")
+    s = sub.add_parser("mcp", parents=[common], help="run the MCP server, for a chat app such as Claude Desktop to start")
     s.set_defaults(run=mcp)
 
-    s = sub.add_parser("eval", help="score retrieval against a questions file (a developer tool)")
+    s = sub.add_parser("eval", parents=[common], help="score retrieval against a questions file (a developer tool)")
     s.add_argument("questions", help="a questions file, such as eval/questions.json")
     s.add_argument("-k", type=int, default=5, help="how many results count (plain search only)")
     s.add_argument("--agent", action="store_true", help="score the agent's searches instead (costs money)")
@@ -157,4 +167,8 @@ def parser():
 def main(argv=None):
     """Parse the command line (or argv, in tests) and run the chosen subcommand."""
     args = parser().parse_args(argv)
+    if args.studio:
+        # The same variable a chat app's config can set, so --studio and
+        # STUDIO_AGENT_HOME work alike, and studio.home() reads it on each call.
+        os.environ[ENV_VAR] = args.studio
     args.run(args)

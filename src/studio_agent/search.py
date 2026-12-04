@@ -15,7 +15,7 @@ import numpy as np
 from openai import OpenAI
 
 from studio_agent.citation import location
-from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE
+from studio_agent.config import CHUNKS_FILE, EMBED_MODEL, MANIFEST_FILE, VECTORS_FILE, index_dir
 from studio_agent.studio import manuals, quick_stat
 
 # Nothing is loaded when this module is imported, so code that imports it (and
@@ -27,8 +27,8 @@ from studio_agent.studio import manuals, quick_stat
 @cache
 def index():
     """The vectors (one row per chunk) and the chunks, in the same row order."""
-    vectors = np.load(VECTORS_FILE)                # shape (number of chunks, 1536)
-    chunks = json.loads(CHUNKS_FILE.read_text())   # one dict per row
+    vectors = np.load(index_dir() / VECTORS_FILE)                # shape (number of chunks, 1536)
+    chunks = json.loads((index_dir() / CHUNKS_FILE).read_text())  # one dict per row
     return vectors, chunks
 
 
@@ -46,7 +46,7 @@ def index_status():
     copied file); index.py then finds nothing to do and records the new time.
     """
     try:
-        recorded = json.loads(MANIFEST_FILE.read_text())["manuals"]
+        recorded = json.loads((index_dir() / MANIFEST_FILE).read_text())["manuals"]
     except FileNotFoundError:
         return None
     found = manuals()

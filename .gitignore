@@ -6,3 +6,5 @@ __pycache__/
 CLAUDE.local.md
 *.egg-info/
 /build/
+# A studio's index and OCR cache (studio.py), for a studio folder inside the repo
+.studio-agent/
