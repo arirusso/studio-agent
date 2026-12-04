@@ -72,7 +72,7 @@ Changes reach `main` only through pull requests; nothing is pushed to `main` dir
 2. The PR description has: what changed and why; how it was checked (test output, and eval scores when retrieval or prompts change); what to look at closely; anything left undone.
 3. Commits written by Claude Code carry a `Co-Authored-By: Claude` trailer.
 4. The maintainer reviews and merges. Review comments are answered with new commits on the same branch.
-5. Once tests exist (backlog phase 2 items 2 and 3), every PR keeps them passing and adds tests for what it changes.
+5. Every PR keeps the tests passing and adds tests for what it changes.
 6. `README.md` (for users) and `CONTRIBUTING.md` (for contributors) are kept current: a PR that changes installing, commands, cost, what's sent to OpenAI or the rules in `CONTRIBUTING.md` updates them too.
 
 ## Backlog
