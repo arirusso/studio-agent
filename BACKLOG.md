@@ -16,8 +16,6 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
     - [Read it in connections.py](#read-it-in-connectionspy)
     - [Report what's missing](#report-whats-missing)
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
-  - [Schematic](#schematic)
-  - [Studio guide](#studio-guide)
 - **[Go public](#go-public)**
   - [README, CONTRIBUTING, LICENSE](#readme-contributing-license)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
@@ -30,22 +28,25 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
     - [Reload the index without restarting the chat app](#reload-the-index-without-restarting-the-chat-app)
   - [Install guide for non-coders](#install-guide-for-non-coders)
   - [Friendlier command line](#friendlier-command-line)
-  - [Local models through Ollama](#local-models-through-ollama)
-    - [Provider interface](#provider-interface)
 - **More kinds of source**
   - [Web manuals](#web-manuals) [2]
     - [HTML extractor](#html-extractor)
     - [Split very long pages](#split-very-long-pages)
   - [User notes as a source](#user-notes-as-a-source) [2]
-  - [A community catalogue of manual URLs](#a-community-catalogue-of-manual-urls)
 - **Live data and actions**
   - [Live data](#live-data) [3b]
   - [Acting](#acting) [3c]
+- **Connections v2**
+  - [Schematic](#schematic)
+  - [Studio guide](#studio-guide)
+- **[Local models through Ollama](#local-models-through-ollama)**
+  - [Provider interface](#provider-interface)
 - **[Fine-tuning](#fine-tuning)**
   - [Distillation](#distillation) [4]
 - **Icebox** (unordered; slot in when useful)
   - [Web page as the main interface](#web-page-as-the-main-interface)
   - [Suggested manual names](#suggested-manual-names)
+  - [A community catalogue of manual URLs](#a-community-catalogue-of-manual-urls)
   - [Settings page](#settings-page)
   - [Packaged Mac app](#packaged-mac-app)
   - [Device categories](#device-categories)
@@ -159,6 +160,8 @@ An issue for each item a newcomer could pick up, linking back here. `BACKLOG.md`
 
 Non-coders use studio-agent through a chat app (Claude Desktop) with the MCP server: install, ask, and keep the index current without a terminal (decided Dec 3, 2026). The web page is in the Icebox.
 
+For the MVP the OpenAI key stays (decided Dec 3, 2026), and the work is making the current setup as easy as it can be. Local models can come later.
+
 ### Web page as the main interface
 
 Asking, the list of indexed manuals, whether the index is out of date, a Rebuild button with progress (OCR is slow), and adding manuals (drop files on the page, or open `Manuals/` in Finder).
@@ -205,6 +208,8 @@ Step by step, with screenshots: getting an OpenAI key, setting a spending limit,
 
 No key, no bill, and data stays on the machine. Costs: a fairly recent Mac, a multi-gigabyte download, and likely weaker answers (measure with the eval).
 
+Not in the MVP (Dec 3, 2026), but welcome later. For a musician, installing Ollama and a model is no easier than getting an OpenAI key.
+
 #### Provider interface
 
 The OpenAI calls behind one small interface (embed, respond with tools), built together with the second provider.
@@ -227,7 +232,7 @@ Facts the manuals don't cover, written by the owner: one file per device in `Not
 
 ### A community catalogue of manual URLs
 
-Links to the official manual for each piece of gear, never the files.
+Links to the official manual for each piece of gear, never the files. Links break as makers reorganise their sites, so keep several per manual (the maker's page, a Wayback Machine snapshot), and review contributions so no link points to an unofficial copy. On the Claude Desktop route the chat model can search the web for the manual itself, which covers much of this. Iceboxed Dec 3, 2026.
 
 ### Live data
 
