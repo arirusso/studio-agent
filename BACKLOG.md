@@ -30,7 +30,6 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
     - [Reload the index without restarting the chat app](#reload-the-index-without-restarting-the-chat-app)
   - [Install guide for non-coders](#install-guide-for-non-coders)
   - [Friendlier command line](#friendlier-command-line)
-  - [Suggested manual names](#suggested-manual-names)
   - [Local models through Ollama](#local-models-through-ollama)
     - [Provider interface](#provider-interface)
 - **More kinds of source**
@@ -46,6 +45,7 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
   - [Distillation](#distillation) [4]
 - **Icebox** (unordered; slot in when useful)
   - [Web page as the main interface](#web-page-as-the-main-interface)
+  - [Suggested manual names](#suggested-manual-names)
   - [Settings page](#settings-page)
   - [Packaged Mac app](#packaged-mac-app)
   - [Device categories](#device-categories)
@@ -179,6 +179,8 @@ Part of the web page, so iceboxed with it. The Claude Desktop extension's instal
 
 Downloaded manuals have poor file names (`fface_802_e.pdf`), and the file name becomes the name in citations. Suggest one, from the cover page for example, probably in `status`.
 
+Iceboxed (Dec 3, 2026): a bad name shows in citations and the device list, so the user can rename the file in Finder, and the install guide says to name each manual after its device.
+
 ### One-click install in Claude Desktop
 
 Setup now means editing the app's config file, with the API key copied in as plain text. Check whether a Claude Desktop extension installs in one click and keeps the key in the Keychain.
@@ -197,7 +199,7 @@ The MCP server loads the index once, so the chat app needs a restart after `inde
 
 ### Install guide for non-coders
 
-Step by step, with screenshots: getting an OpenAI key, setting a spending limit, what a question costs.
+Step by step, with screenshots: getting an OpenAI key, setting a spending limit, what a question costs, and naming each manual after its device (`Fireface 802.pdf`, not `fface_802_e.pdf`).
 
 ### Local models through Ollama
 
