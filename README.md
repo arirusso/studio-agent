@@ -193,7 +193,7 @@ It's worth setting a monthly spending limit in your OpenAI account.
 
 ## Manuals in this repository
 
-Manuals are copyrighted, so yours live in your studio folder, never in this repository. Two exceptions, both free to share: the tests use a made-up device, the Tiny Tempo TT-1, with a manual written for the project; and [`test-studio/`](test-studio/) holds four Mutable Instruments manuals published under CC BY-SA 3.0 (credit and details in its README).
+Manuals are copyrighted, so yours live in your studio folder, never in this repository. The exceptions are all free to share: the tests use a made-up device, the Tiny Tempo TT-1, with a manual written for the project; and [`test-studio/`](test-studio/) holds four Mutable Instruments manuals published under CC BY-SA 3.0 (credit and details in its README), plus a made-up mixer's manual, also written for the project.
 
 ## Contributing
 

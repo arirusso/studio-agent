@@ -1,11 +1,10 @@
 # Backlog
 
-The list is the plan, in order: reorder it by moving lines. Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
+The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **[Connections as a first-class source](#connections-as-a-first-class-source)**
   - [Eval questions about connections](#eval-questions-about-connections)
 - **[Test studio](#test-studio)**
-  - [A made-up mixer](#a-made-up-mixer)
   - [Its connection list](#its-connection-list)
   - [Its eval questions](#its-eval-questions)
 - **Answer quality**
@@ -56,6 +55,7 @@ The list is the plan, in order: reorder it by moving lines. Each line links to i
   - [OCR cache keyed by content](#ocr-cache-keyed-by-content)
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
+  - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
   - [Better table extraction](#better-table-extraction) [2] (low priority)
     - [Table finder](#table-finder)
     - [Vision model on the page image](#vision-model-on-the-page-image)
@@ -90,17 +90,13 @@ No eval question needs the connection list, so the go-public target can't catch 
 
 A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
 
-### A made-up mixer
-
-None of the four is an audio mixer or interface, and no open-licensed manual for a real desktop mixer turned up. So a short manual written for the project, like the TT-1's, with what a studio mixer has: channels, an aux send and return, a stereo bus. Make it a PDF with a table in it (a channel spec table, say), since the Mutable manuals are clean Markdown and would otherwise never exercise PDF extraction or tables.
-
 ### Its connection list
 
-The four devices and the mixer, wired the way a small studio would be, with the MIDIpal between the sequencer and the synths, so the cross-device questions ("can the Anushri clock the Shruthi through the MIDIpal?") have real answers.
+The four Mutable devices and the LM-62 mixer, wired the way a small studio would be, with the MIDIpal between the sequencer and the synths, so the cross-device questions ("can the Anushri clock the Shruthi through the MIDIpal?") have real answers.
 
 ### Its eval questions
 
-Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here.
+Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here. Include the LM-62's spec-table questions as a `table` kind, scored apart from the rest: the insert return's nominal level (blank in the table: the answer should say the manual doesn't give it, `never` "+4 dBu"), the aux send's (+4 dBu; failed 1 of 3 on Dec 4), and one maximum level as a clean control.
 
 ### Prompt tuning
 
@@ -277,6 +273,10 @@ The cache is named after the manual's file, so renaming a scan means running OCR
 ### Public-domain scan for OCR tests
 
 A scanned manual that can be committed, so OCR can be tested in CI: a US government manual (always public domain; military audio gear, for example), or a US one from 1931–1963 whose copyright was never renewed (check the renewal records). Likely tube-era gear.
+
+### Expand ligatures at extraction
+
+PyMuPDF keeps a PDF's ligatures by default, so "specifications" can come out as "speciﬁcations", with "ﬁ" as one character (U+FB01). Seen Dec 4, 2026 in 13 MG06X chunks and 2 Rubberneck ones. Embeddings probably cope; a regex check or a keyword search doesn't. Fix in `extract_pdf` (a `get_text` flag, or Unicode NFKC normalisation), then `index --full`.
 
 ### Drop near-empty chunks
 
