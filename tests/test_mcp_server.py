@@ -72,14 +72,25 @@ def test_an_unknown_device_is_an_error_naming_the_real_ones(indexed):
 def test_list_devices_warns_when_the_index_is_out_of_date(sample_index, monkeypatch):
     monkeypatch.setattr(mcp_server, "index_status", lambda: {**UP_TO_DATE, "added": ["SR-16"]})
     error, text = call(mcp_server.server(), "list_devices")
-    assert not error and text.startswith("TT-1\nTT-1 docs\n")
+    assert not error and text.startswith("Manuals (search_manuals):\n  TT-1\n  TT-1 docs\n")
     assert "out of date (added: SR-16)" in text
+    assert "No connection list yet." in text
+
+
+def test_list_devices_includes_the_connection_list(sample_index, wired, monkeypatch):
+    monkeypatch.setattr(mcp_server, "index_status", lambda: UP_TO_DATE)
+    server = mcp_server.server()
+    assert "Devices in the connection list: TT-1, Synth, Drum Machine, Mixer." in server.instructions
+    error, text = call(server, "list_devices")
+    assert not error
+    assert 'Connection list (connections):\n  TT-1: manual "TT-1"\n  Synth: no manual' in text
 
 
 def test_with_no_index_the_server_starts_and_says_what_to_do(monkeypatch):
     monkeypatch.setattr(mcp_server, "index_status", lambda: None)
     server = mcp_server.server()
     assert "No manuals are indexed yet." in server.instructions
+    assert "No connection list yet" in server.instructions
     error, text = call(server, "search_manuals", query="clock")
     assert error and text.endswith("No index yet. Run: studio-agent index")
 

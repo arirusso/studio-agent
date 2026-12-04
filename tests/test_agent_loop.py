@@ -127,6 +127,13 @@ def test_a_connections_call_gets_the_cable_list(use_model, wired):
     assert [s["device"] for s in result["searches"]] == ["TT-1"]  # searches stay separate
 
 
+def test_with_no_index_search_is_still_offered_and_says_what_to_do():
+    # A studio with only a connection list: the agent still starts, and a
+    # search tells the model (and so the user) how to add manuals.
+    assert "No manuals are indexed yet." in agent.search_tool()["description"]
+    assert agent.run_search({"query": "clock", "device": None}) == ("No index yet. Run: studio-agent index", [])
+
+
 def test_the_connections_tool_offers_the_devices_in_the_list(wired):
     tool = agent.connections_tool()
     assert tool["parameters"]["properties"]["device"]["enum"] == ["TT-1", "Synth", "Drum Machine", "Mixer", None]

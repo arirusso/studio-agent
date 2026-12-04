@@ -108,6 +108,12 @@ A connection list in the studio folder, in the patchlist format (a separate proj
 **Done (Dec 2, 2026):** `connections(device=None)` in the agent loop and the MCP server (`connections.py`). Returns cables as written; patchbay normals and routing inside devices are left to the model, which is told not to claim more than the list shows.
 A second agent tool, for example `connections(device=None)`, so the agent can answer "how is X hooked up right now?" and combine that with `search` over the manuals. The first tool that reads structured data rather than documents.
 
+## Connections as a first-class source
+
+### Either source alone is enough (done Dec 4, 2026)
+
+The connection list had been treated as an add-on to the manuals: `ask` and the web page refused to run without an index, the agent's search tool crashed without one, `list_devices` and `status` ignored the list, and the README called it optional. Now a studio can have manuals, a connection list, or both. Both tools are always offered; one whose source is missing answers with how to add it, so the model can tell the user (rejected: offering a tool only when its source exists, which hides the way in). Only with neither do `ask` and the page stop, naming both ways in. `status` reports the connection list, `list_devices` lists devices from both sources, and the prompts, server instructions and README present them as equals. The server's wording also names the kinds of gear ("synths, drum machines, samplers, mixers, effects, audio interfaces and MIDI gear") instead of "a device the user owns", so a question that says "my mixer" points the model at the tools. Gear outside music and audio (MIDI lighting, video synths) is out of scope for now.
+
 ## Test studio
 
 ### Point studio-agent at another folder (done Dec 3, 2026)
