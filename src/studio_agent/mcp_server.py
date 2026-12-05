@@ -68,8 +68,9 @@ device's name as device=..., and put the name in the query as well, for example 
 - The connection list shows cables only, not a patchbay's normals or routing inside a \
 device, so don't claim more than it shows.
 - A connections lookup for one device shows only the cables touching it. To follow a \
-signal or MIDI path through several devices, look up each device along the way, or \
-every cable.
+signal or MIDI path through several devices, or to find why one doesn't arrive, look up \
+each device along the way, both ends included, or every cable. A good cable at one end \
+doesn't rule out a problem at the other.
 - If the sources don't answer the question, or answer only part of it, say so plainly \
 and say what's missing. Anything you add from general knowledge must be labelled as \
 general knowledge, never presented as what the manual says.

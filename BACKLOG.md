@@ -78,7 +78,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 Found Dec 4, 2026: `gpt-6-luna` drops caveats. Told by the patchbay note that a front-panel cord can break the normal, it names channel 3's source but never says so (0 of 5); `gpt-6.1-sol` says so 5 of 5, at about 30 times the cost. Try an instruction in the tool output, or revisit the default model.
 
-Found Dec 4, 2026: asked why mixer channel 1 is silent, the agent sometimes looks up only the Ambika, sees a good cable to the mixer, and never looks up the LM-62, whose lookup shows the insert loop (1 of 5 runs on main, 2 of 5 on the device-fields branch). It doesn't treat a troubleshooting question as a path to trace, so the chain line doesn't help: say to look up both ends of a signal's path. Once, the keyboard-to-Shruthi question also got a confident "no" from two lookups and no searches, as before the chain line (1 of 6 runs since).
+Found Dec 4, 2026: the keyboard-to-Shruthi question sometimes gets a confident "no" from two lookups (the keyboard and the Shruthi) and few or no searches, claiming the Anushri's MIDI out goes nowhere (it goes to the MIDIpal), as before the chain line: 2 of the 9 eval runs since. Neither the chain line nor the both-ends line (see `HISTORY.md`) stops it.
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 

@@ -216,6 +216,14 @@ A Markdown manual that is one long file had its sections named after the file, s
 
 Test studio, wiring questions, `gpt-6-luna`, 3 runs: every label the model wrote matched the index, so no cites check failed on form. The cites failures left are content: the Shruthi's manual not cited when the answer missed its VCA, one confident "no" with no searches (see "Prompt tuning" in the backlog), and `[MIDIpal overview]` cited for the MIDIpal passing notes on, which that section doesn't say. `ch3-source` passed all its checks once, the first time.
 
+## Prompt tuning
+
+### Look up both ends of a signal's path (done Dec 4, 2026)
+
+Asked "The Ambika is playing but I hear nothing on mixer channel 1. Why?", the agent often looked up only the Ambika, saw a good cable to the mixer and stopped; the LM-62's lookup, which shows the insert loop through the Shruthi, never came. The chain line didn't cover it: the agent didn't treat a troubleshooting question as a path to trace. The line now reads, in the agent's instructions and the MCP server's rules: "To follow a signal or MIDI path through several devices, or to find why one doesn't arrive, look up each device along the way, both ends included, or every cable (null). A good cable at one end doesn't rule out a problem at the other."
+
+Measured side by side, 10 runs each, `gpt-6-luna`: main looked up the LM-62 and found the insert loop 4 of 10, this change 9 of 10; the Shruthi's VCA 1 of 10 against 3 of 10. The whole test-studio eval, 3 runs: answer checks 88%, 96% and 89% overall, every table check passing, `ch3-source` passing all its checks once. The keyboard-to-Shruthi check for "it depends" was widened to accept "without knowing" and "can't confirm", after it failed a right answer. One keyboard run was the confident "no" again; see "Prompt tuning" in the backlog.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
