@@ -5,21 +5,20 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
 - **Connections**
-  - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Document the format](#document-the-format)
-    - [Read it in connections.py](#read-it-in-connectionspy)
-    - [Report what's missing](#report-whats-missing)
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
   - [README, CONTRIBUTING, LICENSE](#readme-contributing-license)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
-  - [Issues for contributor-sized work](#issues-for-contributor-sized-work)
 - **After going public**
   - [Better table extraction](#better-table-extraction) [2]
     - [Split aligned lines into rows](#split-aligned-lines-into-rows)
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
+  - [Manual mapping file](#manual-mapping-file) [3a]
+    - [Document the format](#document-the-format)
+    - [Read it in connections.py](#read-it-in-connectionspy)
+    - [Report what's missing](#report-whats-missing)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -54,6 +53,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Check voice mode with the MCP server](#check-voice-mode-with-the-mcp-server)
   - [OCR cache keyed by content](#ocr-cache-keyed-by-content)
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
+  - [Issues for contributor-sized work](#issues-for-contributor-sized-work) (once someone wants to contribute)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
   - [Page links in citations](#page-links-in-citations) (low priority)
@@ -77,6 +77,8 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 ### Prompt tuning
 
 Found Dec 5, 2026: `gpt-6-luna` gives the patchbay's cord caveat less often when it follows the normal than when it barely finds it: with "look it up" in the patchbay note, 7 of the 14 runs that named the Anushri said a front-panel cord could change the path (main: 5 of 5, but only 5 of 15 got that far). An instruction to give the caveat changed nothing (see `HISTORY.md`). `gpt-6.1-sol` gave it 5 of 5 (Dec 4). Revisit with the default model.
+
+Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unused point (Ambika INDIVIDUAL OUT 2 → Patchbay FRONT TOP 5), so the note says front cords are "listed or not", as it does for the owner's studio: 15 runs of the channel 3 question looked up the patchbay 13 times and named the Anushri 13, but only 3 of those gave the cord caveat (with "not in this list": 15, 15 and 10). The likely reason: the list shows a front cord on point 5 and none on point 1, so the model treats point 1 as unpatched. Open: if the owner's list records every front cord, that's the right answer and the caveat isn't needed there.
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
