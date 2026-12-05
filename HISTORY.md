@@ -307,6 +307,14 @@ The fresh gate then found a held-out check bug. clock-shruthi's hedge missed thr
 
 Gate, twenty fresh runs each, rescored: answers 99.5% on `questions.json` and 99.1% on `holdout.json`; recall 100%; no `never` failures, no turn caps. Fully passing: keyboard-shruthi 18 (was 15), ambika-voice-eq 17, clock-shruthi 18, drums-monitors 19, the rest 20. Each fix loosened a check, so each is a reason to trust the gate a little less; each was checked against the answers it flips.
 
+### Pin the answer checks to real answers (done Dec 5, 2026)
+
+Three check fixes in a row all widened a check, so the gate could only get easier. `test-studio/check-examples.json` now holds twelve saved answers to keyboard-shruthi and clock-shruthi, each with a verdict a person decided: must pass, or must fail a given kind of check (a false "no" must fail `never`, an overview-only citation must fail `cites`, setup steps that never say the current settings are unknown must fail `says`). `tests/test_check_examples.py` scores them with no API calls.
+
+Collecting them found two more held-out check bugs: clock-shruthi answers that hedged with "won't necessarily work without checking those settings" and "with the right settings" failed its hedge. Widened (`(won't|not) necessarily`, `with the right settings`), with the two steps-only answers kept as must-fail. Saved held-out runs rescored: the fresh gate's numbers don't change; two A/B answers now pass.
+
+A known weakness this doesn't fix: clock-shruthi's hedge accepts `\bif\b`, so almost any answer with "if" in it passes. No saved answer shows it letting a wrong one through (the one false "no" that said "if" is caught by `never`), so it stays until one does.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

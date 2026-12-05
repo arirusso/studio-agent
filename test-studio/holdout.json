@@ -22,7 +22,7 @@
       "says": [
         "clock",
         "extern",
-        "\\b(depend\\w*|if|unless|must|needs? to|has to|only when|determines?|whether|in principle)\\b|can't (confirm|tell)|cannot (confirm|tell)|not the devices' (current )?settings|\\bprovided\\b|make sure|suitable settings|but not (what|which)"
+        "\\b(depend\\w*|if|unless|must|needs? to|has to|only when|determines?|whether|in principle)\\b|can't (confirm|tell)|cannot (confirm|tell)|not the devices' (current )?settings|\\bprovided\\b|make sure|suitable settings|but not (what|which)|(won't|not) necessarily|with the right settings"
       ],
       "never": [
         "not (with|through) the (current |listed )?cabling|\\bno (MIDI )?(path|route|connection|cable) (from|between) (the )?Anushri|doesn't (reach|go to|connect to) the Shruthi"

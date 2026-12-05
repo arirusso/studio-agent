@@ -20,6 +20,8 @@ Its index goes in `test-studio/.studio-agent/`, which git ignores. Its eval ques
 .venv/bin/studio-agent eval test-studio/holdout.json --studio test-studio --agent
 ```
 
+`check-examples.json` holds real agent answers with the verdict a person gave each: `pass`, or the kind of check that must fail it (`cites`, `says`, `never`). `tests/test_check_examples.py` scores them with the current checks, so no API calls. When you change a check, add the answer that prompted the change, and an answer the check must still reject. A check that's only ever widened will end up passing wrong answers, and the gate won't show it.
+
 ## The manuals
 
 `Manuals/` holds five manuals: a made-up mixer's, and those of four discontinued Mutable Instruments desktop devices.
