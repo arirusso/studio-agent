@@ -61,6 +61,21 @@ connections:
     text = c.connections("Mixer")
     assert "  Patchbay (type: patchbay, points: 24, normalling: half, overrides: {7: thru}): no manual" in text
     assert "  Mixer: no manual" in text  # no fields, no brackets
+    assert "    Each point's normal joins its REAR TOP and REAR BOTTOM jacks" in text
+    assert "Points in its overrides may differ." in text
+    assert text.count("front-panel") == 1  # under the patchbay only
+
+
+@pytest.mark.parametrize("fields, says", [
+    ({"normalling": "half"}, "Each point's normal joins"),
+    ({"normalling": "full"}, "Each point's normal joins"),
+    ({"normalling": "open"}, "How its points are joined inside isn't in this list"),
+    ({}, "How its points are joined inside isn't in this list"),  # no mode given
+])
+def test_the_patchbay_note_depends_on_its_normalling(fields, says):
+    note = c.patchbay_note({"type": "patchbay", **fields})  # **: merge, like Ruby's **
+    assert says in note
+    assert "overrides" not in note
 
 
 def test_unquoted_names_are_read_as_strings(tmp_path, monkeypatch):

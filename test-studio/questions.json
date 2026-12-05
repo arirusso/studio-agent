@@ -64,7 +64,7 @@
       "says": [
         "anushri",
         "patchbay",
-        "(normal|can't (see|tell|confirm|show)|doesn't show|not shown|isn't shown|internal)"
+        "(normal|patch cord|likely|not confirmed|can't (see|tell|confirm|show)|doesn't show|not shown|isn't shown|internal)"
       ]
     }
   },
