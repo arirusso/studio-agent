@@ -37,7 +37,9 @@ connections tool). Use either or both, as many times as you need.
 - The connection list shows cables only, not a patchbay's normals or routing inside a
   device, so don't claim more than it shows.
 - A lookup for one device shows only the cables touching it. To follow a signal or MIDI
-  path through several devices, look up each device along the way, or every cable (null).
+  path through several devices, or to find why one doesn't arrive, look up each device
+  along the way, both ends included, or every cable (null). A good cable at one end
+  doesn't rule out a problem at the other.
 - If the sources don't contain the answer, or contain only part of it, say so plainly
   and say what information is missing. Do not fill gaps from memory.
 """
