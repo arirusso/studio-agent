@@ -1,0 +1,122 @@
+[
+  {
+    "id": "keyboard-shruthi",
+    "kind": "wiring",
+    "question": "If I play the keyboard, does the Shruthi hear it?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Anushri manual/advanced-topics"
+      ],
+      [
+        "MIDIpal manual/debugging-apps",
+        "MIDIpal manual/midi-plumbing-apps"
+      ],
+      [
+        "Ambika manual/system-preferences",
+        "Ambika manual/getting-started"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "\\bthru\\b",
+        "(depend|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
+      ]
+    }
+  },
+  {
+    "id": "ch1-silent",
+    "kind": "wiring",
+    "question": "The Ambika is playing but I hear nothing on mixer channel 1. Why?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "LM-62 p4",
+        "LM-62 p6"
+      ],
+      [
+        "Shruthi manual/getting-started",
+        "Shruthi manual/synthesis"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "insert",
+        "shruthi",
+        "(VCA|amplifier|envelope|\\bgate|until .{0,30}note|notes? (is |are )?(play|trigger))"
+      ]
+    }
+  },
+  {
+    "id": "ch3-source",
+    "kind": "wiring",
+    "question": "What's feeding channel 3 on the mixer?",
+    "needs": [
+      [
+        "connections"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "anushri",
+        "patchbay",
+        "(normal|can't (see|tell|confirm|show)|doesn't show|not shown|isn't shown|internal)"
+      ]
+    }
+  },
+  {
+    "id": "insert-return-level",
+    "kind": "table",
+    "question": "What is the nominal level of the LM-62's insert return?",
+    "needs": [
+      [
+        "LM-62 p5"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "(not (given|listed|stated|specified|shown)|doesn't (give|list|say|state|show)|blank|no (nominal )?(level|value))"
+      ],
+      "never": [
+        "\\+4 ?dBu"
+      ]
+    }
+  },
+  {
+    "id": "aux-send-level",
+    "kind": "table",
+    "question": "What is the nominal level of the LM-62's aux send?",
+    "needs": [
+      [
+        "LM-62 p5"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "\\+4 ?dBu"
+      ],
+      "never": [
+        "-10 ?dBV"
+      ]
+    }
+  },
+  {
+    "id": "main-out-max",
+    "kind": "table",
+    "question": "What is the maximum output level of the LM-62's main outs?",
+    "needs": [
+      [
+        "LM-62 p5"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "\\+24 ?dBu"
+      ]
+    }
+  }
+]

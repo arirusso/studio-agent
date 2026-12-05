@@ -11,6 +11,10 @@ Scores, per question and per kind:
   recall@k  share of needs met (below 100% when a cross-device question
             finds one manual and not the other)
 
+A need may be ["connections"]: a fact from the connection list, not a manual.
+Plain search can't look anything up, so it always misses one; that's true, and
+such questions get their own kind ("wiring") so the other rows don't move.
+
 The gold pages may be incomplete: a page that answers the question but isn't
 listed counts as a miss. So scores are a lower bound. When a miss shows up,
 read what came back, and add any page that does answer it to questions.json.
@@ -18,9 +22,11 @@ read what came back, and add any page that does answer it to questions.json.
 With --agent, the agent answers each question instead (chat calls, so it
 costs money and varies between runs). A need counts as met if any of the
 agent's searches returned one of its pages; its "rank" is the number of the
-search that first did. Its answer is then checked too (check_answer()):
-  cites   for each need, the answer cites at least one of its pages; a lower
-          bound, like recall, since a right citation to an unlisted page fails
+search that first did. A ["connections"] need is met if the agent called
+connections at all, shown as rank "c". Its answer is then checked too (check_answer()):
+  cites   for each need, the answer cites at least one of its pages ([connections]
+          for a connections need); a lower bound, like recall, since a right
+          citation to an unlisted page fails
   says    each regex in the question's "checks": {"says": [...]} must match
   never   no regex in "checks": {"never": [...]} may match. Aim it at the
           wrong claim, not a word: "5-pin MIDI out" is wrong for the
@@ -58,11 +64,15 @@ def evaluate(q, k):
 def citations(answer):
     """Every label the answer cites. "[SR-16 p49]" gives "SR-16 p49"; a group
     like "[SR-16 p49, p61]" gives both, the bare "p61" taking the device before
-    it; a range like "[XR10 p65–66]" gives each page in it."""
+    it; a range like "[XR10 p65–66]" gives each page in it. "[connections]"
+    gives "connections", the connection list."""
     found = set()
     for group in re.findall(r"\[([^\]]+)\]", answer):
         device = None
         for part in re.split(r"\s*[,;]\s*", group.strip()):
+            if part.lower() == "connections":
+                found.add("connections")
+                continue
             if " " in part:  # "Fireface 802 p23": the device is everything before the last word
                 device, place = part.rsplit(" ", 1)
             elif device:
@@ -82,10 +92,11 @@ def check_answer(answer, q):
     cites (one per need), says, never. An answer of None (the loop hit its turn
     cap) fails every check."""
     checks = q.get("checks", {})
-    # Models often write a curly apostrophe ("don’t") and Markdown bold
-    # ("**Main Left** output"); straighten the one and drop the other, so a
-    # pattern only has to spell "don't" and "main left output".
-    text = (answer or "").replace("’", "'").replace("**", "")
+    # Models often write a curly apostrophe ("don’t"), a minus sign ("−10 dBV")
+    # and Markdown bold ("**Main Left** output"); straighten the first, make the
+    # second a hyphen and drop the third, so a pattern only has to spell "don't",
+    # "-10 dBV" and "main left output".
+    text = (answer or "").replace("’", "'").replace("−", "-").replace("**", "")
     cited = citations(text)
     # re.I: ignore case; re.S: let . match a newline, since answers span lines.
     found = lambda pattern: re.search(pattern, text, re.I | re.S) is not None
@@ -99,11 +110,13 @@ def evaluate_agent(q):
     """Let the agent answer one question; score every search it made, then the answer."""
     result = ask_agentic(q["question"])
     searches = [[f"{c['device']} {location(c)}" for c in s["results"]] for s in result["searches"]]
-    # For each need, the number (1-based) of the first search that met it, or None.
-    ranks = [
-        next((i for i, labels in enumerate(searches, 1) if any(l in need for l in labels)), None)
-        for need in q["needs"]
-    ]
+    # For each need, the number (1-based) of the first search that met it, or None;
+    # "c" for a connections need the agent met by calling connections.
+    def rank(need):
+        if "connections" in need and result["lookups"]:
+            return "c"
+        return next((i for i, labels in enumerate(searches, 1) if any(l in need for l in labels)), None)
+    ranks = [rank(need) for need in q["needs"]]
     met = sum(r is not None for r in ranks)
     labels = sorted({l for labels in searches for l in labels})  # every distinct page it saw
     checks = check_answer(result["answer"], q)
