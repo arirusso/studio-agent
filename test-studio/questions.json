@@ -12,7 +12,8 @@
       ],
       [
         "MIDIpal debugging-apps",
-        "MIDIpal midi-plumbing-apps"
+        "MIDIpal midi-plumbing-apps",
+        "MIDIpal creating-custom-filtering-rules"
       ],
       [
         "Ambika system-preferences",

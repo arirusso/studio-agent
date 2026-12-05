@@ -126,7 +126,7 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 Starts when, over twenty runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 15 of the 20 runs; and no `never` check fails. A run that hits the turn cap with no answer fails its question's checks, so it counts against the floor, but it is reported apart, not as a `never` failure: it made no claim (decided Dec 5, 2026). Twenty runs with a floor of 15 (decided Dec 5, 2026): a question that passes 85% of the time fails it about 7% of the time, one at 70% about 58%. Five runs with a floor of 4 failed an 85% question 16% of the time, and did (ambika-voice-eq, 2 of 5, then 13 of 15). About $0.70 a gate.
 
-Last measured Dec 5, 2026, twenty runs of each set, after the look-up-next line: **the gate passes.** Recall 100% on both; answers 97.0% on `questions.json` and 98.9% on `holdout.json`; every question passes fully in 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16); no `never` failures; one turn cap (keyboard-shruthi, 7 searches and 5 lookups, no answer). Thin margins: two questions sit at or just above the floor.
+Last measured Dec 5, 2026, twenty fresh runs of each set, after the check fixes: **the gate passes.** Recall 100% on both; answers 99.5% on `questions.json` and 99.1% on `holdout.json`; no `never` failures, no turn caps; every question passes fully in 17 of 20 or more (ambika-voice-eq 17, keyboard-shruthi 18, clock-shruthi 18).
 
 ### README, CONTRIBUTING, LICENSE
 

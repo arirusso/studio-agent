@@ -293,6 +293,20 @@ Gate, twenty runs each: answers 97.0% on `questions.json` (the new check adds on
 
 Decided the same day: a turn cap is reported apart from `never` failures. It still fails every cites and says check, and an "answered" check in place of the never checks, so it counts against the floor, but it made no claim, so it isn't a wrong one. Rescored, the gate passes: no `never` failures, one turn cap.
 
+### Widen the gate's margin: three check fixes (done Dec 5, 2026)
+
+keyboard-shruthi sat at the floor (15 of 20). Its misses were nearly all the MIDIpal citation, and retrieval wasn't the cause: every MIDIpal search returned the pages the check wanted. Of 17 saved misses:
+
+1. **A parsing bug (3).** The model sometimes cites a Markdown page by its heading ("[MIDIpal Debugging apps]", "[MIDIpal *Debugging apps: MIDI monitor*]") instead of its name. A reader finds the page either way, so the check now ignores case, punctuation and anything after a colon (`same_label()` in eval.py). For every question, the held-out ones included.
+2. **An incomplete gold list (8).** "[MIDIpal creating-custom-filtering-rules]" was cited for "its filter rules can pass, transform or remove events", which that page says. Added to keyboard-shruthi's MIDIpal need.
+3. **Not fixed (6 overview, 3 user-interface).** The overview and the app-launching page say only that the MIDIpal runs one app at a time: the feature-list case the citation line is aimed at.
+
+ambika-voice-eq (held out, 16) wasn't touched. Its misses are real: the answers say the manuals don't map voices to individual outputs (true), but skip "6 voices with individual outputs" and its citation.
+
+The fresh gate then found a held-out check bug. clock-shruthi's hedge missed three answers that now follow the whole chain (the look-up-next line at work). Two hedge in words it didn't know: "provided the MIDI clock is passed through", and "need suitable settings… not what modes are currently set". Widened with `provided`, `make sure`, `suitable settings`, `but not (what|which)`. The third gives setup steps without saying it can't confirm the current settings, and still fails. Every saved held-out run was rescored: two older clock-shruthi answers now pass, both "provided" hedges.
+
+Gate, twenty fresh runs each, rescored: answers 99.5% on `questions.json` and 99.1% on `holdout.json`; recall 100%; no `never` failures, no turn caps. Fully passing: keyboard-shruthi 18 (was 15), ambika-voice-eq 17, clock-shruthi 18, drums-monitors 19, the rest 20. Each fix loosened a check, so each is a reason to trust the gate a little less; each was checked against the answers it flips.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

@@ -89,6 +89,15 @@ def citations(answer):
     return found
 
 
+def same_label(label):
+    """A label in a form that ignores how it was written: a model sometimes cites
+    a Markdown page by its heading ("[MIDIpal Debugging apps]", even
+    "[MIDIpal *Debugging apps: MIDI monitor*]") instead of its name
+    ("[MIDIpal debugging-apps]"). A reader finds the page either way, so the
+    check accepts both: case, punctuation and anything after a colon are ignored."""
+    return re.sub(r"[^a-z0-9]+", "-", label.split(":")[0].lower()).strip("-")
+
+
 ANSWERED = "answered (not stopped by the turn cap)"
 
 
@@ -108,7 +117,9 @@ def check_answer(answer, q):
     cited = citations(text)
     # re.I: ignore case; re.S: let . match a newline, since answers span lines.
     found = lambda pattern: re.search(pattern, text, re.I | re.S) is not None
-    results = [(f"cites one of {', '.join(need)}", bool(cited & set(need))) for need in q["needs"]]
+    cited = {same_label(c) for c in cited}
+    results = [(f"cites one of {', '.join(need)}", bool(cited & {same_label(n) for n in need}))
+               for need in q["needs"]]
     results += [(f"says /{p}/", found(p)) for p in checks.get("says", [])]
     if answer is None:
         return [(check, False) for check, _ in results] + [(ANSWERED, False)]
