@@ -236,6 +236,8 @@ The plan was to make `gpt-6-luna` give the patchbay note's caveat (a front-panel
 
 So the note now ends with an action instead: "To see what's cabled to its other jacks, look it up." 15 runs: looked up the patchbay 14 (main 5), named the Anushri 14 (main 5), named it with the caveat 7 (main 5). The whole test-studio eval, 2 runs: 100% of answer checks (the first run to pass everything) and 92%. Asking `gpt-6-luna` to do something worked again where asking it to say something didn't, as with the both-ends and don't-conclude-"no" lines.
 
+The note said front-panel cords are "not in this list", which was false for the real studio: its list has front cords (the Kick Lancet into the Patchbay's FRONT TOP 21). Dropping the claim cost the lookup it bought: the channel 3 source in about 17 of 30 runs with no claim, 2 of 15 with "this list may not show them all", against 15 of 15 again for "not in this list". `gpt-6-luna` reads any hint that the list is incomplete as a reason to stop. So the wording now follows the data: "not in this list" when no front jack of that patchbay is cabled, "listed or not" when one is. The second is unmeasured; the test studio has no front cords.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

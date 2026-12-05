@@ -67,6 +67,21 @@ connections:
     assert text.count("front-panel") == 1  # under the patchbay only
 
 
+def test_the_note_says_whether_front_cords_are_listed(tmp_path, monkeypatch):
+    # Not in the list: say so (true, and measured to help). Some listed, as in
+    # the owner's studio: "listed or not", since "not in this list" would be false.
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, normalling: half }
+  Synth: {}
+connections:
+  - from: { device: Synth, jack: OUT }
+    to:   { device: Patchbay, jack: FRONT TOP 3 }
+""")
+    assert "A front-panel patch cord, listed or not," in c.connections("Patchbay")
+    assert "A front-panel patch cord, not in this list," in c.patchbay_note({"normalling": "half"})
+
+
 @pytest.mark.parametrize("fields, says", [
     ({"normalling": "full"}, "in either of the point's front jacks breaks the normal"),
     ({"normalling": "half"}, "in the other it takes a copy and leaves the normal intact"),
