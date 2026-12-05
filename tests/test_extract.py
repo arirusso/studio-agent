@@ -74,6 +74,26 @@ def test_a_long_file_splits_at_its_top_headings(monkeypatch):
     assert names == ["manual", "manual/oscillator-1", "manual/midi-out"]
 
 
+def test_without_the_prefix_a_section_is_named_by_its_heading(monkeypatch):
+    small_limits(monkeypatch)
+    text = f"Intro {para(40)}\n\n### Oscillator 1\n\n{para(60)}\n\n### **MIDI** `out`\n\n{para(60)}"
+    names = [name for name, _ in extract_module.sections(text, "manual", prefix=False)]
+    assert names == ["manual", "oscillator-1", "midi-out"]  # the intro keeps the file's name
+
+
+def test_a_one_file_manual_drops_the_file_name_and_a_docs_site_keeps_it(tmp_path, monkeypatch):
+    small_limits(monkeypatch)
+    long = f"### Oscillator 1\n\n{para(60)}\n\n### Filter\n\n{para(60)}"
+    one = tmp_path / "one"; one.mkdir()
+    (one / "manual.md").write_text(long)
+    (one / "README.md").write_text("The repo's readme.")  # not part of the manual, so still one file
+    many = tmp_path / "many"; many.mkdir()
+    (many / "clock.md").write_text(long)
+    (many / "sync.md").write_text("Short page.")
+    assert [r["page"] for r in extract_markdown(one, "X")] == ["oscillator-1", "filter"]
+    assert [r["page"] for r in extract_markdown(many, "Y")] == ["clock/oscillator-1", "clock/filter", "sync"]
+
+
 def test_a_section_still_too_long_splits_at_the_next_level(monkeypatch):
     small_limits(monkeypatch)
     text = (f"### Synthesis\n\n{para(30)}\n\n#### Filter\n\n{para(60)}\n\n#### Mixer\n\n{para(60)}"

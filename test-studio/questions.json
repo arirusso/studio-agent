@@ -8,15 +8,15 @@
         "connections"
       ],
       [
-        "Anushri manual/advanced-topics"
+        "Anushri advanced-topics"
       ],
       [
-        "MIDIpal manual/debugging-apps",
-        "MIDIpal manual/midi-plumbing-apps"
+        "MIDIpal debugging-apps",
+        "MIDIpal midi-plumbing-apps"
       ],
       [
-        "Ambika manual/system-preferences",
-        "Ambika manual/getting-started"
+        "Ambika system-preferences",
+        "Ambika getting-started"
       ]
     ],
     "checks": {
@@ -39,8 +39,8 @@
         "LM-62 p6"
       ],
       [
-        "Shruthi manual/getting-started",
-        "Shruthi manual/synthesis"
+        "Shruthi getting-started",
+        "Shruthi synthesis"
       ]
     ],
     "checks": {
