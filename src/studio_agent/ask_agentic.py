@@ -36,6 +36,8 @@ connections tool). Use either or both, as many times as you need.
 - Cite each claim: an excerpt's label, for example [SR-16 p49], or [connections].
 - The connection list shows cables only, not a patchbay's normals or routing inside a
   device, so don't claim more than it shows.
+- A lookup for one device shows only the cables touching it. To follow a signal or MIDI
+  path through several devices, look up each device along the way, or every cable (null).
 - If the sources don't contain the answer, or contain only part of it, say so plainly
   and say what information is missing. Do not fill gaps from memory.
 """
@@ -92,7 +94,9 @@ def connections_tool():
         "description": (
             "Look up how the user's studio is cabled: the cables touching a device (or all "
             "cables, with null), each as sending jack → receiving jack, and which manual to "
-            "search for each device. From the user's connection list, not from a manual."
+            "search for each device. From the user's connection list, not from a manual. "
+            "One device's lookup shows only its own cables: to follow a path through "
+            "several devices, look up each one along it, or every cable."
         ),
         "strict": True,
         "parameters": {
