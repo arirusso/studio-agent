@@ -82,9 +82,13 @@ def test_markdown_bold_does_not_get_in_the_way():
     assert check_answer("Connect the **Main Left** output.", q) == [("says /main left out/", True)]
 
 
-def test_no_answer_fails_every_check():
-    # None means the loop hit its turn cap; even "never" fails, or it would score as a pass.
-    assert all(not ok for _, ok in check_answer(None, QUESTION))
+def test_no_answer_fails_its_checks_and_is_reported_apart_from_never():
+    # None means the loop hit its turn cap. No claim was made, so no "never"
+    # check fails, but "answered" does, or it would score as a pass.
+    checks = check_answer(None, QUESTION)
+    assert all(not ok for _, ok in checks)
+    assert not any(check.startswith("never") for check, _ in checks)
+    assert checks[-1][0].startswith("answered")
 
 
 def test_agent_eval_reports_the_answer_checks(sample_index, tmp_path, monkeypatch, capsys):

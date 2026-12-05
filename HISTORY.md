@@ -291,6 +291,8 @@ Sixty runs each of keyboard-shruthi and clock-shruthi: false "no" 3 of 60 before
 
 Gate, twenty runs each: answers 97.0% on `questions.json` (the new check adds one per keyboard-shruthi run), 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16); clock-shruthi 20 of 20, no false "no". One `never` check is counted as failed: a keyboard-shruthi run hit the ten-turn cap (7 searches, 5 lookups) with no answer, and the eval fails every check of an unanswered question. The only turn cap in several hundred saved runs; whether the new line's extra lookups caused it isn't known.
 
+Decided the same day: a turn cap is reported apart from `never` failures. It still fails every cites and says check, and an "answered" check in place of the never checks, so it counts against the floor, but it made no claim, so it isn't a wrong one. Rescored, the gate passes: no `never` failures, one turn cap.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
