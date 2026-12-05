@@ -86,10 +86,22 @@ def describe(net):
     return text + (f" ({net['type']})" if net["type"] in ("usb", "link") else "")
 
 
-# Normalling modes in which a point's two rear jacks are joined inside the unit
-# when nothing is plugged into the front. patchlist hasn't settled the
-# vocabulary yet; any other value gets the general note.
-JOINED = {"half", "full"}
+# What a front-panel patch cord does in each normalling mode. patchlist hasn't
+# settled the vocabulary yet; a mode not listed here gets the general note.
+# Half stays neutral on direction: which front jack breaks the normal depends
+# on which row is the source, also undecided in patchlist.
+JOINED = "Each point's REAR TOP and REAR BOTTOM jacks are joined inside the unit (its normal). "
+NORMALLING = {
+    "full": JOINED + "A front-panel patch cord, not in this list, in either of the point's "
+                     "front jacks breaks the normal.",
+    "half": JOINED + "A front-panel patch cord, not in this list, in one of the point's front "
+                     "jacks breaks the normal; in the other it takes a copy and leaves the normal "
+                     "intact. Which is which depends on how the unit is wired.",
+    "thru": JOINED + "A front-panel patch cord, not in this list, never breaks the normal: it "
+                     "takes a copy of the signal, or adds a second one.",
+    "open": "Each point's REAR TOP and REAR BOTTOM jacks are not joined inside the unit: only "
+            "front-panel patch cords, not in this list, connect them.",
+}
 
 
 def patchbay_note(fields):
@@ -100,10 +112,8 @@ def patchbay_note(fields):
     patchbay instead of following the normal. So the note says what the normal
     joins, then why that's not certain. Next to the data it's harder to miss,
     and it reaches a chat app's model too, which never sees our prompt."""
-    if fields.get("normalling") in JOINED:
-        note = ("Each point's normal joins its REAR TOP and REAR BOTTOM jacks inside the unit. "
-                "A front-panel patch cord, not in this list, can break it.")
-    else:
+    note = NORMALLING.get(fields.get("normalling"))
+    if note is None:
         note = ("How its points are joined inside isn't in this list, "
                 "nor are any front-panel patch cords.")
     if fields.get("overrides"):
