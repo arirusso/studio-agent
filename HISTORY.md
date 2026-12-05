@@ -238,6 +238,12 @@ So the note now ends with an action instead: "To see what's cabled to its other 
 
 The note said front-panel cords are "not in this list", which was false for the real studio: its list has front cords (the Kick Lancet into the Patchbay's FRONT TOP 21). Dropping the claim cost the lookup it bought: the channel 3 source in about 17 of 30 runs with no claim, 2 of 15 with "this list may not show them all", against 15 of 15 again for "not in this list". `gpt-6-luna` reads any hint that the list is incomplete as a reason to stop. So the wording now follows the data: "not in this list" when no front jack of that patchbay is cabled, "listed or not" when one is. The second is unmeasured; the test studio has no front cords.
 
+### Search what a device does to what passes through it (done Dec 5, 2026)
+
+The go-public gate, pooled over five runs on main: cross-device recall 94%, answers 86% (69 of 80). The largest share of misses was ch1-silent: the agent found the insert loop through the Shruthi but didn't ask what the Shruthi does to audio passing through it. A new line in both prompts: when a path runs through a device (an insert effect, a filter, a MIDI processor), search its manual for what it does to what comes in, whether it passes it on, and when. 15 runs each: searched the Shruthi's manual 15 (main 10), said its audio goes through its filter and VCA 13 (main 5), said the VCA stays closed until a note plays 4 (main 1).
+
+The eval's check had passed on the word "VCA" alone, so it now requires the cause (a note or trigger opening the VCA, or the VCA closed). The gate again, five runs with the stricter check: recall 100%, answers 89% (71 of 80), the VCA cause missed in all five. The answer gives the cause whenever the search finds the sentence, so the remaining gap is retrieval (backlog: Find facts inside lists).
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

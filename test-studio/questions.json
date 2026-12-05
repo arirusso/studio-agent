@@ -47,7 +47,7 @@
       "says": [
         "insert",
         "shruthi",
-        "(VCA|amplifier|envelope|\\bgate|until .{0,30}note|notes? (is |are )?(play|trigger))"
+        "\\b(until|unless|only when|only while|without|no) .{0,80}(note|trigger|gate|sequence)|open(s|ed|ing)? (the |its )?(VCA|envelope|amplifier)|(VCA|envelope|amplifier).{0,40}(closed|shut)"
       ]
     }
   },
