@@ -129,7 +129,9 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 ### Go public
 
-Starts when, on the test studio's eval pooled over five runs, the agent's cross-device recall is 90% or more and the cross-device answer checks pass at 90% or more, with no `never` check failing. Five, not two (Dec 5, 2026): with three cross-device questions, one miss puts a single run under 90%. Last measured Dec 5, 2026: recall 100%, answers 89% (71 of 80); ch1-silent missed the Shruthi's VCA in all five (see [Find facts inside lists](#find-facts-inside-lists)). More cross-device questions would make the gate mean more.
+Starts when, over five runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 4 of the 5 runs; and no `never` check fails. Five runs, not two (Dec 5, 2026): with three questions, one miss put a single run under 90%. The per-question floor because pooling hides a question that always fails behind easy ones.
+
+Last measured Dec 5, 2026: recall 100% and answers 89% (71 of 80) on `questions.json`; recall 96% and answers 96% (153 of 160) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't. Questions fully passing in 5 runs: ch1-silent 0 (the Shruthi's VCA, see [Find facts inside lists](#find-facts-inside-lists)), clock-shruthi 1 (didn't search the Ambika for whether it forwards clock), keyboard-shruthi 3, the other six 4 or 5.
 
 ### README, CONTRIBUTING, LICENSE
 
