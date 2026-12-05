@@ -2,9 +2,15 @@
 
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
+- **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
+  - [Show device fields to the model](#show-device-fields-to-the-model)
+  - [Better table extraction](#better-table-extraction) [2]
+    - [Table finder](#table-finder)
+    - [Vision model on the page image](#vision-model-on-the-page-image)
+    - [Hand-written corrections](#hand-written-corrections)
+  - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
-  - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Connections**
   - [Manual mapping file](#manual-mapping-file) [3a]
     - [Document the format](#document-the-format)
@@ -52,10 +58,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
-  - [Better table extraction](#better-table-extraction) [2] (low priority)
-    - [Table finder](#table-finder)
-    - [Vision model on the page image](#vision-model-on-the-page-image)
-    - [Hand-written corrections](#hand-written-corrections)
   - [Page links in citations](#page-links-in-citations) (low priority)
   - [Postgres with pgvector](#postgres-with-pgvector) (low priority)
 
@@ -100,9 +102,13 @@ Turn a device into the manual name `search(device=...)` takes, with plain matchi
 
 Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
 
+### Show device fields to the model
+
+`connections` prints each device's manual but drops its other fields, so the model can't see that the test studio's patchbay is half-normalled (`type: patchbay`, `normalling: half`). Print them with the device. The first step of "Follow signals through patchbays and devices", and enough for the agent to say the list can't show the normal instead of stopping at "Patchbay REAR TOP 1" or stating the normal as fact. Measure on `ch3-source`.
+
 ### Follow signals through patchbays and devices
 
-`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: the tool prints only each device's manual, so the model doesn't even see that the patchbay is half-normalled (`type`, `normalling` and other device fields are dropped). Measured in the test studio's eval (Dec 4, 2026), "What's feeding channel 3 on the mixer?": twice the agent answered "Patchbay REAR TOP 1" and stopped, once it named the Anushri but stated the normal as fact; it never looked up the patchbay, and no run said the list can't show the normal.
+`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: "Show device fields to the model". Measured in the test studio's eval (Dec 4, 2026), "What's feeding channel 3 on the mixer?": twice the agent answered "Patchbay REAR TOP 1" and stopped, once it named the Anushri but stated the normal as fact; it never looked up the patchbay, and no run said the list can't show the normal.
 
 ### Schematic
 
