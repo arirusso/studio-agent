@@ -277,6 +277,12 @@ Gate, five runs each: `questions.json` answers 92% to 98% (ch3-source 5 of 5); `
 
 A tuning question was added for the pattern before that A/B: anushri-drums-fader ("Can I give the Anushri's drums their own fader on the mixer, apart from its synth sound?"), where the cabling gives the route (channel 3) and the Anushri's manual says what that output carries (drums out takes the drums out of the mix). It passed 15 of 15 at once, so it didn't reproduce a failure; it stays as coverage.
 
+### Cite the excerpt that describes the behaviour (done Dec 5, 2026)
+
+The first twenty-run gate missed its floor by one run on two questions, both on citations: keyboard-shruthi cited the MIDIpal's overview for "its app must pass the notes", and ambika-voice-eq cited no Ambika manual. A prompt line (both prompts): before saying how a device behaves or must be set, find the excerpt that describes it and cite that; an overview or feature list doesn't support a claim about how something works. keyboard-shruthi, 20 runs each: 15 fully passing (before 10), about 13% more cost per answer. This asks for content, which `gpt-6-luna` has often ignored, but it also asks for a search, which it follows.
+
+Gate, twenty runs each: answers 98.8% on `questions.json`, 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16 on the held-out set, up from 14). One `never` failure, so the gate still fails: in one clock-shruthi run the agent looked up only the Anushri and the Shruthi and answered that no cable joins them, without following the MIDIpal and the Ambika. The both-ends and don't-conclude-"no" lines made that rare, not impossible.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
