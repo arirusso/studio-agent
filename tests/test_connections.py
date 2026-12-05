@@ -206,3 +206,10 @@ connections:
     to:   { device: Mixer, jack: IN 3 }
 """)
     assert "normal joins" not in c.connections("Mixer")
+
+
+def test_one_device_s_lookup_names_the_devices_to_look_up_next(wired):
+    text = c.connections("Synth")
+    assert text.endswith("Only cables touching Synth are shown. A path through TT-1 or Mixer "
+                         "goes on in that device's lookup: look it up to follow it.")
+    assert "Only cables touching" not in c.connections()  # everything is already shown

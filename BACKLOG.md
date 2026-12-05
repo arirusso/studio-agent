@@ -126,7 +126,7 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 Starts when, over twenty runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 15 of the 20 runs; and no `never` check fails. Twenty runs with a floor of 15 (decided Dec 5, 2026): a question that passes 85% of the time fails it about 7% of the time, one at 70% about 58%. Five runs with a floor of 4 failed an 85% question 16% of the time, and did (ambika-voice-eq, 2 of 5, then 13 of 15). About $0.70 a gate.
 
-Last measured Dec 5, 2026, twenty runs of each set, after the citation line: recall 100% on both; answers 98.8% on `questions.json` and 98.9% on `holdout.json`; every question passes fully in 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16). It fails on one `never` check: a clock-shruthi run answered that no cable joins the Anushri and the Shruthi, after looking up only those two (a false "no", about 1 run in 20).
+Last measured Dec 5, 2026, twenty runs of each set, after the look-up-next line: recall 100% on both; answers 97.0% on `questions.json` and 98.9% on `holdout.json`; every question passes fully in 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16). No false "no". One `never` check counts as failed because a keyboard-shruthi run hit the turn cap with no answer, and the eval fails every check of an unanswered question; whether a turn cap counts against "no `never` check fails" is undecided.
 
 ### README, CONTRIBUTING, LICENSE
 

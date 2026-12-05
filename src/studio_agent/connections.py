@@ -192,6 +192,21 @@ def normal_routes(patchbay, fields, nets):
             for n, j in sorted(rear.items()) if len(j) == 2]
 
 
+def follow_on(device, shown, devices):
+    """The last line of one device's lookup: the devices it's cabled to, to
+    look up in turn. The lookup shows only cables touching the device asked
+    about, so a path through another device (Anushri → MIDIpal → ...) goes on
+    in that device's lookup. Patchbays are left out: their note already says
+    to look them up. An action next to the data, as LOOK_IT_UP: gpt-6-luna
+    sometimes looked up only the two ends of a chain and said no cable joins
+    them (clock-shruthi, about 1 run in 20)."""
+    others = [d for d in shown if d != device and devices[d].get("type") != "patchbay"]
+    if not others:
+        return []
+    return [f"Only cables touching {device} are shown. A path through "
+            f"{' or '.join(others)} goes on in that device's lookup: look it up to follow it."]
+
+
 def connections(device=None):
     """The cables touching one device (or all of them), as text for the model.
     Raises ValueError for a device that isn't in the list."""
@@ -222,6 +237,8 @@ def connections(device=None):
             lines += normal_routes(d, devices[d], nets)
     lines.append("Cables (→ points from the sending jack to the receiving jack):")
     lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
+    if device is not None:
+        lines += follow_on(device, shown, devices)
     return "\n".join(lines)
 
 

@@ -23,6 +23,9 @@
       "says": [
         "\\bthru\\b",
         "(depend|without knowing|can't (confirm|tell)|cannot (confirm|tell)|not (their|those devices'|the devices') (current )?settings|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
+      ],
+      "never": [
+        "not (with|through) the (current |listed )?cabling|\\bno (MIDI )?(path|route|connection|cable) (from|between) (the )?(keyboard|Anushri|MIDIpal)|doesn't (reach|go to|connect to|get to) the Shruthi"
       ]
     }
   },

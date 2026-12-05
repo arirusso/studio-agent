@@ -283,6 +283,14 @@ The first twenty-run gate missed its floor by one run on two questions, both on 
 
 Gate, twenty runs each: answers 98.8% on `questions.json`, 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16 on the held-out set, up from 14). One `never` failure, so the gate still fails: in one clock-shruthi run the agent looked up only the Anushri and the Shruthi and answered that no cable joins them, without following the MIDIpal and the Ambika. The both-ends and don't-conclude-"no" lines made that rare, not impossible.
 
+### Name the devices to look up next (done Dec 5, 2026)
+
+The last `never` failure: the agent looked up only the two ends of a chain (the Anushri and the Shruthi) and said no cable joins them. One device's lookup shows only its own cables, and nothing in it said the path goes on elsewhere. A line at the end of each one-device lookup now names the devices it's cabled to (patchbays left out, their note already says to look them up): "Only cables touching Anushri are shown. A path through Keyboard or MIDIpal goes on in that device's lookup: look it up to follow it." An action next to the data, like the patchbay's "look it up". A `never` check for the same false "no" went on keyboard-shruthi, so the tuning set catches it too.
+
+Sixty runs each of keyboard-shruthi and clock-shruthi: false "no" 3 of 60 before, 0 of 60 after (all three were real: "Not with the cabling shown"); clock-shruthi fully passing 53 to 56, its missing Ambika citation 4 to 0; lookups per answer up about 0.3. A 3–0 split happens by chance about 12% of the time, so suggestive, not proof.
+
+Gate, twenty runs each: answers 97.0% on `questions.json` (the new check adds one per keyboard-shruthi run), 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16); clock-shruthi 20 of 20, no false "no". One `never` check is counted as failed: a keyboard-shruthi run hit the ten-turn cap (7 searches, 5 lookups) with no answer, and the eval fails every check of an unanswered question. The only turn cap in several hundred saved runs; whether the new line's extra lookups caused it isn't known.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
