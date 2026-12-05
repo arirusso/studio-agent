@@ -193,6 +193,23 @@ Plain search, top 5: `wiring` 0% (no lookups), `table` 100% hit. Agent, `gpt-6-l
 
 The table questions made no `connections` calls, so the chain line (above) adds no lookups to single-manual questions.
 
+## Fix before going public
+
+### Table finder (done Dec 4, 2026)
+
+PDF text extraction read a table a cell at a time in the order the cells were written, often a column at a time, so which value belonged to which row was lost and a blank cell shifted every value below it. `page_text()` in `extract.py` now rebuilds each ruled table as rows: PyMuPDF's `find_tables()` finds it from its ruling lines, each cell holds the words whose centre is inside its box, one line per row, cells joined by ` | `, a blank cell left blank ("Insert return (1-2) | 1/4" TRS, ring | 10 kOhm |  | +19 dBu"). The rest of the page keeps its order: line by line, the first line inside a table is replaced by the whole table.
+
+Found on the way, against the real manuals:
+- `find_tables()` garbles a table printed sideways (the SR-16's troubleshooting chart, p70, all text running up the page). Such a page is turned so its text reads left to right before the search, and the chart comes out row by row.
+- The table's own `extract()` drops spaces ("Nominallevel", and "-10 dBV" became "10dBV -"); hence reading each cell's words.
+- Clipping text to a cell's box let a letter from the next cell in ("SW1 S", MiCO p9); hence a word belongs to the cell its centre is in.
+- A text block can run from inside a table to well below it (Fireface 802 p21), so placing by block duplicated the table; hence line by line. A line inside a table's box whose words aren't in the table (a caption or heading inside the ruling) is kept.
+- `find_tables()` is slow (about 100 s over the real manuals), so a page with no drawn lines is skipped.
+
+Checked by comparing words, old text against new, on every page of every text PDF in the real studio and the LM-62: 36 pages change, and none loses or gains a word. A table without ruling lines isn't found (the SR-16's MIDI note lists) and stays as it was; see "Better table extraction" in the backlog.
+
+Results. Test studio, `table` kind, `gpt-6-luna`, 3 runs: every check passes in every run (before: the insert return "+4 dBu" 3 of 3, the aux send "-10 dBV" 2 of 3, the main outs' maximum wrong once). The insert return's check was widened to accept "does not specify" and "unspecified", which it had wrongly failed. The real studio's plain eval is unchanged (one rank moves from 3 to 4). Asked "The SR-16 sounds distorted. What's wrong and what should I do?", the agent cites the troubleshooting chart's row for it (mix volumes too loud, or the output overdriving the receiving input, p70).
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

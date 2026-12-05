@@ -79,7 +79,7 @@
     ],
     "checks": {
       "says": [
-        "(not (given|listed|stated|specified|shown)|doesn't (give|list|say|state|show)|blank|no (nominal )?(level|value))"
+        "(not (given|listed|stated|specified|shown)|(doesn't|does not) (give|list|say|state|show|specify)|unspecified|blank|no (nominal )?(level|value))"
       ],
       "never": [
         "\\+4 ?dBu"

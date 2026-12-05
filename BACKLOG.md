@@ -4,7 +4,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 - **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
   - [Better table extraction](#better-table-extraction) [2]
-    - [Table finder](#table-finder)
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
   - [Markdown section labels in citations](#markdown-section-labels-in-citations)
@@ -269,11 +268,7 @@ A nearly empty PDF page (SR-16 p72: 11 characters) becomes a chunk that can take
 
 ### Better table extraction
 
-PDF text extraction reads tables column by column, losing which cell belongs to which row (the SR-16 troubleshooting chart, p70). Measured on the LM-62's jack table, which has one blank cell (test studio eval, `table` kind, 3 runs, Dec 4, 2026): the insert return's nominal level, blank, was answered "+4 dBu" 3 of 3; the aux send's, shifted by the blank, "-10 dBV" 2 of 3; the main outs' maximum, in a column with no blank, wrong once (+21 dBu, the aux send's). A step per page before chunking, cached like OCR, checked with the eval. Its sub-items are in order of preference.
-
-#### Table finder
-
-PyMuPDF's `find_tables()` or pdfplumber rebuilds rows from word positions. Deterministic and can't invent anything; works best on ruled tables.
+Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). The sub-items below are what's left to try.
 
 #### Vision model on the page image
 
