@@ -185,11 +185,11 @@ It's worth setting a monthly spending limit in your OpenAI account.
 
 ## Limitations
 
-- **Tables lose their rows.** PDF text extraction reads a table column by column.
+- **Tables without ruling lines lose their rows.** A table with drawn lines is read row by row; one without is read column by column.
 - **Scans may be patchy.** OCR'd text can miss words or put lines out of order, depending on the scan.
 - **Page numbers are the PDF's**, as a PDF viewer's "Go to Page" counts them, not the numbers printed on the page.
 - **Only what's in the manuals and the connection list.** If they don't cover something, it should say so. Your own notes about your gear are on the backlog.
-- **The connection list shows cables, not signal flow.** Patchbay normals, routing inside a device and comments in the file are invisible to the agent.
+- **The connection list shows cables, not signal flow.** The agent sees a patchbay's normalling mode but can't follow signal through its normals, or through routing inside a device, and comments in the file are invisible to it.
 
 ## Manuals in this repository
 

@@ -8,7 +8,8 @@ Markdown folder in ~/Studio Agent/Manuals, named after its device. A manual is
 either:
   - a PDF: one record per PDF page, "page" is the page number (an int).
     Scans (needs_ocr() in ocr.py decides) are read from an OCR'd copy, or
-    from their own text, with a warning, if OCR isn't installed.
+    from their own text, with a warning, if OCR isn't installed. A ruled
+    table is rebuilt as rows, one line per row (page_text(), below).
   - a folder of Markdown files (a docs site's source): one record per file,
     "page" is the file's path without ".md", for example "clock" (a str).
     A long file (a whole manual in one file) is split at its headings, one
@@ -50,11 +51,103 @@ def extract_pdf(path, device):
     # "with" closes the file at the end of the block, like File.open with a block in Ruby.
     with pymupdf.open(path) as doc:
         for page in doc:
-            text = page.get_text().strip()
+            text = page_text(page).strip()
             if text:
                 # page.number counts from 0; +1 gives the PDF page number Preview shows.
                 records.append({"device": device, "page": page.number + 1, "text": text})
     return records
+
+
+def page_text(page):
+    """A PDF page's text, with each ruled table rebuilt as rows.
+
+    Plain get_text() reads a table in the order its cells were written, often a
+    column at a time, so which value belongs to which row is lost; a blank cell
+    shifts every value below it. find_tables() finds the table from its ruling
+    lines, and each cell's words are read from inside its own box (the table's
+    own extract() drops spaces), one line per row: "Aux send | 150 Ohm | +4 dBu".
+    A blank cell stays blank, between two "|".
+      1. skip the search on a page with no drawn lines: no ruling, no table
+         to find, and find_tables() is slow
+      2. if the page's text runs sideways (the SR-16's troubleshooting chart,
+         printed landscape), turn the page so it reads left to right first;
+         find_tables() garbles a sideways table
+      3. walk the page's lines in reading order; a line inside a table is
+         replaced by the whole table, once, where its first line was
+    A page without tables is read exactly as before. Unruled tables (the
+    SR-16's MIDI note lists) aren't found and stay as they were.
+    """
+    if not page.get_drawings():
+        return page.get_text()
+    original = page.rotation
+    page.set_rotation((original + TURN.get(main_direction(page), 0)) % 360)
+    try:
+        tables = [t for t in page.find_tables().tables if t.col_count >= 2]
+        return with_tables(page, tables) if tables else page.get_text()
+    finally:
+        page.set_rotation(original)  # the document is only open for reading, but leave it as found
+
+
+# How far to turn a page (clockwise, in degrees) so text running in this
+# direction reads left to right. A direction is a unit vector, y pointing down:
+# (0, -1) is text running up the page.
+TURN = {(0, -1): 90, (-1, 0): 180, (0, 1): 270}
+
+
+def main_direction(page):
+    """The direction most of the page's lines of text run in, (1, 0) for left to right."""
+    directions = [tuple(round(d) for d in line["dir"])
+                  for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])]
+    return max(set(directions), key=directions.count) if directions else (1, 0)
+
+
+def with_tables(page, tables):
+    """The page's text, each table's lines replaced by its rows.
+
+    Goes line by line, not block by block: a block can run from inside a table
+    to well below it (Fireface 802 p21). A line inside a table's box whose words
+    aren't all in the table (a caption or heading inside the ruling) is kept.
+    """
+    # Tables are found on the page as shown (turned, if it was); text positions
+    # are on the page as stored. The derotation matrix maps one to the other
+    # (it does nothing on an unturned page).
+    boxes = [pymupdf.Rect(t.bbox) * page.derotation_matrix for t in tables]
+    rows = [table_rows(page, t) for t in tables]
+    in_rows = [set(words(r)) for r in rows]
+    out, placed = [], set()
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):  # an image block has no lines
+            text = "".join(span["text"] for span in line["spans"])
+            x0, y0, x1, y1 = line["bbox"]
+            centre = pymupdf.Point((x0 + x1) / 2, (y0 + y1) / 2)
+            inside = next((i for i, box in enumerate(boxes) if centre in box), None)
+            if inside is None or not set(words(text)) <= in_rows[inside]:
+                out.append(text)
+            elif inside not in placed:
+                out.append(rows[inside])
+                placed.add(inside)
+    # A table with no line inside it (unlikely) goes at the end.
+    out += [rows[i] for i in range(len(tables)) if i not in placed]
+    return "\n".join(out)
+
+
+def words(text):
+    return re.findall(r"\w+", text)
+
+
+def table_rows(page, table):
+    """A table as text, one line per row, cells joined by " | ". A cell holds
+    the words whose centre is inside its box, in reading order: clipping the
+    text to the box instead lets a letter from the next cell in (MiCO p9)."""
+    page_words = page.get_text("words")  # (x0, y0, x1, y1, word, block, line, n), in reading order
+    def cell(box):
+        if not box:
+            return ""
+        box = pymupdf.Rect(box) * page.derotation_matrix  # see with_tables()
+        return " ".join(w[4] for w in page_words
+                        if pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2) in box)
+    rows = [" | ".join(cell(box) for box in row.cells) for row in table.rows]
+    return "\n".join(row for row in rows if row.replace("|", "").strip())  # drop empty rows
 
 
 def extract_markdown(folder, device):

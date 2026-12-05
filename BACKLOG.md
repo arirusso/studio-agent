@@ -3,10 +3,6 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
-  - [Better table extraction](#better-table-extraction) [2]
-    - [Table finder](#table-finder)
-    - [Vision model on the page image](#vision-model-on-the-page-image)
-    - [Hand-written corrections](#hand-written-corrections)
   - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
@@ -21,6 +17,11 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
   - [Issues for contributor-sized work](#issues-for-contributor-sized-work)
+- **After going public**
+  - [Better table extraction](#better-table-extraction) [2]
+    - [Split aligned lines into rows](#split-aligned-lines-into-rows)
+    - [Vision model on the page image](#vision-model-on-the-page-image)
+    - [Hand-written corrections](#hand-written-corrections)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -269,11 +270,11 @@ A nearly empty PDF page (SR-16 p72: 11 characters) becomes a chunk that can take
 
 ### Better table extraction
 
-PDF text extraction reads tables column by column, losing which cell belongs to which row (the SR-16 troubleshooting chart, p70). Measured on the LM-62's jack table, which has one blank cell (test studio eval, `table` kind, 3 runs, Dec 4, 2026): the insert return's nominal level, blank, was answered "+4 dBu" 3 of 3; the aux send's, shifted by the blank, "-10 dBV" 2 of 3; the main outs' maximum, in a column with no blank, wrong once (+21 dBu, the aux send's). A step per page before chunking, cached like OCR, checked with the eval. Its sub-items are in order of preference.
+Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines between their rows, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). Measured Dec 4, 2026: "What MIDI note does the SR-16's Tom 2 pad send by default?" got 41, Tom 3's, in 3 of 3 runs (the page says 045); the Ride's was right 3 of 3. Not needed to go public, but next after it (Ari, Dec 4, 2026). The sub-items below are what's left to try, in order.
 
-#### Table finder
+#### Split aligned lines into rows
 
-PyMuPDF's `find_tables()` or pdfplumber rebuilds rows from word positions. Deterministic and can't invent anything; works best on ruled tables.
+The note list is found as a table (its header row is ruled), but its 12 rows share one cell per column. Split a cell row into several when every non-empty cell has the same number of lines at the same heights, as here. Deterministic, from positions the PDF already has. Risk: a row whose cells all wrap prose onto the same number of aligned lines would be split mid-sentence (words kept, rows wrong); split only at 3 or more lines, then check every split row in the real manuals with the word comparison used for the table finder. Measure on Tom 2, and on p52.
 
 #### Vision model on the page image
 

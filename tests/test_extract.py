@@ -1,3 +1,5 @@
+import pymupdf
+
 from studio_agent import extract as extract_module
 from studio_agent.extract import extract, extract_manual, extract_markdown, extract_pdf
 from studio_agent.ocr import OCRUnavailable
@@ -109,3 +111,56 @@ def test_a_repeated_heading_gets_a_number(monkeypatch):
     text = f"### Overview\n\n{para(60)}\n\n### Overview\n\n{para(60)}"
     names = [name for name, _ in extract_module.sections(text, "manual")]
     assert names == ["manual/overview", "manual/overview-2"]
+
+
+def ruled_table_pdf(path, rows):
+    """A PDF page with a heading, a ruled table written a column at a time (as
+    real manuals' tables are, so plain extraction reads it column by column),
+    and a line after it."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((54, 60), "Jack specifications", fontsize=12)
+    widths, height, top = [120, 80, 80], 20, 80
+    for col in range(len(widths)):
+        left = 54 + sum(widths[:col])
+        for r, row in enumerate(rows):
+            box = pymupdf.Rect(left, top + r * height, left + widths[col], top + (r + 1) * height)
+            page.draw_rect(box)
+            if row[col]:
+                page.insert_textbox(box + (3, 3, -3, 3), row[col], fontsize=9)
+    page.insert_text((54, top + len(rows) * height + 30), "End of the table.", fontsize=10)
+    doc.save(path)
+    return path
+
+
+def printed_sideways(src, path):
+    """src's page drawn turned a quarter, as a landscape chart is printed on a
+    portrait page: its text runs up the page."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.show_pdf_page(page.rect, pymupdf.open(src), 0, rotate=90)
+    doc.save(path)
+    return path
+
+
+ROWS = [("Jack", "Nominal", "Maximum"),
+        ("Insert return", "", "+19 dBu"),  # a blank cell
+        ("Aux send", "+4 dBu", "+21 dBu")]
+
+
+def test_a_ruled_table_is_read_as_rows(tmp_path):
+    text = extract_pdf(ruled_table_pdf(tmp_path / "t.pdf", ROWS), DEVICE)[0]["text"]
+    assert text.splitlines() == [
+        "Jack specifications",
+        "Jack | Nominal | Maximum",
+        "Insert return |  | +19 dBu",  # the blank cell stays blank
+        "Aux send | +4 dBu | +21 dBu",
+        "End of the table.",  # the text around the table keeps its place
+    ]
+
+
+def test_a_sideways_table_is_turned_and_read_as_rows(tmp_path):
+    flat = ruled_table_pdf(tmp_path / "flat.pdf", ROWS)
+    text = extract_pdf(printed_sideways(flat, tmp_path / "sideways.pdf"), DEVICE)[0]["text"]
+    assert "Insert return |  | +19 dBu" in text
+    assert "Aux send | +4 dBu | +21 dBu" in text
