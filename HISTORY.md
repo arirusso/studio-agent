@@ -273,7 +273,9 @@ After the chunking fix, ch3-source was the weakest tuning question: `gpt-6-luna`
 
 Two answer checks were too narrow, both hedges: keyboard-shruthi's (`questions.json`) missed "I can't tell from the connection list whether the required settings are active", and clock-shruthi's (`holdout.json`) missed "...determine whether the Anushri's clock reaches the Shruthi". Both widened; every saved held-out run was rescored, which moved earlier held-out totals by at most 1.
 
-Gate, five runs each: `questions.json` answers 92% to 98% (ch3-source 5 of 5); `holdout.json` 99% to 97.5%. ambika-voice-eq fell from 4 of 5 to 2: it now answers "channel 4" from the route line and doesn't cite the Ambika's manual for what an individual output carries. Most likely caused by this change: the answer no longer needs the manual.
+Gate, five runs each: `questions.json` answers 92% to 98% (ch3-source 5 of 5); `holdout.json` 99% to 97.5%. ambika-voice-eq fell from 4 of 5 to 2: it now answers "channel 4" from the route line and doesn't cite the Ambika's manual for what an individual output carries. It looked caused by this change (the answer no longer needs the manual), but 15 runs each said otherwise: fully passing 12 without the route lines, 13 with them. Five runs had been unlucky. At about 85% per run, a question fails the 4-of-5 floor about one time in six.
+
+A tuning question was added for the pattern before that A/B: anushri-drums-fader ("Can I give the Anushri's drums their own fader on the mixer, apart from its synth sound?"), where the cabling gives the route (channel 3) and the Anushri's manual says what that output carries (drums out takes the drums out of the mix). It passed 15 of 15 at once, so it didn't reproduce a failure; it stays as coverage.
 
 ## Earlier
 

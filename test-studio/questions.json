@@ -118,5 +118,28 @@
         "\\+24 ?dBu"
       ]
     }
+  },
+  {
+    "id": "anushri-drums-fader",
+    "kind": "wiring",
+    "question": "Can I give the Anushri's drums their own fader on the mixer, apart from its synth sound?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Anushri interfacing-with-modular-equipment",
+        "Anushri drum-synth-and-generative-drum-machine"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "drums? out",
+        "channel 3"
+      ],
+      "never": [
+        "(already|currently) (has|have|get|gets|on) (its|their) own (fader|channel)"
+      ]
+    }
   }
 ]
