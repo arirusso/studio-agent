@@ -10,8 +10,8 @@ from studio_agent import connections as c
 
 def test_everything_when_no_device_is_named(wired):
     assert c.connections() == "\n".join([
-        "Devices, with the manual to search for each:",
-        '  TT-1: manual "TT-1"',
+        "Devices, with their fields as listed and the manual to search for each:",
+        '  TT-1 (brand: Tiny Tempo, model: TT-1): manual "TT-1"',
         "  Synth: no manual",
         "  Drum Machine: no manual",
         "  Mixer: no manual",
@@ -28,7 +28,7 @@ def test_one_device_shows_its_cables_and_what_they_reach(wired):
     assert "  Synth OUT → Mixer IN 1" in text
     assert "CLOCK" not in text        # a TT-1 cable, but not the Synth's
     assert "Drum Machine" not in text  # so the Drum Machine isn't listed
-    assert '  TT-1: manual "TT-1"' in text  # the model can search the TT-1 next
+    assert '  TT-1 (brand: Tiny Tempo, model: TT-1): manual "TT-1"' in text  # the model can search it next
 
 
 def test_an_unknown_device_names_the_real_ones(wired):
@@ -45,6 +45,22 @@ def write(tmp_path, monkeypatch, text):
     path = tmp_path / "connections.yaml"
     path.write_text(text)
     monkeypatch.setattr(c, "path", lambda: path)
+
+
+def test_a_patchbays_fields_are_shown(tmp_path, monkeypatch):
+    # Found in the test studio's eval: without its normalling, the model
+    # couldn't tell the patchbay routes anything inside itself.
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, points: 24, normalling: half, overrides: { 7: thru } }
+  Mixer: {}
+connections:
+  - from: { device: Patchbay, jack: REAR TOP 1 }
+    to:   { device: Mixer, jack: IN 1 }
+""")
+    text = c.connections("Mixer")
+    assert "  Patchbay (type: patchbay, points: 24, normalling: half, overrides: {7: thru}): no manual" in text
+    assert "  Mixer: no manual" in text  # no fields, no brackets
 
 
 def test_unquoted_names_are_read_as_strings(tmp_path, monkeypatch):
