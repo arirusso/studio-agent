@@ -267,6 +267,14 @@ ch3-source fell to 2 of 5 and keyboard-shruthi to 3 in the last column. ch3-sour
 
 An eval blind spot this showed: a need names a section, so it's met when the section comes back even if the chunk holding the fact doesn't (a page's chunks are merged into its result only if they rank within the first 15). The answer checks catch it; recall doesn't.
 
+### Say what each patchbay point's normal joins (done Dec 5, 2026)
+
+After the chunking fix, ch3-source was the weakest tuning question: `gpt-6-luna` stated the route through patchbay point 1 as fact, or stopped at the mixer's "Patchbay REAR TOP 1". Asking for the caveat in the prompt had failed before, and data-side notes had worked, so the patchbay now gets a line per point whose two rear jacks are both cabled: "Point 1's normal joins Anushri AUDIO OUT (REAR BOTTOM 1) to LM-62 CHANNEL 3 INPUT (REAR TOP 1), unless a front-panel cord changes it." It shows in any lookup that lists the patchbay, the mixer's included. 15 runs each: answers naming the front-panel cord 15 (before 9), fully passing 15 (13), lookups 18 (26). In the owner's studio: four lines, for the QuadraVerb's effects loop.
+
+Two answer checks were too narrow, both hedges: keyboard-shruthi's (`questions.json`) missed "I can't tell from the connection list whether the required settings are active", and clock-shruthi's (`holdout.json`) missed "...determine whether the Anushri's clock reaches the Shruthi". Both widened; every saved held-out run was rescored, which moved earlier held-out totals by at most 1.
+
+Gate, five runs each: `questions.json` answers 92% to 98% (ch3-source 5 of 5); `holdout.json` 99% to 97.5%. ambika-voice-eq fell from 4 of 5 to 2: it now answers "channel 4" from the route line and doesn't cite the Ambika's manual for what an individual output carries. Most likely caused by this change: the answer no longer needs the manual.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

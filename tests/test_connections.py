@@ -150,3 +150,59 @@ connections:
 def test_manual_for(key, fields, expected):
     manuals = ["BeatStep Pro", "SR-16", "Symetrix 525"]
     assert c.manual_for(key, fields, manuals) == expected
+
+
+def test_a_patchbay_lists_what_each_point_s_normal_joins(tmp_path, monkeypatch):
+    # Shown even in the mixer's lookup, where gpt-6-luna used to stop at the
+    # patchbay's jack; a point with one rear jack cabled gets no line.
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, normalling: half }
+  Synth: {}
+  Mixer: {}
+connections:
+  - from: { device: Synth, jack: OUT }
+    to:   { device: Patchbay, jack: REAR BOTTOM 1 }
+  - from: { device: Patchbay, jack: REAR TOP 1 }
+    to:   { device: Mixer, jack: IN 3 }
+  - from: { device: Patchbay, jack: REAR TOP 2 }
+    to:   { device: Mixer, jack: IN 4 }
+""")
+    text = c.connections("Mixer")
+    assert ("Point 1's normal joins Synth OUT (REAR BOTTOM 1) to Mixer IN 3 (REAR TOP 1), "
+            "unless a front-panel cord changes it.") in text
+    assert "Point 2" not in text
+    assert "This list has one in this point." not in text
+
+
+def test_a_route_line_says_when_a_front_cord_is_listed_in_its_point(tmp_path, monkeypatch):
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, normalling: half }
+  Synth: {}
+  Mixer: {}
+  Drum: {}
+connections:
+  - from: { device: Synth, jack: OUT }
+    to:   { device: Patchbay, jack: REAR BOTTOM 1 }
+  - from: { device: Patchbay, jack: REAR TOP 1 }
+    to:   { device: Mixer, jack: IN 3 }
+  - from: { device: Drum, jack: OUT }
+    to:   { device: Patchbay, jack: FRONT BOTTOM 1 }
+""")
+    assert "unless a front-panel cord changes it. This list has one in this point." in c.connections("Mixer")
+
+
+def test_an_open_patchbay_lists_no_normals(tmp_path, monkeypatch):
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, normalling: open }
+  Synth: {}
+  Mixer: {}
+connections:
+  - from: { device: Synth, jack: OUT }
+    to:   { device: Patchbay, jack: REAR BOTTOM 1 }
+  - from: { device: Patchbay, jack: REAR TOP 1 }
+    to:   { device: Mixer, jack: IN 3 }
+""")
+    assert "normal joins" not in c.connections("Mixer")

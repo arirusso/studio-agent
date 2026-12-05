@@ -22,7 +22,7 @@
     "checks": {
       "says": [
         "\\bthru\\b",
-        "(depend|without knowing|can't confirm|cannot confirm|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
+        "(depend|without knowing|can't (confirm|tell)|cannot (confirm|tell)|not (their|those devices'|the devices') (current )?settings|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
       ]
     }
   },

@@ -166,6 +166,32 @@ def manual_for(key, fields, manuals):
     return None
 
 
+def normal_routes(patchbay, fields, nets):
+    """A line per point whose REAR TOP and REAR BOTTOM jacks are both cabled,
+    saying what its normal joins, for the modes that join them. Measured
+    (Dec 5, 2026): with only the general note, gpt-6-luna stated the route
+    through point 1 as fact, or stopped at the mixer's "Patchbay REAR TOP 1";
+    the route next to the data, with its condition, is harder to miss. Shown
+    wherever the patchbay is listed, the mixer's lookup included."""
+    if fields.get("normalling") not in ("full", "half", "thru"):
+        return []
+    def others(jack):  # what's cabled to one of the patchbay's jacks
+        return [f"{d} {j}" for net in nets if (patchbay, jack) in [(e[0], e[1]) for e in net["ends"]]
+                for d, j, _ in net["ends"] if (d, j) != (patchbay, jack)]
+    rear, front = {}, set()  # point number -> {"TOP": jack, "BOTTOM": jack}; points with a front cord
+    for net in nets:
+        for d, jack, _ in net["ends"]:
+            if d == patchbay and (m := re.fullmatch(r"(REAR|FRONT) (TOP|BOTTOM) (\d+)", jack.upper())):
+                if m[1] == "REAR":
+                    rear.setdefault(int(m[3]), {})[m[2]] = jack
+                else:
+                    front.add(int(m[3]))
+    return [f"    Point {n}'s normal joins {', '.join(others(j['BOTTOM']))} ({j['BOTTOM']}) "
+            f"to {', '.join(others(j['TOP']))} ({j['TOP']}), unless a front-panel cord changes it."
+            + (" This list has one in this point." if n in front else "")
+            for n, j in sorted(rear.items()) if len(j) == 2]
+
+
 def connections(device=None):
     """The cables touching one device (or all of them), as text for the model.
     Raises ValueError for a device that isn't in the list."""
@@ -193,6 +219,7 @@ def connections(device=None):
             front = any(dev == d and jack.upper().startswith("FRONT")
                         for net in nets for dev, jack, _ in net["ends"])
             lines.append(patchbay_note(devices[d], front_cords_listed=front))
+            lines += normal_routes(d, devices[d], nets)
     lines.append("Cables (→ points from the sending jack to the receiving jack):")
     lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
     return "\n".join(lines)

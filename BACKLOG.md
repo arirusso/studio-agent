@@ -126,7 +126,7 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 Starts when, over five runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 4 of the 5 runs; and no `never` check fails. Five runs, not two (Dec 5, 2026): with three questions, one miss put a single run under 90%. The per-question floor because pooling hides a question that always fails behind easy ones.
 
-Last measured Dec 5, 2026, after cutting Markdown chunks at headings and list items: recall 100% and answers 92% (74 of 80) on `questions.json`; recall 100% and answers 99% (159 of 160) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't: ch3-source passed fully in 2 of 5 runs (the patchbay's cord caveat, see [Prompt tuning](#prompt-tuning)) and keyboard-shruthi in 3 (a hedge, once a citation); the other seven in 4 or 5. Both look like run-to-run spread on `gpt-6-luna` more than a missing fact: at 75% per run, a question passes 4 of 5 only about 63% of the time.
+Last measured Dec 5, 2026, after the patchbay route lines: recall 100% and answers 98% (78 of 80) on `questions.json`; recall 100% and answers 97.5% (156 of 160, after a hedge check was widened) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't: ambika-voice-eq passed fully in 2 of 5 (answers from the route line without citing the Ambika's manual) and keyboard-shruthi in 3 (citing the MIDIpal); the other seven in 4 or 5.
 
 ### README, CONTRIBUTING, LICENSE
 
