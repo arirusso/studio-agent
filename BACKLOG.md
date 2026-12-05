@@ -3,9 +3,6 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
-  - [Better table extraction](#better-table-extraction) [2]
-    - [Vision model on the page image](#vision-model-on-the-page-image)
-    - [Hand-written corrections](#hand-written-corrections)
   - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
@@ -56,6 +53,10 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
+  - [Better table extraction](#better-table-extraction) [2]
+    - [Split aligned lines into rows](#split-aligned-lines-into-rows)
+    - [Vision model on the page image](#vision-model-on-the-page-image)
+    - [Hand-written corrections](#hand-written-corrections)
   - [Page links in citations](#page-links-in-citations) (low priority)
   - [Postgres with pgvector](#postgres-with-pgvector) (low priority)
 
@@ -268,7 +269,11 @@ A nearly empty PDF page (SR-16 p72: 11 characters) becomes a chunk that can take
 
 ### Better table extraction
 
-Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). The sub-items below are what's left to try.
+Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines between their rows, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). Measured Dec 4, 2026: "What MIDI note does the SR-16's Tom 2 pad send by default?" got 41, Tom 3's, in 3 of 3 runs (the page says 045); the Ride's was right 3 of 3. Moved below the go-public work (Ari, Dec 4, 2026). The sub-items below are what's left to try, in order.
+
+#### Split aligned lines into rows
+
+The note list is found as a table (its header row is ruled), but its 12 rows share one cell per column. Split a cell row into several when every non-empty cell has the same number of lines at the same heights, as here. Deterministic, from positions the PDF already has. Risk: a row whose cells all wrap prose onto the same number of aligned lines would be split mid-sentence (words kept, rows wrong); split only at 3 or more lines, then check every split row in the real manuals with the word comparison used for the table finder. Measure on Tom 2, and on p52.
 
 #### Vision model on the page image
 
