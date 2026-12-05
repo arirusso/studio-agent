@@ -33,7 +33,7 @@ You:    What year did the MX822 come out?
 Agent:  The MX822 manual doesn't state what year it came out. [MX822 p1]
 ```
 
-Ask from a chat app like Claude Desktop too, by voice if you like. Coming later: controlling your gear directly, over MIDI.
+Ask from a chat app that supports MCP, such as Claude Desktop, by voice if you like: studio-agent gives the app's model your manuals and your wiring to work from. Without a chat app, studio-agent has its own agent, on a web page or the command line. Coming later: controlling your gear directly, over MIDI.
 
 **Status:** early, a work in progress. Tested on macOS. The plan is in [`BACKLOG.md`](BACKLOG.md).
 
@@ -42,15 +42,16 @@ Ask from a chat app like Claude Desktop too, by voice if you like. Coming later:
 1. **Extract:** text is read from each manual, one record per PDF page (or per file, for a folder of Markdown; a long file is split at its headings). Scanned PDFs are OCR'd first.
 2. **Chunk:** the text is split into pieces of about 500 tokens, each tagged with its device and page.
 3. **Embed:** each piece is turned into a vector with OpenAI's embedding model and stored on your machine.
-4. **Ask:** the agent gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It loops until it has an answer (at most 10 turns), and cites each claim as [device page] or [connections].
+4. **Ask:** a model gets two tools, `search(query, device)` over the manuals and `connections(device)` over the studio's connection list, and decides what to call. It keeps calling them until it has an answer, and cites each claim as [device page] or [connections]. In a chat app, the app's model does this. On the web page and the command line, studio-agent's own agent does, on OpenAI's models, in at most 10 turns.
 
-Steps 1–3 are `studio-agent index`, which you run when manuals change; it only redoes the ones that did. Step 4 is `studio-agent ask`, or the web page.
+Steps 1–3 are `studio-agent index`, which you run when manuals change; it only redoes the ones that did.
 
 ## Requirements
 
 - macOS. Linux will likely work if `/usr/share/dict/words` exists (`apt install wamerican` on Debian and Ubuntu): `index` needs it to tell scans from digital PDFs. Windows is untested.
 - Python 3.14.
-- An OpenAI API key, from platform.openai.com. API billing is separate from a ChatGPT subscription.
+- An OpenAI API key, from platform.openai.com. studio-agent uses it to embed your manuals and each search, and its own agent uses it for answers. API billing is separate from a ChatGPT subscription.
+- A chat app that supports MCP, such as Claude Desktop. Optional: without one, use the web page or the command line.
 - Optional, for scanned manuals: Tesseract and Ghostscript (`brew install ocrmypdf` installs both).
 
 ## Install
@@ -113,13 +114,49 @@ Easiest: stand with your gear and describe the cables to your favorite chat agen
 
 To use a studio folder other than `~/Studio Agent`, add `--studio FOLDER` to any command, or set `STUDIO_AGENT_HOME`. Each folder keeps its own index.
 
-## Use
+## Ask from a chat app
+
+This is the main way to use studio-agent. A chat app that supports MCP, such as Claude Desktop, can search your manuals and read your connection list itself. The app runs the conversation, so you get follow-up questions, voice and the app's other features, and the chat runs on your subscription; studio-agent only pays for embedding each search (a tiny fraction of a cent).
+
+In Claude Desktop, open Settings → Developer → Edit Config, and add this to `claude_desktop_config.json`, with your own paths and key:
+
+```json
+{
+  "mcpServers": {
+    "studio-agent": {
+      "command": "/path/to/studio-agent/.venv/bin/studio-agent",
+      "args": ["mcp"],
+      "env": { "OPENAI_API_KEY": "sk-…" }
+    }
+  }
+}
+```
+
+The `env` line is needed because the app doesn't read your shell's settings. Restart the app. Then ask about your gear, or pick **ask_the_studio** from the + menu: it sends your question with the rules spelled out.
+
+The server tells the app's model to trust your manuals over its own knowledge and to cite every claim, but it can't enforce that. Check the citations. Answers here haven't been measured yet: the test questions in [`test-studio/`](test-studio/) measure studio-agent's own agent (below), not a chat app's model. After running `index`, restart the app so the server loads the new index.
+
+To see what the app actually searched for, read the server's log: `~/Library/Logs/Claude/mcp-server-studio-agent.log` has a line for every tool call, with its arguments, and for each search the pages it returned. Don't rely on the model's own account of its searches.
+
+## Or use studio-agent's own agent
+
+studio-agent can also answer by itself, with OpenAI's models, without a chat app: on a local web page, or on the command line, which shows each search as it happens.
+
+### The web page
+
+```bash
+.venv/bin/studio-agent web
+```
+
+Then open http://localhost:5001. It's reachable only from your own machine.
+
+### The command line
 
 ```bash
 .venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
 ```
 
-While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The question above, as the command line shows it:
+While it works, it prints each model call (a turn) with its tokens, and each search with the pages it returned. The first example at the top, as the command line shows it:
 
 ```text
 $ studio-agent ask "Can the BeatStep Pro drive the SR-16's tempo?"
@@ -139,48 +176,18 @@ Every turn resends the whole conversation so far, which is why the input tokens 
 - `--model gpt-6.1-sol`: a larger model, about 20 times the price.
 - `--plain`: plain RAG, one search and one model call, for comparison.
 
-For the web page:
-
-```bash
-.venv/bin/studio-agent web
-```
-
-Then open http://localhost:5001. It's reachable only from your own machine.
-
-## Use it from a chat app
-
-A chat app that supports MCP, such as Claude Desktop, can search your manuals and read your connection list itself. The app runs the conversation, so you get follow-up questions and the app's other features, and the chat runs on your subscription; studio-agent only pays for embedding each search (a tiny fraction of a cent).
-
-In Claude Desktop, open Settings → Developer → Edit Config, and add this to `claude_desktop_config.json`, with your own paths and key:
-
-```json
-{
-  "mcpServers": {
-    "studio-agent": {
-      "command": "/path/to/studio-agent/.venv/bin/studio-agent",
-      "args": ["mcp"],
-      "env": { "OPENAI_API_KEY": "sk-…" }
-    }
-  }
-}
-```
-
-The `env` line is needed because the app doesn't read your shell's settings. Restart the app. Then ask about your gear, or pick **ask_the_studio** from the + menu: it sends your question with the rules spelled out.
-
-The server tells the app's model to trust your manuals over its own knowledge and to cite every claim, but it can't enforce that the way `studio-agent ask` does. Check the citations. After running `index`, restart the app so the server loads the new index.
-
-To see what the app actually searched for, read the server's log: `~/Library/Logs/Claude/mcp-server-studio-agent.log` has a line for every tool call, with its arguments, and for each search the pages it returned. Don't rely on the model's own account of its searches.
-
 ## Cost
 
 - **Indexing:** about half a cent for 16 manuals (about 275,000 tokens). Later runs only pay for manuals that changed.
-- **A question:** about $0.001 to $0.004 on the default model, depending on how many searches it makes. Each answer prints its own cost.
+- **A question in a chat app:** only the embedding of each search, a tiny fraction of a cent. The chat itself runs on your app's subscription.
+- **A question to studio-agent's own agent:** about $0.001 to $0.004 on the default model, depending on how many searches it makes. Each answer prints its own cost.
 
 It's worth setting a monthly spending limit in your OpenAI account.
 
 ## What leaves your machine
 
-- **Sent to OpenAI:** the text of your manuals, once, to embed it; then for each question, the question and the excerpts the agent found.
+- **Sent to OpenAI:** the text of your manuals, once, to embed it; then each search's query. With studio-agent's own agent, also each question and the excerpts it found.
+- **Sent to your chat app's provider,** when you ask from a chat app: the excerpts and connection-list lines its model asks for, as part of the conversation.
 - **Stays local:** the PDFs, the index and OCR cache (in a hidden `.studio-agent` folder in `~/Studio Agent`) and the web page.
 
 ## Limitations
