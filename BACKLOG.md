@@ -3,9 +3,9 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **[Connections as a first-class source](#connections-as-a-first-class-source)**
+  - [Follow a chain across devices](#follow-a-chain-across-devices) [1]
   - [Eval questions about connections](#eval-questions-about-connections)
 - **[Test studio](#test-studio)**
-  - [Its connection list](#its-connection-list)
   - [Its eval questions](#its-eval-questions)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
@@ -82,6 +82,10 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 The connection list is a source on a par with the manuals, not an add-on: some people will list their cabling without any manuals. Needed for going public. Done so far (Dec 4, 2026): either source alone is enough, and the prompts, docs, `status` and `list_devices` treat them as equals (see `HISTORY.md`).
 
+### Follow a chain across devices
+
+Asked "If I play the keyboard, does the Shruthi hear it?" in the test studio (Dec 4, 2026), the agent looked up only the two ends, the keyboard and the Shruthi, never the Anushri, MIDIpal and Ambika between them. Three runs: twice "can't tell", once a confident "no", claiming the Anushri's MIDI out went nowhere (it goes to the MIDIpal). `connections(device)` returns one hop, so a chain needs a lookup per device along it, or one call for the whole list. Try the lowest rung first: a line in the prompts and the tool description saying so. If that isn't enough, a tool that returns the path between two devices. Measure on this question and the other chain questions once they're in the eval.
+
 ### Eval questions about connections
 
 No eval question needs the connection list, so the go-public target can't catch a regression in it. Add questions that do (what's in a device's chain; whether A can clock B as cabled), checked like the others: the agent calls `connections` and cites `[connections]`. On the test studio once it has its connection list.
@@ -90,13 +94,9 @@ No eval question needs the connection list, so the go-public target can't catch 
 
 A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
 
-### Its connection list
-
-The four Mutable devices and the LM-62 mixer, wired the way a small studio would be, with the MIDIpal between the sequencer and the synths, so the cross-device questions ("can the Anushri clock the Shruthi through the MIDIpal?") have real answers.
-
 ### Its eval questions
 
-Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here. Include the LM-62's spec-table questions as a `table` kind, scored apart from the rest: the insert return's nominal level (blank in the table: the answer should say the manual doesn't give it, `never` "+4 dBu"), the aux send's (+4 dBu; failed 1 of 3 on Dec 4), and one maximum level as a clean control.
+Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here. Include questions that need the connection list and several manuals (the MIDI chain from the keyboard to the Shruthi, whose every hop depends on a device setting; channel 1 silenced by its insert; what reaches channel 3 through the patchbay), and the LM-62's spec-table questions as a `table` kind, scored apart from the rest: the insert return's nominal level (blank in the table: the answer should say the manual doesn't give it, `never` "+4 dBu"), the aux send's (+4 dBu; failed 1 of 3 on Dec 4), and one maximum level as a clean control.
 
 ### Prompt tuning
 
@@ -122,7 +122,7 @@ Devices with no manual, manuals no device uses, and entries naming a device or f
 
 ### Follow signals through patchbays and devices
 
-`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first.
+`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: the tool prints only each device's manual, so the model doesn't even see that the patchbay is half-normalled (`type`, `normalling` and other device fields are dropped).
 
 ### Schematic
 

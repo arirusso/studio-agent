@@ -7,7 +7,7 @@ A small studio for building and measuring studio-agent against, committed so any
 .venv/bin/studio-agent ask --studio test-studio "Can the MIDIpal's arpeggiator play the Shruthi?"
 ```
 
-Its index goes in `test-studio/.studio-agent/`, which git ignores. See "Test studio" in [`BACKLOG.md`](../BACKLOG.md) for what's still to come: a connection list and eval questions.
+Its index goes in `test-studio/.studio-agent/`, which git ignores. See "Test studio" in [`BACKLOG.md`](../BACKLOG.md) for what's still to come: eval questions.
 
 ## The manuals
 
@@ -31,3 +31,12 @@ Its index goes in `test-studio/.studio-agent/`, which git ignores. See "Test stu
 ```
 
 The manual is meant to be funny, but only around the edges: every fact about the signal path (jacks, levels, routing, normals) is plain, since the eval checks those facts. Unlike the Mutable manuals, it's covered by this repository's AGPL licence.
+
+## The wiring
+
+`connections.yaml` lists how the test studio is cabled, in the patchlist format, with each device's jack names taken from its manual:
+
+- **MIDI:** a chain, keyboard → Anushri → MIDIpal → Ambika → Shruthi. Whether a note gets through depends on each device's settings (the Anushri's MIDI out filter, the MIDIpal's app, the Ambika's MIDI out mode), which only the manuals tell.
+- **Audio:** the Ambika's mix on LM-62 channel 1, through the Shruthi's filter on that channel's insert; the Anushri and one Ambika voice to channels 3 and 4 through a half-normalled patchbay; the LM-62's main outputs to a pair of monitors.
+
+The keyboard, the patchbay and the monitors have no manuals, on purpose.
