@@ -74,6 +74,9 @@ doesn't rule out a problem at the other.
 - Don't answer that a signal can't get somewhere, or that a jack goes nowhere, from \
 lookups of other devices: a device's own lookup, or every cable, is the only proof of \
 what it's cabled to. Follow each cable out of the starting device first.
+- When a signal or MIDI path runs through a device (an effect in an insert, a filter, \
+a MIDI processor), search that device's manual for what it does to what comes in: \
+whether it passes it on, and when.
 - If the sources don't answer the question, or answer only part of it, say so plainly \
 and say what's missing. Anything you add from general knowledge must be labelled as \
 general knowledge, never presented as what the manual says.

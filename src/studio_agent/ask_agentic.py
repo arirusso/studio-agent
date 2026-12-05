@@ -43,6 +43,9 @@ connections tool). Use either or both, as many times as you need.
 - Don't answer that a signal can't get somewhere, or that a jack goes nowhere, from
   lookups of other devices: a device's own lookup, or every cable, is the only proof
   of what it's cabled to. Follow each cable out of the starting device first.
+- When a signal or MIDI path runs through a device (an effect in an insert, a filter, a
+  MIDI processor), search that device's manual for what it does to what comes in:
+  whether it passes it on, and when.
 - If the sources don't contain the answer, or contain only part of it, say so plainly
   and say what information is missing. Do not fill gaps from memory.
 """

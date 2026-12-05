@@ -4,6 +4,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
+  - [Find facts inside lists](#find-facts-inside-lists) [2]
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
@@ -84,6 +85,10 @@ Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unu
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
+### Find facts inside lists
+
+Blocks going public. The Shruthi's manual gives the cause of the test studio's silent channel 1 (external audio goes through its VCA, so you hear nothing until a note opens it) as item 5 of a rear-panel connector list, after a long paragraph on power-supply polarity. That chunk's embedding is mostly about power and panel switches, so searches for what the audio input does rarely reach it: 4 of 15 runs (Dec 5, 2026), and when they did, the answer gave the cause every time. Real manuals do this often. Options, each to measure with the eval since it changes every search: smaller chunks for lists (one item per chunk, with its heading), or a search on the jack's name from the connection list ("AUDIO IN").
+
 ### Manual mapping file
 
 Deferred until a real device name can't be matched: plain matching covers the current studio. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
@@ -124,7 +129,7 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 ### Go public
 
-Starts when, on the test studio's eval, the agent's cross-device recall is 90% or more, and the cross-device answer checks pass at 90% or more over two runs with no `never` check failing.
+Starts when, on the test studio's eval pooled over five runs, the agent's cross-device recall is 90% or more and the cross-device answer checks pass at 90% or more, with no `never` check failing. Five, not two (Dec 5, 2026): with three cross-device questions, one miss puts a single run under 90%. Last measured Dec 5, 2026: recall 100%, answers 89% (71 of 80); ch1-silent missed the Shruthi's VCA in all five (see [Find facts inside lists](#find-facts-inside-lists)). More cross-device questions would make the gate mean more.
 
 ### README, CONTRIBUTING, LICENSE
 
