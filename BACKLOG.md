@@ -3,7 +3,7 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
-  - [Show device fields to the model](#show-device-fields-to-the-model)
+  - [Say what a patchbay's normal hides](#say-what-a-patchbays-normal-hides)
   - [Better table extraction](#better-table-extraction) [2]
     - [Table finder](#table-finder)
     - [Vision model on the page image](#vision-model-on-the-page-image)
@@ -82,6 +82,8 @@ A Markdown manual's sections are named after the file, so citations read `[Anush
 
 ### Prompt tuning
 
+Found Dec 4, 2026: asked why mixer channel 1 is silent, the agent sometimes looks up only the Ambika, sees a good cable to the mixer, and never looks up the LM-62, whose lookup shows the insert loop (1 of 5 runs on main, 2 of 5 on the device-fields branch). It doesn't treat a troubleshooting question as a path to trace, so the chain line doesn't help: say to look up both ends of a signal's path. Once, the keyboard-to-Shruthi question also got a confident "no" from two lookups and no searches, as before the chain line (1 of 6 runs since).
+
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
 ### Manual mapping file
@@ -102,13 +104,13 @@ Turn a device into the manual name `search(device=...)` takes, with plain matchi
 
 Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
 
-### Show device fields to the model
+### Say what a patchbay's normal hides
 
-`connections` prints each device's manual but drops its other fields, so the model can't see that the test studio's patchbay is half-normalled (`type: patchbay`, `normalling: half`). Print them with the device. The first step of "Follow signals through patchbays and devices", and enough for the agent to say the list can't show the normal instead of stopping at "Patchbay REAR TOP 1" or stating the normal as fact. Measure on `ch3-source`.
+With the patchbay's fields shown, the agent names the Anushri as channel 3's source (4 of 5 runs, Dec 4, 2026) but states the normal as fact every time: none says the list doesn't show front-panel patch cords, which would break it. The prompt already says the list doesn't show normals; the model ignores it. Next try: a line in the `connections` output for each patchbay, beside the data ("normals aren't in the list; a front-panel patch cord breaks one"). Weakness: `connections.py` then knows one device type, where it has only printed fields so far. Measure on `ch3-source`'s hedge check.
 
 ### Follow signals through patchbays and devices
 
-`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: "Show device fields to the model". Measured in the test studio's eval (Dec 4, 2026), "What's feeding channel 3 on the mixer?": twice the agent answered "Patchbay REAR TOP 1" and stopped, once it named the Anushri but stated the normal as fact; it never looked up the patchbay, and no run said the list can't show the normal.
+`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. Device fields are shown now (see `HISTORY.md`), which got the agent naming the Anushri; saying the normal could be broken is "Say what a patchbay's normal hides".
 
 ### Schematic
 

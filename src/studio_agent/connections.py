@@ -7,13 +7,15 @@ retrieval:
   1. read the YAML file
   2. keep the cables that touch the device asked about (an exact name match),
      or all of them
-  3. return them as lines of text, with each device's manual name, so the
-     model can go on to search that manual
+  3. return them as lines of text, with each device's fields as written
+     (brand, model, a patchbay's type and normalling...) and its manual name,
+     so the model can go on to search that manual
 No embeddings: the file is small and structured, so code finds the answer
 exactly, and only when the model asks (the file isn't pasted into every prompt).
 
 Not done yet: following a signal through a patchbay's normals or inside a
-device; patchlist has no normaliser for that so far. And YAML comments
+device; patchlist has no normaliser for that so far. The model sees a
+patchbay's normalling mode, but not where its normals lead. And YAML comments
 ("# unverified") are dropped when the file is read, so the model never sees them.
 
 Run on its own to see what the model would get:
@@ -82,6 +84,13 @@ def describe(net):
     return text + (f" ({net['type']})" if net["type"] in ("usb", "link") else "")
 
 
+def fields_text(fields):
+    """A device's fields as written, for example "type: patchbay, points: 8,
+    normalling: half"; a nested mapping (a patchbay's overrides) in braces."""
+    show = lambda v: "{" + fields_text(v) + "}" if isinstance(v, dict) else str(v)
+    return ", ".join(f"{key}: {show(value)}" for key, value in fields.items())
+
+
 def simplify(name):
     return re.sub(r"[\s-]", "", name).lower()  # ignore case, spaces and hyphens
 
@@ -120,10 +129,11 @@ def connections(device=None):
              if device is None or d == device or any(d == e[0] for net in kept for e in net["ends"])]
     manuals = studio.manuals()
 
-    lines = ["Devices, with the manual to search for each:"]
+    lines = ["Devices, with their fields as listed and the manual to search for each:"]
     for d in shown:
         manual = manual_for(d, devices[d], manuals)
-        lines.append(f"  {d}: " + (f'manual "{manual}"' if manual else "no manual"))
+        fields = f" ({fields_text(devices[d])})" if devices[d] else ""
+        lines.append(f"  {d}{fields}: " + (f'manual "{manual}"' if manual else "no manual"))
     lines.append("Cables (→ points from the sending jack to the receiving jack):")
     lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
     return "\n".join(lines)
