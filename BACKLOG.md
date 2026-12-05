@@ -89,6 +89,8 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 
 Blocks going public. The Shruthi's manual gives the cause of the test studio's silent channel 1 (external audio goes through its VCA, so you hear nothing until a note opens it) as item 5 of a rear-panel connector list, after a long paragraph on power-supply polarity. That chunk's embedding is mostly about power and panel switches, so searches for what the audio input does rarely reach it: 4 of 15 runs (Dec 5, 2026), and when they did, the answer gave the cause every time. Real manuals do this often. Options, each to measure with the eval since it changes every search: smaller chunks for lists (one item per chunk, with its heading), or a search on the jack's name from the connection list ("AUDIO IN").
 
+Done so far (Dec 5, 2026): a Markdown heading now starts a chunk, which brought the sentence into the 5 results for 15 of 33 of the agent's earlier queries (from 4). The chunk is still the whole rear-panel list, mostly power-supply polarity. Next: one list item per chunk, with its heading. A simulation that re-embeds one chunk overstates the gain (it predicted 29 of 33 for cutting at headings), since the change sharpens every other chunk too. Eval blind spot: a need names a section, so it's met when the section comes back even if the chunk holding the fact doesn't.
+
 ### Manual mapping file
 
 Deferred until a real device name can't be matched: plain matching covers the current studio. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
@@ -131,7 +133,7 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 Starts when, over five runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 4 of the 5 runs; and no `never` check fails. Five runs, not two (Dec 5, 2026): with three questions, one miss put a single run under 90%. The per-question floor because pooling hides a question that always fails behind easy ones.
 
-Last measured Dec 5, 2026: recall 100% and answers 89% (71 of 80) on `questions.json`; recall 96% and answers 96% (153 of 160) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't. Questions fully passing in 5 runs: ch1-silent 0 (the Shruthi's VCA, see [Find facts inside lists](#find-facts-inside-lists)), clock-shruthi 1 (didn't search the Ambika for whether it forwards clock), keyboard-shruthi 3, the other six 4 or 5.
+Last measured Dec 5, 2026, after cutting Markdown chunks at headings: recall 100% and answers 92% (74 of 80) on `questions.json`; recall 98% and answers 96% (153 of 160) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't. Questions fully passing in 5 runs: ch1-silent 1 (the Shruthi's VCA, see [Find facts inside lists](#find-facts-inside-lists)), clock-shruthi 3, ch3-source, keyboard-shruthi and ambika-voice-eq 4 or 5, the other four 5.
 
 ### README, CONTRIBUTING, LICENSE
 

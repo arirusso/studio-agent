@@ -12,6 +12,7 @@ Run on its own to inspect the output:
 import math
 import re
 
+HEADING_LINE = re.compile(r"#{1,6}\s")  # a Markdown heading, "## Setup"
 CHUNK_CHARS = 2000   # about 500 tokens, at roughly 4 characters per token
 OVERLAP_CHARS = 300  # about 75 tokens carried over from the previous part
 MIN_CHARS = 200      # a Markdown chunk shorter than this joins a neighbour
@@ -71,15 +72,23 @@ def markdown_parts(text):
     message types (Program Change among them) in one chunk with half of an
     unrelated parameter table, and the mix kept that chunk out of the top 5
     for a program-change question; on its own it made the top 5 (Dec 1, 2026).
-    Also starting a chunk at every heading was tried: it made many tiny chunks
-    (a "See Also" link, a heading and one line) for no gain on that question.
+    A heading also starts a chunk, so a chunk never runs on into the next
+    section: the Shruthi's rear-panel list, followed by the start of
+    "Controls and navigation" in one chunk, put its audio input's one line
+    ("you won't hear anything until a note ... opens the VCA") in the top 5
+    for only 4 of 33 of the agent's own queries; cut at the heading, 29 of 33
+    (simulated, Dec 5, 2026). Tried before without the merge below (Dec 1):
+    it made many tiny chunks (a "See Also" link, a heading and one line).
     """
     chunks, current = [], []
     for block in re.split(r"\n\s*\n", text):  # one or more blank lines
         lines = non_blank(block)
         if not lines:
             continue
-        if current and size(current + lines) > CHUNK_CHARS:
+        # A heading starts a new chunk, unless the chunk so far is only
+        # headings (keep "### Controls" with the "#### Pages" under it).
+        at_heading = HEADING_LINE.match(lines[0]) and not all(HEADING_LINE.match(l) for l in current)
+        if current and (at_heading or size(current + lines) > CHUNK_CHARS):
             chunks.append(current)
             current = []
         if size(lines) > CHUNK_CHARS:

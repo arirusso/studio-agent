@@ -250,6 +250,12 @@ The three cross-device questions in `questions.json` had become what prompt chan
 
 Two fixes to the questions themselves, before the baseline: "the Anushri's mixer channel" was read as the Anushri's own mixer in 2 of 3 failures, so the question names the LM-62; a hedge check missed "gives no output-level specification", so it was widened and the saved answers rescored. Baseline, five runs: recall 96%, answers 96% (153 of 160). Pooling let ch1-silent's 0 of 5 hide behind easy questions, so the go-public gate now also needs each question to pass fully in 4 of 5 runs.
 
+### Cut Markdown chunks at headings (done Dec 5, 2026)
+
+The Shruthi's cause for the silent channel 1 is one line in a rear-panel connector list, and its chunk ran on into the next section ("Controls and navigation"). For the agent's 33 earlier Shruthi queries, that section reached the 5 results 4 times. Simulated by re-embedding that one chunk cut at the heading: 29 of 33. So a Markdown heading now starts a chunk, unless the chunk so far is only headings; the short-chunk merge (under 200 characters) keeps the tiny chunks that sank this on Dec 1. Real result: 15 of 33. The simulation changed one chunk, but every chunk got smaller and sharper, competitors included. Shruthi chunks 45 to 82 (median 1,697 to 641 characters).
+
+Gate, five runs each: `questions.json` answers 89% to 92%, `holdout.json` 96% (unchanged), clock-shruthi fully passing 1 to 3 of 5, ch1-silent 0 to 1. The owner's manuals (a copy; only the MIDIHub is Markdown): plain-search eval unchanged at 75%.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

@@ -86,3 +86,14 @@ def test_markdown_merges_a_very_short_chunk_into_its_neighbour():
 def test_markdown_merges_a_very_short_first_chunk_into_the_next():
     chunks = chunk_page(markdown("Intro.\n\n" + table("Parameter", 120)))
     assert chunks[0]["text"].startswith("Intro.\n| Parameter | Description |")
+
+
+def test_markdown_starts_a_chunk_at_a_heading():
+    # The Shruthi case: a section's end ran on into the next section's start,
+    # and the mix kept a one-line fact out of the top 5. Headings in a row
+    # stay together with the text under them.
+    connectors = "## Rear panel\n\n" + "\n".join(f"- **{n}**: a connector, described at some length." for n in range(1, 6))
+    controls = "### Controls\n\n#### Pages\n\n" + "The parameters are edited by blocks of four, one per knob. " * 4
+    chunks = chunk_page(markdown(connectors + "\n\n" + controls))
+    assert [c["text"].splitlines()[0] for c in chunks] == ["## Rear panel", "### Controls"]
+    assert chunks[1]["text"].splitlines()[1] == "#### Pages"
