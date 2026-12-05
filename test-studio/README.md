@@ -14,6 +14,12 @@ Its index goes in `test-studio/.studio-agent/`, which git ignores. Its eval ques
 .venv/bin/studio-agent eval test-studio/questions.json --studio test-studio --agent
 ```
 
+`holdout.json` holds more questions of the same kind, held out: never tune on them. Choose and test a change on `questions.json`; run `holdout.json` only to judge it:
+
+```bash
+.venv/bin/studio-agent eval test-studio/holdout.json --studio test-studio --agent
+```
+
 ## The manuals
 
 `Manuals/` holds five manuals: a made-up mixer's, and those of four discontinued Mutable Instruments desktop devices.

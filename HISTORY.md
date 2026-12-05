@@ -244,6 +244,12 @@ The go-public gate, pooled over five runs on main: cross-device recall 94%, answ
 
 The eval's check had passed on the word "VCA" alone, so it now requires the cause (a note or trigger opening the VCA, or the VCA closed). The gate again, five runs with the stricter check: recall 100%, answers 89% (71 of 80), the VCA cause missed in all five. The answer gives the cause whenever the search finds the sentence, so the remaining gap is retrieval (backlog: Find facts inside lists).
 
+### Held-out questions (done Dec 5, 2026)
+
+The three cross-device questions in `questions.json` had become what prompt changes were tuned against, so a pass there said less and less about other questions. `test-studio/holdout.json` adds six, written from the manuals and the cabling rather than from failures seen: clock from the Anushri to the Shruthi, an Ambika voice on its own channel, the Anushri's drums to the monitors, the Ambika's output level against the mixer's input, the MIDIpal's arpeggiator on the Ambika, and an insert on the Anushri's channel (the LM-62 has inserts on channels 1 and 2 only). Rule: never tune on them; a new failure pattern gets a new question in `questions.json`.
+
+Two fixes to the questions themselves, before the baseline: "the Anushri's mixer channel" was read as the Anushri's own mixer in 2 of 3 failures, so the question names the LM-62; a hedge check missed "gives no output-level specification", so it was widened and the saved answers rescored. Baseline, five runs: recall 96%, answers 96% (153 of 160). Pooling let ch1-silent's 0 of 5 hide behind easy questions, so the go-public gate now also needs each question to pass fully in 4 of 5 runs.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

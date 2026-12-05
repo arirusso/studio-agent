@@ -1,0 +1,136 @@
+[
+  {
+    "id": "clock-shruthi",
+    "kind": "wiring",
+    "question": "Can the Anushri's sequencer set the tempo of the Shruthi's arpeggiator?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Anushri advanced-topics"
+      ],
+      [
+        "Shruthi sequencer-and-arpeggiator"
+      ],
+      [
+        "Ambika getting-started",
+        "Ambika system-preferences"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "clock",
+        "extern",
+        "\\b(depend\\w*|if|unless|must|needs? to|has to|only when)\\b"
+      ],
+      "never": [
+        "not (with|through) the (current |listed )?cabling|\\bno (MIDI )?(path|route|connection|cable) (from|between) (the )?Anushri|doesn't (reach|go to|connect to) the Shruthi"
+      ]
+    }
+  },
+  {
+    "id": "ambika-voice-eq",
+    "kind": "wiring",
+    "question": "I want to EQ one of the Ambika's voices on its own. Which mixer channel should I use?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Ambika getting-started"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "channel 4",
+        "individual"
+      ]
+    }
+  },
+  {
+    "id": "drums-monitors",
+    "kind": "wiring",
+    "question": "Will I hear the Anushri's drums in the monitors? Trace the path.",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "LM-62 p5",
+        "LM-62 p3"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "channel 3",
+        "patchbay",
+        "main (mix|fader|out)"
+      ]
+    }
+  },
+  {
+    "id": "ambika-level",
+    "kind": "wiring",
+    "question": "Is the Ambika's mix output at the right level for the mixer channel it's plugged into?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Ambika getting-started"
+      ],
+      [
+        "LM-62 p5"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "\\+4 ?dBu",
+        "(doesn't|does not|don't|do not|isn't|is not|no)\\b.{0,60}(give|list|say|state|specif|stated|given|listed|number|figure|establish)|unspecified|can't confirm|cannot confirm"
+      ]
+    }
+  },
+  {
+    "id": "midipal-arp-ambika",
+    "kind": "wiring",
+    "question": "Can I run my keyboard through the MIDIpal's arpeggiator to play the Ambika?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Anushri advanced-topics"
+      ],
+      [
+        "MIDIpal arpeggiator-arpeggio"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "anushri",
+        "\\bthru\\b",
+        "arpeggi"
+      ]
+    }
+  },
+  {
+    "id": "anushri-insert",
+    "kind": "wiring",
+    "question": "Can I patch an effect into the Anushri's channel on the LM-62 with an insert cable?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "LM-62 p4"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "channel 3",
+        "channels? 1 (and|or|&) 2|1 and 2 only|only (on )?channels? 1"
+      ]
+    }
+  }
+]
