@@ -17,6 +17,11 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
   - [Issues for contributor-sized work](#issues-for-contributor-sized-work)
+- **After going public**
+  - [Better table extraction](#better-table-extraction) [2]
+    - [Split aligned lines into rows](#split-aligned-lines-into-rows)
+    - [Vision model on the page image](#vision-model-on-the-page-image)
+    - [Hand-written corrections](#hand-written-corrections)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -53,10 +58,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
-  - [Better table extraction](#better-table-extraction) [2]
-    - [Split aligned lines into rows](#split-aligned-lines-into-rows)
-    - [Vision model on the page image](#vision-model-on-the-page-image)
-    - [Hand-written corrections](#hand-written-corrections)
   - [Page links in citations](#page-links-in-citations) (low priority)
   - [Postgres with pgvector](#postgres-with-pgvector) (low priority)
 
@@ -269,7 +270,7 @@ A nearly empty PDF page (SR-16 p72: 11 characters) becomes a chunk that can take
 
 ### Better table extraction
 
-Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines between their rows, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). Measured Dec 4, 2026: "What MIDI note does the SR-16's Tom 2 pad send by default?" got 41, Tom 3's, in 3 of 3 runs (the page says 045); the Ride's was right 3 of 3. Moved below the go-public work (Ari, Dec 4, 2026). The sub-items below are what's left to try, in order.
+Ruled tables are read row by row now (the table finder, done Dec 4, 2026; see `HISTORY.md`). Left: tables without ruling lines between their rows, which still come out a column at a time, each column one long run (the SR-16's MIDI note lists, p48 and p52: "Kick Snare Cls Hat …" then "036 038 042 …"). Measured Dec 4, 2026: "What MIDI note does the SR-16's Tom 2 pad send by default?" got 41, Tom 3's, in 3 of 3 runs (the page says 045); the Ride's was right 3 of 3. Not needed to go public, but next after it (Ari, Dec 4, 2026). The sub-items below are what's left to try, in order.
 
 #### Split aligned lines into rows
 
