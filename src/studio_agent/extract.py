@@ -13,8 +13,9 @@ either:
   - a folder of Markdown files (a docs site's source): one record per file,
     "page" is the file's path without ".md", for example "clock" (a str).
     A long file (a whole manual in one file) is split at its headings, one
-    record per section, named file/heading: "manual/oscillator-1"
-    (sections(), below).
+    record per section, named file/heading: "clock/tap-tempo" (sections(),
+    below). When the folder holds only that one file, a section is named by
+    its heading alone, "oscillator-1": the file's name says nothing there.
 
 Run on its own to inspect the output:
   .venv/bin/python -m studio_agent.extract                 # summary per device
@@ -151,11 +152,13 @@ def table_rows(page, table):
 
 
 def extract_markdown(folder, device):
-    """Return one record per Markdown file in the folder, at any depth."""
+    """Return one record per Markdown file in the folder, at any depth, or per
+    section of a long one."""
     records = []
-    for path in sorted(folder.rglob("*.md")):  # rglob: recursive glob, like Dir.glob("**/*.md")
-        if path.name == "README.md":  # the repo's own readme, not part of the manual
-            continue
+    # rglob: recursive glob, like Dir.glob("**/*.md"). README.md is the repo's
+    # own readme, not part of the manual.
+    paths = [p for p in sorted(folder.rglob("*.md")) if p.name != "README.md"]
+    for path in paths:
         text = path.read_text()
         text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)  # drop images: ![alt](url)
         text = re.sub(r"<[^>]+>", "", text)                 # drop inline HTML tags
@@ -165,7 +168,7 @@ def extract_markdown(folder, device):
             page = path.relative_to(folder).with_suffix("").as_posix()
             page = page.removeprefix("docs/")  # MkDocs keeps pages in a docs/ folder
             records += [{"device": device, "page": name, "text": part}
-                        for name, part in sections(text, page)]
+                        for name, part in sections(text, page, prefix=len(paths) > 1)]
     return records
 
 
@@ -175,9 +178,12 @@ def slug(heading):
     return words.strip("-") or "section"
 
 
-def sections(text, page):
+def sections(text, page, prefix=True):
     """One file's text as [(page name, text)]: the file whole if it's short,
-    else one entry per section, named page/heading.
+    else one entry per section, named page/heading, or heading alone without
+    the prefix (a manual that is one file: "oscillator-1", not "manual/oscillator-1").
+    Citations show the name, and the model shortened "manual/advanced-topics"
+    to "advanced-topics" anyway.
 
     Split at the file's top heading level; a section still over SPLIT_CHARS
     splits again at the next level, and so on. Text before the first heading
@@ -199,10 +205,10 @@ def sections(text, page):
 
     named, seen = [], {}
     for title, part in joined:
-        name = f"{page}/{slug(title)}" if title else page
+        name = (f"{page}/{slug(title)}" if prefix else slug(title)) if title else page
         seen[name] = seen.get(name, 0) + 1
         if seen[name] > 1:
-            name += f"-{seen[name]}"  # a repeated heading: "manual/overview-2"
+            name += f"-{seen[name]}"  # a repeated heading: "overview-2"
         named.append((name, part))
     return named
 

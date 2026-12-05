@@ -23,7 +23,7 @@ from fakes import ScriptedModel, connections_call, message, search_call
     ("[SR-16 p49-50, p61]", {"SR-16 p49", "SR-16 p50", "SR-16 p61"}),  # the device's own hyphen is no range
     ("A bare [p3] names no device.", set()),
     ("Keyboard to Anushri [connections].", {"connections"}),  # the connection list
-    ("[connections; Anushri manual/advanced-topics]", {"connections", "Anushri manual/advanced-topics"}),
+    ("[connections; Anushri advanced-topics]", {"connections", "Anushri advanced-topics"}),
     ("No citations at all.", set()),
 ])
 def test_citations(answer, expected):

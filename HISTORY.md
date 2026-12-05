@@ -210,6 +210,12 @@ Checked by comparing words, old text against new, on every page of every text PD
 
 Results. Test studio, `table` kind, `gpt-6-luna`, 3 runs: every check passes in every run (before: the insert return "+4 dBu" 3 of 3, the aux send "-10 dBV" 2 of 3, the main outs' maximum wrong once). The insert return's check was widened to accept "does not specify" and "unspecified", which it had wrongly failed. The real studio's plain eval is unchanged (one rank moves from 3 to 4). Asked "The SR-16 sounds distorted. What's wrong and what should I do?", the agent cites the troubleshooting chart's row for it (mix volumes too loud, or the output overdriving the receiving input, p70).
 
+### Markdown section labels in citations (done Dec 4, 2026)
+
+A Markdown manual that is one long file had its sections named after the file, so citations read `[Anushri manual/advanced-topics]`, and the model sometimes shortened them to `[Anushri advanced-topics]`, which the eval counted as no citation. Now, when a manual's folder holds only that one file (a README aside), a section is named by its heading alone: `[Anushri advanced-topics]`. The text before the first heading keeps the file's name. A docs site of many files keeps `file/heading`, which tells its pages apart (the MIDIHub is many files, so unchanged). Rejected: having the eval accept the short form, which would hide the problem from the eval but not from a reader.
+
+Test studio, wiring questions, `gpt-6-luna`, 3 runs: every label the model wrote matched the index, so no cites check failed on form. The cites failures left are content: the Shruthi's manual not cited when the answer missed its VCA, one confident "no" with no searches (see "Prompt tuning" in the backlog), and `[MIDIpal overview]` cited for the MIDIpal passing notes on, which that section doesn't say. `ch3-source` passed all its checks once, the first time.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

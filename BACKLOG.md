@@ -2,8 +2,6 @@
 
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
-- **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
-  - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
 - **Connections**
@@ -75,10 +73,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 4. **Fine-tuning:** train a model further on examples, for a behaviour problem.
 
 ## Details
-
-### Markdown section labels in citations
-
-A Markdown manual's sections are named after the file, so citations read `[Anushri manual/advanced-topics]`. The model sometimes shortens that to `[Anushri advanced-topics]` (1 of 3 test-studio runs, Dec 4, 2026), which the eval counts as no citation. Either drop the file's own name when a manual folder holds one file (`[Anushri advanced-topics]`), or have the eval accept the short form. The first changes citations and the index (`index --full`); the second hides the problem from the eval but not from a reader.
 
 ### Prompt tuning
 
