@@ -230,6 +230,12 @@ Asked "If I play the keyboard, does the Shruthi hear it?", the agent sometimes l
 
 Measured side by side, `gpt-6-luna`: main traced the path through the MIDIpal in 13 of 15 runs (both misses the confident "no", after looking up only the keyboard and the Shruthi); with the line, 30 of 30, and every run named a Thru setting. Mean cost per question $0.0027 on main, $0.0030 with it. One run of the whole test-studio eval: 83% of answer checks, every table check passing; its `ch3-source` miss is the known one (looking up only the mixer).
 
+### Tell the model to look up the patchbay (done Dec 5, 2026)
+
+The plan was to make `gpt-6-luna` give the patchbay note's caveat (a front-panel cord can break the normal), which it had dropped 0 of 5 times on Dec 4. Measured again first, 15 runs of "What's feeding channel 3 on the mixer?" side by side: on main, every run that looked up the patchbay named the Anushri and gave the caveat (5 of 5), most likely thanks to the both-ends and don't-conclude-"no" lines since. An instruction at the end of the note ("When your answer depends on a path through it, say that front-panel cords could change it.") changed nothing: 4 of 5. The real failure was earlier: in 10 of 15 runs the agent looked up only the mixer, saw "Patchbay REAR TOP 1" and said the list doesn't show what feeds it, which the patchbay's own lookup does.
+
+So the note now ends with an action instead: "To see what's cabled to its other jacks, look it up." 15 runs: looked up the patchbay 14 (main 5), named the Anushri 14 (main 5), named it with the caveat 7 (main 5). The whole test-studio eval, 2 runs: 100% of answer checks (the first run to pass everything) and 92%. Asking `gpt-6-luna` to do something worked again where asking it to say something didn't, as with the both-ends and don't-conclude-"no" lines.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

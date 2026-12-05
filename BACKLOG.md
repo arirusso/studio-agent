@@ -76,7 +76,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 ### Prompt tuning
 
-Found Dec 4, 2026: `gpt-6-luna` drops caveats. Told by the patchbay note that a front-panel cord can break the normal, it names channel 3's source but never says so (0 of 5); `gpt-6.1-sol` says so 5 of 5, at about 30 times the cost. Try an instruction in the tool output, or revisit the default model.
+Found Dec 5, 2026: `gpt-6-luna` gives the patchbay's cord caveat less often when it follows the normal than when it barely finds it: with "look it up" in the patchbay note, 7 of the 14 runs that named the Anushri said a front-panel cord could change the path (main: 5 of 5, but only 5 of 15 got that far). An instruction to give the caveat changed nothing (see `HISTORY.md`). `gpt-6.1-sol` gave it 5 of 5 (Dec 4). Revisit with the default model.
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 

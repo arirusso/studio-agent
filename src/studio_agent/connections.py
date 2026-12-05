@@ -102,6 +102,13 @@ NORMALLING = {
     "open": "Each point's REAR TOP and REAR BOTTOM jacks are not joined inside the unit: only "
             "front-panel patch cords, not in this list, connect them.",
 }
+# An instruction to act, at the end of every patchbay note. Measured (Dec 5,
+# 2026): from another device's lookup (the mixer's), gpt-6-luna stopped at
+# "Patchbay REAR TOP 1" in 10 of 15 runs and said the list doesn't show what
+# feeds it; the patchbay's own lookup does. An instruction to pass on the
+# note's caveat made no difference: once it looked the patchbay up, it gave the
+# caveat anyway (5 of 5).
+LOOK_IT_UP = " To see what's cabled to its other jacks, look it up."
 
 
 def patchbay_note(fields):
@@ -118,7 +125,7 @@ def patchbay_note(fields):
                 "nor are any front-panel patch cords.")
     if fields.get("overrides"):
         note += " Points in its overrides may differ."
-    return "    " + note
+    return "    " + note + LOOK_IT_UP
 
 
 def fields_text(fields):

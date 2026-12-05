@@ -63,6 +63,7 @@ connections:
     assert "  Mixer: no manual" in text  # no fields, no brackets
     assert "    Each point's REAR TOP and REAR BOTTOM jacks are joined inside the unit" in text
     assert "Points in its overrides may differ." in text
+    assert c.LOOK_IT_UP in text  # tells the model where the other side is
     assert text.count("front-panel") == 1  # under the patchbay only
 
 
