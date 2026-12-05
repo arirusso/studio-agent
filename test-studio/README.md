@@ -7,7 +7,12 @@ A small studio for building and measuring studio-agent against, committed so any
 .venv/bin/studio-agent ask --studio test-studio "Can the MIDIpal's arpeggiator play the Shruthi?"
 ```
 
-Its index goes in `test-studio/.studio-agent/`, which git ignores. See "Test studio" in [`BACKLOG.md`](../BACKLOG.md) for what's still to come: eval questions.
+Its index goes in `test-studio/.studio-agent/`, which git ignores. Its eval questions are in `questions.json`:
+
+```bash
+.venv/bin/studio-agent eval test-studio/questions.json --studio test-studio
+.venv/bin/studio-agent eval test-studio/questions.json --studio test-studio --agent
+```
 
 ## The manuals
 

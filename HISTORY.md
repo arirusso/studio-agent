@@ -110,6 +110,8 @@ A second agent tool, for example `connections(device=None)`, so the agent can an
 
 ## Connections as a first-class source
 
+The connection list is a source on a par with the manuals, not an add-on: some people will list their cabling without any manuals. Needed for going public.
+
 ### Either source alone is enough (done Dec 4, 2026)
 
 The connection list had been treated as an add-on to the manuals: `ask` and the web page refused to run without an index, the agent's search tool crashed without one, `list_devices` and `status` ignored the list, and the README called it optional. Now a studio can have manuals, a connection list, or both. Both tools are always offered; one whose source is missing answers with how to add it, so the model can tell the user (rejected: offering a tool only when its source exists, which hides the way in). Only with neither do `ask` and the page stop, naming both ways in. `status` reports the connection list, `list_devices` lists devices from both sources, and the prompts, server instructions and README present them as equals. The server's wording also names the kinds of gear ("synths, drum machines, samplers, mixers, effects, audio interfaces and MIDI gear") instead of "a device the user owns", so a question that says "my mixer" points the model at the tools. Gear outside music and audio (MIDI lighting, video synths) is out of scope for now.
@@ -119,6 +121,8 @@ The connection list had been treated as an add-on to the manuals: `ask` and the 
 `connections(device)` returns one hop: the cables touching that device. Asked "If I play the keyboard, does the Shruthi hear it?" in the test studio, the agent had looked up only the keyboard and the Shruthi and never the three devices between them: wrong in 3 of 3, once a confident "no". The lowest rung fixed it: a line in the agent's instructions, the MCP server's rules and both `connections` tool descriptions, saying that one device's lookup shows only its own cables, so a path through several devices needs a lookup for each one along it, or every cable. After it, right in 3 of 3 (`gpt-6-luna`, about $0.002–0.005 a run): every run traced keyboard → Anushri → MIDIpal → Ambika → Shruthi, searched the Anushri, MIDIpal and Ambika manuals, and answered "yes, if each hop forwards", naming the setting at each (the Anushri's Thru, the MIDIpal's app, the Ambika's thru or full MIDI out mode), all checked against the manuals. No run asked for every cable: each worked in from both ends, and none looked up the MIDIpal, whose two cables showed in its neighbours' lookups. Not measured: the MCP rules (the eval runs our own loop), which of the prompt line and the tool description did it, and whether simpler questions now make extra lookups. Rejected for now: a tool returning the path between two devices, the next rung if longer chains or patchbay normals defeat this.
 
 ## Test studio
+
+A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
 
 ### Point studio-agent at another folder (done Dec 3, 2026)
 
@@ -147,6 +151,23 @@ Also found: ligatures (U+FB01 "ﬁ") in 15 chunks of the real index; see "Expand
 `test-studio/connections.yaml`, 9 devices and 13 cables, with jack names from the manuals. A MIDI chain, keyboard → Anushri → MIDIpal → Ambika → Shruthi, where every hop depends on a device setting (the Anushri's Thru filter, the MIDIpal's app, the Ambika's MIDI out mode). The Ambika's mix on LM-62 channel 1 through the Shruthi's filter on its insert, the Anushri and an Ambika voice to channels 3 and 4 through a half-normalled patchbay, and monitors. The keyboard, patchbay and monitors have no manual.
 
 First questions, `gpt-6-luna`. "The Ambika is playing but I hear nothing on mixer channel 1. Why?": right in 2 of 2 (the insert loop through the Shruthi, citing the LM-62's insert normal and troubleshooting table; one run also said it can't see the patchbay's routing). "If I play the keyboard, does the Shruthi hear it?": wrong in 3 of 3. The agent looked up only the two ends and never followed the chain; fixed in "Follow a chain across devices" above. Also found: the tool shows each device's manual but drops its other fields, so the model can't see that the patchbay is half-normalled.
+
+### Its eval questions (done Dec 4, 2026)
+
+`test-studio/questions.json`, 6 questions with gold pages from reading its manuals, run with `eval test-studio/questions.json --studio test-studio`. Two new kinds, scored apart. `wiring` (3): the keyboard-to-Shruthi MIDI chain, channel 1 silenced by its insert loop (the full answer also needs the Shruthi's audio input going through its VCA, so it's silent until the Shruthi plays a note), and what feeds channel 3 through the patchbay. `table` (3): the LM-62 jack table's insert return nominal level (a blank cell), the aux send's (shifted by the blank), and the main outs' maximum (a column with no blank, as a control).
+
+The eval learned a new need, `["connections"]`: met when the agent calls `connections` at all (rank "c"), cited by `[connections]`. Plain search always misses it, which is true. Also fixed: a minus sign ("−10 dBV", U+2212) slipped past `never /-10 ?dBV/`; answers now have it made a hyphen before matching, like curly apostrophes.
+
+Plain search, top 5: `wiring` 0% (no lookups), `table` 100% hit. Agent, `gpt-6-luna`, 3 runs, about $0.005–0.006 a run (answer scores before the minus-sign fix, which turns two aux-send passes into fails):
+
+- `keyboard-shruthi`: right 3 of 3; one run cited sections without `manual/` and failed the cites checks (see "Markdown section labels in citations" in the backlog).
+- `ch1-silent`: the insert loop 3 of 3, the Shruthi's VCA 2 of 3.
+- `ch3-source`: never looked up the patchbay. Twice "Patchbay REAR TOP 1" and nothing more, once the Anushri with the normal stated as fact; no run said the list can't show normals.
+- `insert-return-level`: "+4 dBu" 3 of 3, never "not given".
+- `aux-send-level`: "-10 dBV" 2 of 3.
+- `main-out-max`: wrong once (+21 dBu), though its column has no blank.
+
+The table questions made no `connections` calls, so the chain line (above) adds no lookups to single-manual questions.
 
 ## Earlier
 

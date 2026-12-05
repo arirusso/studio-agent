@@ -2,10 +2,13 @@
 
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
-- **[Connections as a first-class source](#connections-as-a-first-class-source)**
-  - [Eval questions about connections](#eval-questions-about-connections)
-- **[Test studio](#test-studio)**
-  - [Its eval questions](#its-eval-questions)
+- **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
+  - [Show device fields to the model](#show-device-fields-to-the-model)
+  - [Better table extraction](#better-table-extraction) [2]
+    - [Table finder](#table-finder)
+    - [Vision model on the page image](#vision-model-on-the-page-image)
+    - [Hand-written corrections](#hand-written-corrections)
+  - [Markdown section labels in citations](#markdown-section-labels-in-citations)
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
 - **Connections**
@@ -55,10 +58,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Public-domain scan for OCR tests](#public-domain-scan-for-ocr-tests)
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
-  - [Better table extraction](#better-table-extraction) [2] (low priority)
-    - [Table finder](#table-finder)
-    - [Vision model on the page image](#vision-model-on-the-page-image)
-    - [Hand-written corrections](#hand-written-corrections)
   - [Page links in citations](#page-links-in-citations) (low priority)
   - [Postgres with pgvector](#postgres-with-pgvector) (low priority)
 
@@ -77,21 +76,9 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 ## Details
 
-### Connections as a first-class source
+### Markdown section labels in citations
 
-The connection list is a source on a par with the manuals, not an add-on: some people will list their cabling without any manuals. Needed for going public. Done so far (Dec 4, 2026): either source alone is enough, and the prompts, docs, `status` and `list_devices` treat them as equals; the agent follows a chain across devices (see `HISTORY.md`).
-
-### Eval questions about connections
-
-No eval question needs the connection list, so the go-public target can't catch a regression in it. Add questions that do (what's in a device's chain; whether A can clock B as cabled; "If I play the keyboard, does the Shruthi hear it?", which needs every hop of a chain), checked like the others: the agent calls `connections` and cites `[connections]`. On the test studio once it has its connection list.
-
-### Test studio
-
-A small made-up studio that features are built and measured against, committed to the repo so CI can run the eval on it. The owner's own studio stays the hand check, with the messy PDFs and scans the test studio lacks. Not for the README, which uses well-known gear.
-
-### Its eval questions
-
-Written for its manuals and wiring, with gold pages found by reading the manuals, and public. The go-public target is measured here. Include questions that need the connection list and several manuals (the MIDI chain from the keyboard to the Shruthi, whose every hop depends on a device setting; channel 1 silenced by its insert; what reaches channel 3 through the patchbay), and the LM-62's spec-table questions as a `table` kind, scored apart from the rest: the insert return's nominal level (blank in the table: the answer should say the manual doesn't give it, `never` "+4 dBu"), the aux send's (+4 dBu; failed 1 of 3 on Dec 4), and one maximum level as a clean control.
+A Markdown manual's sections are named after the file, so citations read `[Anushri manual/advanced-topics]`. The model sometimes shortens that to `[Anushri advanced-topics]` (1 of 3 test-studio runs, Dec 4, 2026), which the eval counts as no citation. Either drop the file's own name when a manual folder holds one file (`[Anushri advanced-topics]`), or have the eval accept the short form. The first changes citations and the index (`index --full`); the second hides the problem from the eval but not from a reader.
 
 ### Prompt tuning
 
@@ -115,9 +102,13 @@ Turn a device into the manual name `search(device=...)` takes, with plain matchi
 
 Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
 
+### Show device fields to the model
+
+`connections` prints each device's manual but drops its other fields, so the model can't see that the test studio's patchbay is half-normalled (`type: patchbay`, `normalling: half`). Print them with the device. The first step of "Follow signals through patchbays and devices", and enough for the agent to say the list can't show the normal instead of stopping at "Patchbay REAR TOP 1" or stating the normal as fact. Measure on `ch3-source`.
+
 ### Follow signals through patchbays and devices
 
-`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: the tool prints only each device's manual, so the model doesn't even see that the patchbay is half-normalled (`type`, `normalling` and other device fields are dropped).
+`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. A smaller step first: "Show device fields to the model". Measured in the test studio's eval (Dec 4, 2026), "What's feeding channel 3 on the mixer?": twice the agent answered "Patchbay REAR TOP 1" and stopped, once it named the Anushri but stated the normal as fact; it never looked up the patchbay, and no run said the list can't show the normal.
 
 ### Schematic
 
@@ -279,7 +270,7 @@ A nearly empty PDF page (SR-16 p72: 11 characters) becomes a chunk that can take
 
 ### Better table extraction
 
-PDF text extraction reads tables column by column, losing which cell belongs to which row (the SR-16 troubleshooting chart, p70). A step per page before chunking, cached like OCR, checked with the eval. Its sub-items are in order of preference.
+PDF text extraction reads tables column by column, losing which cell belongs to which row (the SR-16 troubleshooting chart, p70). Measured on the LM-62's jack table, which has one blank cell (test studio eval, `table` kind, 3 runs, Dec 4, 2026): the insert return's nominal level, blank, was answered "+4 dBu" 3 of 3; the aux send's, shifted by the blank, "-10 dBV" 2 of 3; the main outs' maximum, in a column with no blank, wrong once (+21 dBu, the aux send's). A step per page before chunking, cached like OCR, checked with the eval. Its sub-items are in order of preference.
 
 #### Table finder
 

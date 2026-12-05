@@ -11,7 +11,7 @@ from studio_agent import ask_agentic as agent
 from studio_agent import cli
 from studio_agent.eval import check_answer, citations
 
-from fakes import ScriptedModel, message, search_call
+from fakes import ScriptedModel, connections_call, message, search_call
 
 
 @pytest.mark.parametrize("answer, expected", [
@@ -22,6 +22,8 @@ from fakes import ScriptedModel, message, search_call
     ("[XR10 p65–66]", {"XR10 p65", "XR10 p66"}),  # a range, with an en dash
     ("[SR-16 p49-50, p61]", {"SR-16 p49", "SR-16 p50", "SR-16 p61"}),  # the device's own hyphen is no range
     ("A bare [p3] names no device.", set()),
+    ("Keyboard to Anushri [connections].", {"connections"}),  # the connection list
+    ("[connections; Anushri manual/advanced-topics]", {"connections", "Anushri manual/advanced-topics"}),
     ("No citations at all.", set()),
 ])
 def test_citations(answer, expected):
@@ -69,6 +71,12 @@ def test_a_curly_apostrophe_matches_a_straight_one():
     assert check_answer("The manual doesn’t say.", q) == [("says /doesn't say/", True)]
 
 
+def test_a_minus_sign_matches_a_hyphen():
+    # Found in the test studio's eval: "−10 dBV" (U+2212) slipped past never /-10 ?dBV/.
+    q = {"needs": [], "checks": {"never": ["-10 ?dBV"]}}
+    assert check_answer("The aux send is −10 dBV.", q) == [("never /-10 ?dBV/", False)]
+
+
 def test_markdown_bold_does_not_get_in_the_way():
     q = {"needs": [], "checks": {"says": ["main left out"]}}
     assert check_answer("Connect the **Main Left** output.", q) == [("says /main left out/", True)]
@@ -97,3 +105,31 @@ def test_agent_eval_reports_the_answer_checks(sample_index, tmp_path, monkeypatc
     assert "| CLOCK OUT sends 24 pulses per quarter note." in out  # the answer, to judge the check by
     assert "kind        n    hit  recall  answer" in out
     assert "all         1   100%    100%     50%" in out
+
+
+def test_a_connections_need_is_met_by_a_lookup_and_cited_as_connections(
+        sample_index, wired, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(agent, "OpenAI", lambda: ScriptedModel(
+        [connections_call("TT-1")],
+        [message("The TT-1's CLOCK OUT goes to the synth [connections].")],
+    ))
+    questions = [{"id": "tt1-wiring", "kind": "wiring", "question": "What does the TT-1 clock?",
+                  "needs": [["connections"]], "checks": {}}]
+    path = tmp_path / "questions.json"
+    path.write_text(json.dumps(questions))
+
+    cli.main(["eval", str(path), "--agent"])
+    out = capsys.readouterr().out
+    assert "ok    wiring    tt1-wiring" in out
+    assert "search number of each need: c  (0 searches, 1 lookups" in out
+    assert "answer 1/1" in out
+
+
+def test_plain_search_always_misses_a_connections_need(sample_index, tmp_path, capsys):
+    questions = [{"id": "tt1-wiring", "kind": "wiring", "question": "What does the TT-1 clock?",
+                  "needs": [["connections"]]}]
+    path = tmp_path / "questions.json"
+    path.write_text(json.dumps(questions))
+
+    cli.main(["eval", str(path)])
+    assert "MISS  wiring    tt1-wiring" in capsys.readouterr().out
