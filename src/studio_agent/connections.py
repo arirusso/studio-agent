@@ -89,36 +89,54 @@ def describe(net):
 # What a front-panel patch cord does in each normalling mode. patchlist hasn't
 # settled the vocabulary yet; a mode not listed here gets the general note.
 # Half stays neutral on direction: which front jack breaks the normal depends
-# on which row is the source, also undecided in patchlist.
+# on which row is the source, also undecided in patchlist. "{cords}" says
+# whether the list has front cords for this patchbay (patchbay_note()).
 JOINED = "Each point's REAR TOP and REAR BOTTOM jacks are joined inside the unit (its normal). "
 NORMALLING = {
-    "full": JOINED + "A front-panel patch cord, not in this list, in either of the point's "
+    "full": JOINED + "A front-panel patch cord, {cords}, in either of the point's "
                      "front jacks breaks the normal.",
-    "half": JOINED + "A front-panel patch cord, not in this list, in one of the point's front "
+    "half": JOINED + "A front-panel patch cord, {cords}, in one of the point's front "
                      "jacks breaks the normal; in the other it takes a copy and leaves the normal "
                      "intact. Which is which depends on how the unit is wired.",
-    "thru": JOINED + "A front-panel patch cord, not in this list, never breaks the normal: it "
+    "thru": JOINED + "A front-panel patch cord, {cords}, never breaks the normal: it "
                      "takes a copy of the signal, or adds a second one.",
     "open": "Each point's REAR TOP and REAR BOTTOM jacks are not joined inside the unit: only "
-            "front-panel patch cords, not in this list, connect them.",
+            "front-panel patch cords, {cords}, connect them.",
 }
+# An instruction to act, at the end of every patchbay note. Measured (Dec 5,
+# 2026): from another device's lookup (the mixer's), gpt-6-luna stopped at
+# "Patchbay REAR TOP 1" in 10 of 15 runs and said the list doesn't show what
+# feeds it; the patchbay's own lookup does. An instruction to pass on the
+# note's caveat made no difference: once it looked the patchbay up, it gave the
+# caveat anyway (5 of 5).
+LOOK_IT_UP = " To see what's cabled to its other jacks, look it up."
 
 
-def patchbay_note(fields):
+def patchbay_note(fields, front_cords_listed=False):
     """The line printed under a patchbay. Measured (Dec 4, 2026): with only the
     fields, the model stated a path through a normal as fact, ignoring the
     prompt's "the list doesn't show normals"; with a note saying only what's
     missing ("not in this list: where its normals lead"), it stopped at the
     patchbay instead of following the normal. So the note says what the normal
-    joins, then why that's not certain. Next to the data it's harder to miss,
-    and it reaches a chat app's model too, which never sees our prompt."""
+    joins, then why that's not certain, then to look the patchbay up (LOOK_IT_UP):
+    from another device's lookup, the model otherwise stopped at the patchbay's
+    jack. Next to the data it's harder to miss, and it reaches a chat app's
+    model too, which never sees our prompt.
+
+    Front cords: "not in this list" when the list has none for this patchbay
+    (true then, and measured: it found the source 29 of 30 times, against about
+    17 of 30 with no claim and 2 of 15 with "this list may not show them all",
+    Dec 5, 2026); "listed or not" when it has some, as the owner's studio does.
+    The second is unmeasured."""
     note = NORMALLING.get(fields.get("normalling"))
+    cords = "listed or not" if front_cords_listed else "not in this list"
     if note is None:
-        note = ("How its points are joined inside isn't in this list, "
-                "nor are any front-panel patch cords.")
+        note = ("How its points are joined inside isn't in this list, and front-panel "
+                "patch cords, {cords}, can change the route.")
+    note = note.format(cords=cords)
     if fields.get("overrides"):
         note += " Points in its overrides may differ."
-    return "    " + note
+    return "    " + note + LOOK_IT_UP
 
 
 def fields_text(fields):
@@ -172,7 +190,9 @@ def connections(device=None):
         fields = f" ({fields_text(devices[d])})" if devices[d] else ""
         lines.append(f"  {d}{fields}: " + (f'manual "{manual}"' if manual else "no manual"))
         if devices[d].get("type") == "patchbay":
-            lines.append(patchbay_note(devices[d]))
+            front = any(dev == d and jack.upper().startswith("FRONT")
+                        for net in nets for dev, jack, _ in net["ends"])
+            lines.append(patchbay_note(devices[d], front_cords_listed=front))
     lines.append("Cables (→ points from the sending jack to the receiving jack):")
     lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
     return "\n".join(lines)

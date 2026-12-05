@@ -63,7 +63,23 @@ connections:
     assert "  Mixer: no manual" in text  # no fields, no brackets
     assert "    Each point's REAR TOP and REAR BOTTOM jacks are joined inside the unit" in text
     assert "Points in its overrides may differ." in text
+    assert c.LOOK_IT_UP in text  # tells the model where the other side is
     assert text.count("front-panel") == 1  # under the patchbay only
+
+
+def test_the_note_says_whether_front_cords_are_listed(tmp_path, monkeypatch):
+    # Not in the list: say so (true, and measured to help). Some listed, as in
+    # the owner's studio: "listed or not", since "not in this list" would be false.
+    write(tmp_path, monkeypatch, """
+devices:
+  Patchbay: { type: patchbay, normalling: half }
+  Synth: {}
+connections:
+  - from: { device: Synth, jack: OUT }
+    to:   { device: Patchbay, jack: FRONT TOP 3 }
+""")
+    assert "A front-panel patch cord, listed or not," in c.connections("Patchbay")
+    assert "A front-panel patch cord, not in this list," in c.patchbay_note({"normalling": "half"})
 
 
 @pytest.mark.parametrize("fields, says", [
