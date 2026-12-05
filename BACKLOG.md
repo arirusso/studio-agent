@@ -38,7 +38,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Schematic](#schematic)
   - [Studio guide](#studio-guide)
   - [Say whether front cords are complete](#say-whether-front-cords-are-complete)
-  - [Connection files by how often they change](#connection-files-by-how-often-they-change)
+  - [A date on each cable](#a-date-on-each-cable)
 - **[Local models through Ollama](#local-models-through-ollama)**
   - [Provider interface](#provider-interface)
 - **[Fine-tuning](#fine-tuning)**
@@ -116,11 +116,11 @@ The schematic plus a section per device (ports in use, what each connects to, a 
 
 ### Say whether front cords are complete
 
-A patchbay field such as `front_cords: complete` or `partial`, choosing the note's wording, in place of guessing from whether any front cords are listed. Measured Dec 5, 2026 (see Prompt tuning): with some listed, `gpt-6-luna` treats an unlisted point as unpatched, which is right only if the list has them all. Weakness: a stale "complete" is worse than no flag. A patchlist format question first. Not needed before going public: the note already says what it doesn't know.
+A patchbay field, `front_cords: complete`, for a list that records every front-panel cord. Without it the note hedges ("listed or not"), as now: a studio that repatches every session never gets a wrong route stated as fact, and one whose patchbay rarely changes can opt in. Measured Dec 5, 2026 (see Prompt tuning): with some front cords listed, `gpt-6-luna` treats an unlisted point as unpatched, which is right only for a complete list. Weakness: a stale "complete" is worse than no flag. A patchlist format question first. Not needed before going public: the note already says what it doesn't know.
 
-### Connection files by how often they change
+### A date on each cable
 
-Several connection files: one for cabling that stays for years, one for mid-term changes, one for the front patches of a session. Each file's date says how fresh it is ("front cords as of Dec 3"), and `front_cords: partial` could belong to a file rather than a device. Open: which file wins when two list the same jack (the fast one hides a permanent cable when a patch is forgotten), and where a long-lived patch goes. A patchlist format question first.
+When each cable was added or last checked ("verified Dec 3"), so an answer can say how fresh its route is. Considered instead: separate files for cabling that changes yearly, monthly and per session, each dated. Rejected, Dec 5, 2026: what will change is hard to predict (the owner's patchbay hasn't changed in a while), so cables would land in the wrong file, and a file's date says nothing about one cable. Weakness: dates get set when a cable is added and rarely when it's checked again. A patchlist format question first.
 
 ### Go public
 
