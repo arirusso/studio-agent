@@ -3,7 +3,6 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **Fix before going public** (found by the test studio's eval, Dec 4, 2026)
-  - [Say what a patchbay's normal hides](#say-what-a-patchbays-normal-hides)
   - [Better table extraction](#better-table-extraction) [2]
     - [Table finder](#table-finder)
     - [Vision model on the page image](#vision-model-on-the-page-image)
@@ -82,6 +81,8 @@ A Markdown manual's sections are named after the file, so citations read `[Anush
 
 ### Prompt tuning
 
+Found Dec 4, 2026: `gpt-6-luna` drops caveats. Told by the patchbay note that a front-panel cord can break the normal, it names channel 3's source but never says so (0 of 5); `gpt-6.1-sol` says so 5 of 5, at about 30 times the cost. Try an instruction in the tool output, or revisit the default model.
+
 Found Dec 4, 2026: asked why mixer channel 1 is silent, the agent sometimes looks up only the Ambika, sees a good cable to the mixer, and never looks up the LM-62, whose lookup shows the insert loop (1 of 5 runs on main, 2 of 5 on the device-fields branch). It doesn't treat a troubleshooting question as a path to trace, so the chain line doesn't help: say to look up both ends of a signal's path. Once, the keyboard-to-Shruthi question also got a confident "no" from two lookups and no searches, as before the chain line (1 of 6 runs since).
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
@@ -104,13 +105,9 @@ Turn a device into the manual name `search(device=...)` takes, with plain matchi
 
 Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
 
-### Say what a patchbay's normal hides
-
-With the patchbay's fields shown, the agent names the Anushri as channel 3's source (4 of 5 runs, Dec 4, 2026) but states the normal as fact every time: none says the list doesn't show front-panel patch cords, which would break it. The prompt already says the list doesn't show normals; the model ignores it. Next try: a line in the `connections` output for each patchbay, beside the data ("normals aren't in the list; a front-panel patch cord breaks one"). Weakness: `connections.py` then knows one device type, where it has only printed fields so far. Measure on `ch3-source`'s hedge check.
-
 ### Follow signals through patchbays and devices
 
-`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. Device fields are shown now (see `HISTORY.md`), which got the agent naming the Anushri; saying the normal could be broken is "Say what a patchbay's normal hides".
+`connections` returns cables as written. Following a signal through a patchbay's normals, or inside a device, needs a normaliser in patchlist first. The test studio has a case: the Anushri reaches the LM-62's channel 3 only through patchbay point 1's normal. Device fields are shown now, with a note under each patchbay saying what its normal joins and that a front-panel cord can break it (see `HISTORY.md`).
 
 ### Schematic
 

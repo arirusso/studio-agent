@@ -15,7 +15,9 @@ exactly, and only when the model asks (the file isn't pasted into every prompt).
 
 Not done yet: following a signal through a patchbay's normals or inside a
 device; patchlist has no normaliser for that so far. The model sees a
-patchbay's normalling mode, but not where its normals lead. And YAML comments
+patchbay's normalling mode, but not where its normals lead, so each patchbay
+gets a note saying what its normals join and what the list can't show
+(patchbay_note()). And YAML comments
 ("# unverified") are dropped when the file is read, so the model never sees them.
 
 Run on its own to see what the model would get:
@@ -84,6 +86,41 @@ def describe(net):
     return text + (f" ({net['type']})" if net["type"] in ("usb", "link") else "")
 
 
+# What a front-panel patch cord does in each normalling mode. patchlist hasn't
+# settled the vocabulary yet; a mode not listed here gets the general note.
+# Half stays neutral on direction: which front jack breaks the normal depends
+# on which row is the source, also undecided in patchlist.
+JOINED = "Each point's REAR TOP and REAR BOTTOM jacks are joined inside the unit (its normal). "
+NORMALLING = {
+    "full": JOINED + "A front-panel patch cord, not in this list, in either of the point's "
+                     "front jacks breaks the normal.",
+    "half": JOINED + "A front-panel patch cord, not in this list, in one of the point's front "
+                     "jacks breaks the normal; in the other it takes a copy and leaves the normal "
+                     "intact. Which is which depends on how the unit is wired.",
+    "thru": JOINED + "A front-panel patch cord, not in this list, never breaks the normal: it "
+                     "takes a copy of the signal, or adds a second one.",
+    "open": "Each point's REAR TOP and REAR BOTTOM jacks are not joined inside the unit: only "
+            "front-panel patch cords, not in this list, connect them.",
+}
+
+
+def patchbay_note(fields):
+    """The line printed under a patchbay. Measured (Dec 4, 2026): with only the
+    fields, the model stated a path through a normal as fact, ignoring the
+    prompt's "the list doesn't show normals"; with a note saying only what's
+    missing ("not in this list: where its normals lead"), it stopped at the
+    patchbay instead of following the normal. So the note says what the normal
+    joins, then why that's not certain. Next to the data it's harder to miss,
+    and it reaches a chat app's model too, which never sees our prompt."""
+    note = NORMALLING.get(fields.get("normalling"))
+    if note is None:
+        note = ("How its points are joined inside isn't in this list, "
+                "nor are any front-panel patch cords.")
+    if fields.get("overrides"):
+        note += " Points in its overrides may differ."
+    return "    " + note
+
+
 def fields_text(fields):
     """A device's fields as written, for example "type: patchbay, points: 8,
     normalling: half"; a nested mapping (a patchbay's overrides) in braces."""
@@ -134,6 +171,8 @@ def connections(device=None):
         manual = manual_for(d, devices[d], manuals)
         fields = f" ({fields_text(devices[d])})" if devices[d] else ""
         lines.append(f"  {d}{fields}: " + (f'manual "{manual}"' if manual else "no manual"))
+        if devices[d].get("type") == "patchbay":
+            lines.append(patchbay_note(devices[d]))
     lines.append("Cables (→ points from the sending jack to the receiving jack):")
     lines += [f"  {describe(net)}" for net in kept] or [f"  none touch {device}"]
     return "\n".join(lines)
