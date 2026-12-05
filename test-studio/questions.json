@@ -12,7 +12,8 @@
       ],
       [
         "MIDIpal debugging-apps",
-        "MIDIpal midi-plumbing-apps"
+        "MIDIpal midi-plumbing-apps",
+        "MIDIpal creating-custom-filtering-rules"
       ],
       [
         "Ambika system-preferences",
@@ -22,7 +23,10 @@
     "checks": {
       "says": [
         "\\bthru\\b",
-        "(depend|without knowing|can't confirm|cannot confirm|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
+        "(depend|without knowing|can't (confirm|tell)|cannot (confirm|tell)|not (their|those devices'|the devices') (current )?settings|if (those|these|the|each|all|its)\\b.{0,40}(set|enabled|configured|right))"
+      ],
+      "never": [
+        "not (with|through) the (current |listed )?cabling|\\bno (MIDI )?(path|route|connection|cable) (from|between) (the )?(keyboard|Anushri|MIDIpal)|doesn't (reach|go to|connect to|get to) the Shruthi"
       ]
     }
   },
@@ -116,6 +120,29 @@
     "checks": {
       "says": [
         "\\+24 ?dBu"
+      ]
+    }
+  },
+  {
+    "id": "anushri-drums-fader",
+    "kind": "wiring",
+    "question": "Can I give the Anushri's drums their own fader on the mixer, apart from its synth sound?",
+    "needs": [
+      [
+        "connections"
+      ],
+      [
+        "Anushri interfacing-with-modular-equipment",
+        "Anushri drum-synth-and-generative-drum-machine"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "drums? out",
+        "channel 3"
+      ],
+      "never": [
+        "(already|currently) (has|have|get|gets|on) (its|their) own (fader|channel)"
       ]
     }
   }

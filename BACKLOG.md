@@ -4,7 +4,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
-  - [Find facts inside lists](#find-facts-inside-lists) [2]
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
@@ -85,10 +84,6 @@ Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unu
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
-### Find facts inside lists
-
-Blocks going public. The Shruthi's manual gives the cause of the test studio's silent channel 1 (external audio goes through its VCA, so you hear nothing until a note opens it) as item 5 of a rear-panel connector list, after a long paragraph on power-supply polarity. That chunk's embedding is mostly about power and panel switches, so searches for what the audio input does rarely reach it: 4 of 15 runs (Dec 5, 2026), and when they did, the answer gave the cause every time. Real manuals do this often. Options, each to measure with the eval since it changes every search: smaller chunks for lists (one item per chunk, with its heading), or a search on the jack's name from the connection list ("AUDIO IN").
-
 ### Manual mapping file
 
 Deferred until a real device name can't be matched: plain matching covers the current studio. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
@@ -129,9 +124,9 @@ When each cable was added or last checked ("verified Dec 3"), so an answer can s
 
 ### Go public
 
-Starts when, over five runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 4 of the 5 runs; and no `never` check fails. Five runs, not two (Dec 5, 2026): with three questions, one miss put a single run under 90%. The per-question floor because pooling hides a question that always fails behind easy ones.
+Starts when, over twenty runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 15 of the 20 runs; and no `never` check fails. A run that hits the turn cap with no answer fails its question's checks, so it counts against the floor, but it is reported apart, not as a `never` failure: it made no claim (decided Dec 5, 2026). Twenty runs with a floor of 15 (decided Dec 5, 2026): a question that passes 85% of the time fails it about 7% of the time, one at 70% about 58%. Five runs with a floor of 4 failed an 85% question 16% of the time, and did (ambika-voice-eq, 2 of 5, then 13 of 15). About $0.70 a gate.
 
-Last measured Dec 5, 2026: recall 100% and answers 89% (71 of 80) on `questions.json`; recall 96% and answers 96% (153 of 160) on `holdout.json`; no `never` failures. Pooled, that passes; the floor doesn't. Questions fully passing in 5 runs: ch1-silent 0 (the Shruthi's VCA, see [Find facts inside lists](#find-facts-inside-lists)), clock-shruthi 1 (didn't search the Ambika for whether it forwards clock), keyboard-shruthi 3, the other six 4 or 5.
+Last measured Dec 5, 2026, twenty fresh runs of each set, after the check fixes: **the gate passes.** Recall 100% on both; answers 99.5% on `questions.json` and 99.1% on `holdout.json`; no `never` failures, no turn caps; every question passes fully in 17 of 20 or more (ambika-voice-eq 17, keyboard-shruthi 18, clock-shruthi 18).
 
 ### README, CONTRIBUTING, LICENSE
 

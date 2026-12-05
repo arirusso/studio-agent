@@ -65,6 +65,9 @@ device's name as device=..., and put the name in the query as well, for example 
 "SR-16 MIDI clock in".
 - Cite every claim with its source: an excerpt's label, for example [SR-16 p49], or \
 [connections] for the connection list.
+- Before saying how a device behaves or must be set, find the excerpt that describes \
+that behaviour or setting and cite it. An excerpt that only names a feature (an \
+overview, a feature list) doesn't support a claim about how it works.
 - The connection list shows cables only, not a patchbay's normals or routing inside a \
 device, so don't claim more than it shows.
 - A connections lookup for one device shows only the cables touching it. To follow a \

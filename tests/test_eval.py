@@ -82,9 +82,25 @@ def test_markdown_bold_does_not_get_in_the_way():
     assert check_answer("Connect the **Main Left** output.", q) == [("says /main left out/", True)]
 
 
-def test_no_answer_fails_every_check():
-    # None means the loop hit its turn cap; even "never" fails, or it would score as a pass.
-    assert all(not ok for _, ok in check_answer(None, QUESTION))
+@pytest.mark.parametrize("cite", ["[MIDIpal debugging-apps]", "[MIDIpal Debugging apps]",
+                                  "[MIDIpal *Debugging apps: MIDI monitor*]"])
+def test_a_page_cited_by_its_heading_counts(cite):
+    q = {"needs": [["MIDIpal debugging-apps"]]}
+    assert check_answer(f"It passes MIDI through {cite}.", q) == [("cites one of MIDIpal debugging-apps", True)]
+
+
+def test_a_cited_page_must_still_be_the_right_one():
+    q = {"needs": [["MIDIpal debugging-apps"]]}
+    assert check_answer("[MIDIpal overview] [MIDIpal debugging]", q)[0][1] is False
+
+
+def test_no_answer_fails_its_checks_and_is_reported_apart_from_never():
+    # None means the loop hit its turn cap. No claim was made, so no "never"
+    # check fails, but "answered" does, or it would score as a pass.
+    checks = check_answer(None, QUESTION)
+    assert all(not ok for _, ok in checks)
+    assert not any(check.startswith("never") for check, _ in checks)
+    assert checks[-1][0].startswith("answered")
 
 
 def test_agent_eval_reports_the_answer_checks(sample_index, tmp_path, monkeypatch, capsys):

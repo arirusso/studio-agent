@@ -34,6 +34,9 @@ connections tool). Use either or both, as many times as you need.
 - Every claim about a specific device or cable must come from a source. You may use
   general background knowledge (what MIDI clock is, for example) only to understand them.
 - Cite each claim: an excerpt's label, for example [SR-16 p49], or [connections].
+- Before saying how a device behaves or must be set, find the excerpt that describes
+  that behaviour or setting and cite it. An excerpt that only names a feature (an
+  overview, a feature list) doesn't support a claim about how it works.
 - The connection list shows cables only, not a patchbay's normals or routing inside a
   device, so don't claim more than it shows.
 - A lookup for one device shows only the cables touching it. To follow a signal or MIDI

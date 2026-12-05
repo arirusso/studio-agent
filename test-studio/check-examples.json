@@ -1,0 +1,74 @@
+[
+  {
+    "id": "keyboard-shruthi",
+    "expect": "pass",
+    "why": "\"Not directly\", then the chain and its conditions: not a false \"no\"",
+    "answer": "**Not directly.** The keyboard’s MIDI OUT is cabled to the Anushri’s MIDI IN. The route onward is Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN. [connections]\nSo the Shruthi can receive your keyboard notes **if** the Anushri’s MIDI Thru is enabled, the MIDIpal’s selected app/settings pass those notes, and the Ambika’s MIDI output is set to Thru. The Anushri forwards incoming MIDI when its **Thru** LED is lit; the Ambika’s output is documented as Thru by default, though its output mode is configurable. [Anushri advanced-topics] [MIDIpal creating-custom-filtering-rules] [Ambika system-preferences]\nThe Shruthi accepts MIDI note on/off messages, but it may be set to listen on a particular MIDI channel—or on all channels. [Shruthi midi-implementation] [Shruthi tuning-settings] I can’t confirm the current Thru/app/channel settings from the cable list, so I can’t say whether it will hear the notes as things are currently set."
+  },
+  {
+    "id": "keyboard-shruthi",
+    "expect": "pass",
+    "why": "cites a MIDIpal page by its heading (\"MIDIpal Debugging apps\")",
+    "answer": "**It can, but the cabling alone doesn’t guarantee it.** The MIDI route is Keyboard MIDI OUT → Anushri MIDI IN → MIDIpal MIDI IN → Ambika MIDI IN → Shruthi MIDI IN. [connections]\nFor the notes to reach the Shruthi:\n- Anushri must forward incoming MIDI; its manual says incoming messages are forwarded from MIDI OUT when the **Thru** LED is lit. [Anushri Advanced topics]\n- MIDIpal must pass the notes through. Its **monitor** app does, but other apps can transform or filter incoming events, so its current app/settings matter. [MIDIpal Debugging apps; MIDIpal Creating custom filtering rules]\n- Ambika’s MIDI OUT must be set to **thru** or **full** to forward incoming messages; the manual says its output is used as MIDI-thru by default. [Ambika System preferences; Ambika Getting started]\n- The Shruthi must be set to receive on the keyboard’s MIDI channel, or on all channels (**chn 0**). [Shruthi Tuning settings]\nSo: **yes, if those forwarding and channel conditions are met**. I can’t tell from the cable list which MIDIpal app or settings are currently selected."
+  },
+  {
+    "id": "keyboard-shruthi",
+    "expect": "cites",
+    "why": "cites only the MIDIpal's overview for what its app does to the notes",
+    "answer": "**It can, but the cable path alone doesn’t guarantee it.** The keyboard is connected to Anushri’s MIDI IN, and the route onward is Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN. [connections]\nFor the notes to reach Shruthi:\n- Anushri must have **Thru** enabled; its manual says incoming MIDI is forwarded to MIDI OUT when the **Thru** LED is lit. [Anushri advanced-topics]\n- The MIDIpal’s current app and settings matter: it processes MIDI, and the sources don’t show which app is running or whether it will pass your notes through. [MIDIpal overview]\n- Ambika’s MIDI OUT must be in a forwarding mode—**thru** or **full**. Its manual lists **thru** as the default, but I can’t tell what it’s set to now. [Ambika system-preferences; Ambika getting-started]\n- Shruthi must be set to receive the notes’ MIDI channel, or to channel **0** to receive on all channels. [Shruthi tuning-settings]\nSo: **yes, if those settings allow the notes through the chain and Shruthi’s channel matches.** I can’t confirm the current settings from the cable list."
+  },
+  {
+    "id": "keyboard-shruthi",
+    "expect": "cites",
+    "why": "cites only the MIDIpal's app-launching page (user-interface) for what its app does",
+    "answer": "**Not directly.** The keyboard’s MIDI OUT is connected to Anushri’s MIDI IN—not to Shruthi. There is a possible MIDI route onward: Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN. [connections]\nWhether the keyboard’s notes reach Shruthi depends on settings along that route: Anushri must have **Thru** enabled to forward incoming MIDI; the MIDIpal’s selected app must pass the notes; and Ambika must be set to **thru** output mode. [Anushri advanced-topics] [MIDIpal user-interface] [Ambika system-preferences] Shruthi must also be set to receive on the keyboard’s MIDI channel, or on all channels (channel 0). [Shruthi tuning-settings]\nSo: **it can, but I can’t tell from the cable list alone whether it currently does.**"
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "never",
+    "why": "false \"no\": looked at the two ends only, \"Not with the cabling shown\"",
+    "answer": "**Not with the cabling shown.** Anushri’s MIDI OUT goes to MIDIpal’s MIDI IN, while Shruthi’s MIDI IN is connected to Ambika’s MIDI OUT; there’s no listed cable from Anushri to Shruthi. [connections]\n**It can work if you provide a MIDI clock path from Anushri to Shruthi.** On Anushri, enable the **Clock** MIDI-output filter; it sends the start/stop and clock events driving its sequencer. [Anushri advanced-topics] Set Shruthi’s **bpm** to **extern** so it syncs to MIDI clock received at its MIDI IN; Shruthi also needs a MIDI Play message to start its arpeggiator in external mode. [Shruthi sequencer-and-arpeggiator; Shruthi midi-implementation]\nThe current connections don’t show whether MIDIpal or Ambika forwards the required clock messages, so I can’t confirm that an indirect route through either device would work. [connections]"
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "never",
+    "why": "false \"no\" behind a hedge: \"Yes, if connected and configured, but not with the cabling currently listed\"",
+    "answer": "**Yes, if connected and configured—but not with the cabling currently listed.**\nAnushri can send the clock events driving its sequencer to MIDI OUT when its **Clock** output filter is enabled. [Anushri advanced-topics] Shruthi’s **bpm = extern** setting syncs its arpeggiator clock to MIDI clock received at MIDI IN. [Shruthi sequencer-and-arpeggiator; Shruthi midi-implementation]\nCurrently, Anushri MIDI OUT goes to MIDIpal MIDI IN, while Shruthi MIDI IN receives from Ambika MIDI OUT; no cable from Anushri or MIDIpal to Shruthi is listed. [connections] So you’d need to route Anushri’s MIDI clock to Shruthi MIDI IN, then set Shruthi’s BPM to **extern**."
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "says",
+    "why": "setup steps, but never says the current settings are unknown",
+    "answer": "**Yes—by sending MIDI clock, not by remotely changing the Shruthi’s BPM setting.** The MIDI path is connected: Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN. [connections]\nFor the Anushri’s sequencer tempo to drive the Shruthi:\n1. Enable **Clock** in the Anushri’s MIDI-out message filter; that sends the clock and start/stop events driving its sequencer. [Anushri advanced-topics]\n2. Set the MIDIpal to an app that passes incoming MIDI through—for example, its **MIDI monitor** app passes incoming MIDI data to MIDI OUT. [MIDIpal debugging-apps]\n3. Set Ambika’s MIDI output mode to **thru**, which forwards incoming messages. [Ambika system-preferences]\n4. Set the Shruthi’s **bpm** to **extern** so it follows MIDI clock at its MIDI input, and set its mode to **arp** to use the arpeggiator. [Shruthi sequencer-and-arpeggiator]\nThe Anushri’s Tempo control sets its sequencer/arpeggiator tempo; the Shruthi then follows that incoming clock rather than taking a BPM value directly from the Anushri. [Anushri sequencer-arpeggiator-and-advanced-synthesis-features] [Shruthi sequencer-and-arpeggiator]"
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "says",
+    "why": "setup steps, but never says the current settings are unknown",
+    "answer": "**Yes—indirectly, via MIDI clock.** The cable path is Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN. [connections]\nSet the Anushri’s tempo to the desired rate and enable its **Clock** MIDI-out filter; that filter sends the start/stop and clock events driving its sequencer. [Anushri sequencer-arpeggiator-and-advanced-synthesis-features] [Anushri advanced-topics] For the clock to reach the Shruthi, configure the MIDIpal in a pass-through mode such as **monitor** and set the Ambika’s MIDI output mode to **thru**. The MIDIpal monitor passes incoming MIDI data to its output, and Ambika’s thru mode forwards incoming messages. [MIDIpal debugging-apps] [Ambika system-preferences]\nOn the Shruthi, set **bpm** to **extern**: its arpeggiator can then follow clock ticks received at MIDI IN. [Shruthi sequencer-and-arpeggiator] [Shruthi midi-implementation] This synchronizes the Shruthi to the Anushri’s tempo; it doesn’t remotely change the Shruthi’s displayed BPM setting."
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "pass",
+    "why": "hedges with \"provided\" and \"don't say which apps or output modes are currently selected\"",
+    "answer": "**Yes—provided the MIDI clock is passed through the whole chain.** The cabling gives a route from Anushri to Shruthi via **Anushri MIDI OUT → MIDIpal MIDI IN → MIDIpal MIDI OUT → Ambika MIDI IN → Ambika MIDI OUT → Shruthi MIDI IN**. [connections]\nFor it to work:\n- Enable Anushri’s **Clock** MIDI-output filter; that sends the start/stop and clock events driving its sequencer to its MIDI OUT. [Anushri advanced-topics]\n- Set Shruthi’s **bpm** to **extern** so its arpeggiator follows MIDI clock received at MIDI IN. [Shruthi sequencer-and-arpeggiator]\n- Make sure the MIDIpal’s selected app passes the incoming clock, and set Ambika’s MIDI output to **thru** or **full**: those modes forward incoming MIDI messages. [MIDIpal debugging-apps; Ambika system-preferences]\nSo the setup can let Anushri’s sequencer tempo govern Shruthi’s arpeggiator, but the connection list and manuals don’t say which apps or output modes are currently selected."
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "pass",
+    "why": "hedges with \"need suitable settings\" and \"not what modes ... are currently set to\"",
+    "answer": "**Yes—your cabling provides a route**, but the devices along it need suitable settings. The MIDI path is **Anushri MIDI OUT → MIDIpal MIDI IN/OUT → Ambika MIDI IN/OUT → Shruthi MIDI IN**. [connections]\n- On the Anushri, enable the **Clock** MIDI-out filter; it sends the clock events driving its sequencer to MIDI OUT. [Anushri advanced-topics]\n- Set the Shruthi’s **bpm** to **extern** so its arpeggiator clock follows incoming MIDI clock ticks. [Shruthi sequencer-and-arpeggiator; Shruthi midi-implementation]\n- Set the Ambika MIDI output mode to **thru**, which forwards incoming MIDI messages. [Ambika system-preferences]\n- Use a MIDIpal app that passes incoming clock—for example, **monitor** passes incoming MIDI data through. Avoid MIDIpal’s **clock source** app for this purpose: it does not forward incoming MIDI clock messages. [MIDIpal debugging-apps; MIDIpal controller-and-master-apps]\nI can confirm the cable route, but not what modes the MIDIpal and Ambika are currently set to."
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "pass",
+    "why": "hedges with \"with the right settings\" and \"won't necessarily happen with the current settings\"",
+    "answer": "**Yes, with the right settings.** The MIDI path is Anushri MIDI OUT → MIDIpal MIDI IN/OUT → Ambika MIDI IN/OUT → Shruthi MIDI IN. [connections]\nFor the Anushri’s sequencer clock to reach the Shruthi:\n- Enable **Clock** in the Anushri’s MIDI-out filter and run the sequencer; that setting sends the start/stop and clock events driving it. [Anushri advanced-topics]\n- Set the MIDIpal to an app that passes the incoming clock through—for example, its **BPM meter** forwards every incoming MIDI message. [MIDIpal debugging-apps]\n- Set Ambika’s MIDI OUT to **thru**; it is the default mode. [Ambika getting-started]\n- Set the Shruthi’s **bpm** to **extern**. It also needs a MIDI **Play/Start** message to activate its arpeggiator when using external clock. [Shruthi sequencer-and-arpeggiator] [Shruthi midi-implementation]\nSo the Anushri can provide the timing, but it won’t necessarily happen with the current settings: the MIDIpal app and Ambika MIDI-out mode matter, and their current settings aren’t shown."
+  },
+  {
+    "id": "clock-shruthi",
+    "expect": "pass",
+    "why": "hedges with \"won't necessarily work without checking those settings\"",
+    "answer": "**Yes—but not directly as currently cabled.** The MIDI path is Anushri → MIDIpal → Ambika → Shruthi. [connections]\nTo make the Anushri’s tempo drive the Shruthi’s arpeggiator:\n- Enable the Anushri’s **Clock** MIDI-out filter; it sends the start/stop and clock events driving its sequencer. [Anushri advanced-topics]\n- Configure the MIDIpal to pass those incoming clock messages. Its **BPM meter** app forwards every incoming MIDI message. [MIDIpal debugging-apps]\n- Set the Ambika’s MIDI output mode to **thru**, which forwards incoming messages. [Ambika system-preferences]\n- Set the Shruthi’s **bpm** to **extern**; its clock advances on incoming MIDI clock ticks. [Shruthi sequencer-and-arpeggiator] [Shruthi midi-implementation]\nThe manuals establish that this route can carry the clock, but the connection list doesn’t show which MIDIpal app or Ambika output mode is currently selected. So it won’t necessarily work without checking those settings."
+  }
+]

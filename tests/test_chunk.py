@@ -1,4 +1,4 @@
-from studio_agent.chunk import CHUNK_CHARS, chunk, chunk_page, non_blank
+from studio_agent.chunk import CHUNK_CHARS, MIN_CHARS, chunk, chunk_page, non_blank
 
 
 def page(text, page=7):
@@ -86,3 +86,33 @@ def test_markdown_merges_a_very_short_chunk_into_its_neighbour():
 def test_markdown_merges_a_very_short_first_chunk_into_the_next():
     chunks = chunk_page(markdown("Intro.\n\n" + table("Parameter", 120)))
     assert chunks[0]["text"].startswith("Intro.\n| Parameter | Description |")
+
+
+def test_markdown_starts_a_chunk_at_a_heading():
+    # The Shruthi case: a section's end ran on into the next section's start,
+    # and the mix kept a one-line fact out of the top 5. Headings in a row
+    # stay together with the text under them.
+    connectors = "## Rear panel\n\n" + "\n".join(f"- **{n}**: a connector, described at some length." for n in range(1, 6))
+    controls = "### Controls\n\n#### Pages\n\n" + "The parameters are edited by blocks of four, one per knob. " * 4
+    chunks = chunk_page(markdown(connectors + "\n\n" + controls))
+    assert [c["text"].splitlines()[0] for c in chunks] == ["## Rear panel", "### Controls"]
+    assert chunks[1]["text"].splitlines()[1] == "#### Pages"
+
+
+def test_markdown_starts_a_chunk_at_a_list_item():
+    # The Shruthi case: one item of a connector list held the fact, and the
+    # rest of the list (power-supply polarity) drowned it out.
+    power = "-   **1**: DC power jack. " + "Mind the polarity of the supply. " * 6
+    audio = ("-   **5**: Audio input. External audio goes through the filter and the VCA, "
+             "so you hear nothing until a note or a sequence played by the synth opens the VCA. "
+             "Use it to run a drum machine through the filter.")
+    assert len(audio) > MIN_CHARS
+    chunks = chunk_page(markdown("## Rear panel\n\n" + power + "\n" + audio))
+    assert [c["text"].splitlines()[0] for c in chunks] == ["## Rear panel", audio]
+
+
+def test_markdown_merges_a_short_list_item_into_the_one_before():
+    # Under MIN_CHARS, an item joins the one before, as any short chunk does.
+    power = "-   **1**: DC power jack. " + "Mind the polarity of the supply. " * 6
+    chunks = chunk_page(markdown("## Rear panel\n\n" + power + "\n-   **4**: Audio output."))
+    assert len(chunks) == 1

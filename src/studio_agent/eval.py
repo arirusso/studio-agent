@@ -31,6 +31,8 @@ connections at all, shown as rank "c". Its answer is then checked too (check_ans
   never   no regex in "checks": {"never": [...]} may match. Aim it at the
           wrong claim, not a word: "5-pin MIDI out" is wrong for the
           BeatStep Pro, but "a 1/8\" to 5-pin adapter" is right.
+  answered  only when the loop hit its turn cap with no answer: it fails, with
+          every cites and says check, in place of the never checks.
 A failed check prints the answer, since the check itself may be what's wrong.
 
 Run (the questions file describes one studio, so it's an argument):
@@ -87,10 +89,25 @@ def citations(answer):
     return found
 
 
+def same_label(label):
+    """A label in a form that ignores how it was written: a model sometimes cites
+    a Markdown page by its heading ("[MIDIpal Debugging apps]", even
+    "[MIDIpal *Debugging apps: MIDI monitor*]") instead of its name
+    ("[MIDIpal debugging-apps]"). A reader finds the page either way, so the
+    check accepts both: case, punctuation and anything after a colon are ignored."""
+    return re.sub(r"[^a-z0-9]+", "-", label.split(":")[0].lower()).strip("-")
+
+
+ANSWERED = "answered (not stopped by the turn cap)"
+
+
 def check_answer(answer, q):
     """Check one answer. Returns a list of (check, passed) pairs, in the order
     cites (one per need), says, never. An answer of None (the loop hit its turn
-    cap) fails every check."""
+    cap) fails every cites and says check, and one "answered" check in place of
+    the never checks: no claim was made, so none was wrong, but it mustn't
+    score as a pass either. The gate counts a turn cap apart from never
+    failures (decided Dec 5, 2026)."""
     checks = q.get("checks", {})
     # Models often write a curly apostrophe ("don’t"), a minus sign ("−10 dBV")
     # and Markdown bold ("**Main Left** output"); straighten the first, make the
@@ -100,10 +117,14 @@ def check_answer(answer, q):
     cited = citations(text)
     # re.I: ignore case; re.S: let . match a newline, since answers span lines.
     found = lambda pattern: re.search(pattern, text, re.I | re.S) is not None
-    results = [(f"cites one of {', '.join(need)}", bool(cited & set(need))) for need in q["needs"]]
+    cited = {same_label(c) for c in cited}
+    results = [(f"cites one of {', '.join(need)}", bool(cited & {same_label(n) for n in need}))
+               for need in q["needs"]]
     results += [(f"says /{p}/", found(p)) for p in checks.get("says", [])]
+    if answer is None:
+        return [(check, False) for check, _ in results] + [(ANSWERED, False)]
     results += [(f"never /{p}/", not found(p)) for p in checks.get("never", [])]
-    return [(check, passed and answer is not None) for check, passed in results]
+    return results
 
 
 def evaluate_agent(q):

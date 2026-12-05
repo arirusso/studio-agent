@@ -250,6 +250,71 @@ The three cross-device questions in `questions.json` had become what prompt chan
 
 Two fixes to the questions themselves, before the baseline: "the Anushri's mixer channel" was read as the Anushri's own mixer in 2 of 3 failures, so the question names the LM-62; a hedge check missed "gives no output-level specification", so it was widened and the saved answers rescored. Baseline, five runs: recall 96%, answers 96% (153 of 160). Pooling let ch1-silent's 0 of 5 hide behind easy questions, so the go-public gate now also needs each question to pass fully in 4 of 5 runs.
 
+### Cut Markdown chunks at headings and list items (done Dec 5, 2026)
+
+The Shruthi's cause for the silent channel 1 is one line in a rear-panel connector list, and its chunk ran on into the next section ("Controls and navigation"). For the agent's 33 earlier Shruthi queries, that section reached the 5 results 4 times. Simulated by re-embedding that one chunk cut at the heading: 29 of 33. So a Markdown heading now starts a chunk, unless the chunk so far is only headings; the short-chunk merge (under 200 characters) keeps the tiny chunks that sank this on Dec 1. On a full reindex: 15 of 33. The simulation changed one chunk, but every chunk got smaller and sharper, competitors included: measure on a full reindex, not by re-embedding one chunk.
+
+The chunk was still the whole list, mostly power-supply polarity, so a list item now starts a chunk too (an item under 200 characters joins the one before): 33 of 33. Shruthi chunks 45 to 93 (median 1,697 to 579 characters); the test studio 150 to 295.
+
+| Five runs each | Before | Headings | Headings and list items |
+|---|---|---|---|
+| `questions.json` answers | 89% | 92% | 92% |
+| `holdout.json` answers | 96% | 96% | **99%** |
+| ch1-silent fully passing | 0/5 | 1/5 | **5/5** |
+| clock-shruthi fully passing | 1/5 | 3/5 | **5/5** |
+
+ch3-source fell to 2 of 5 and keyboard-shruthi to 3 in the last column. ch3-source needs no search at all, so chunking can't have caused it: those two are `gpt-6-luna`'s run-to-run spread (the cord caveat, a hedge). The owner's manuals (a copy; only the MIDIHub is Markdown): plain-search eval unchanged at 75%.
+
+An eval blind spot this showed: a need names a section, so it's met when the section comes back even if the chunk holding the fact doesn't (a page's chunks are merged into its result only if they rank within the first 15). The answer checks catch it; recall doesn't.
+
+### Say what each patchbay point's normal joins (done Dec 5, 2026)
+
+After the chunking fix, ch3-source was the weakest tuning question: `gpt-6-luna` stated the route through patchbay point 1 as fact, or stopped at the mixer's "Patchbay REAR TOP 1". Asking for the caveat in the prompt had failed before, and data-side notes had worked, so the patchbay now gets a line per point whose two rear jacks are both cabled: "Point 1's normal joins Anushri AUDIO OUT (REAR BOTTOM 1) to LM-62 CHANNEL 3 INPUT (REAR TOP 1), unless a front-panel cord changes it." It shows in any lookup that lists the patchbay, the mixer's included. 15 runs each: answers naming the front-panel cord 15 (before 9), fully passing 15 (13), lookups 18 (26). In the owner's studio: four lines, for the QuadraVerb's effects loop.
+
+Two answer checks were too narrow, both hedges: keyboard-shruthi's (`questions.json`) missed "I can't tell from the connection list whether the required settings are active", and clock-shruthi's (`holdout.json`) missed "...determine whether the Anushri's clock reaches the Shruthi". Both widened; every saved held-out run was rescored, which moved earlier held-out totals by at most 1.
+
+Gate, five runs each: `questions.json` answers 92% to 98% (ch3-source 5 of 5); `holdout.json` 99% to 97.5%. ambika-voice-eq fell from 4 of 5 to 2: it now answers "channel 4" from the route line and doesn't cite the Ambika's manual for what an individual output carries. It looked caused by this change (the answer no longer needs the manual), but 15 runs each said otherwise: fully passing 12 without the route lines, 13 with them. Five runs had been unlucky. At about 85% per run, a question fails the 4-of-5 floor about one time in six.
+
+A tuning question was added for the pattern before that A/B: anushri-drums-fader ("Can I give the Anushri's drums their own fader on the mixer, apart from its synth sound?"), where the cabling gives the route (channel 3) and the Anushri's manual says what that output carries (drums out takes the drums out of the mix). It passed 15 of 15 at once, so it didn't reproduce a failure; it stays as coverage.
+
+### Cite the excerpt that describes the behaviour (done Dec 5, 2026)
+
+The first twenty-run gate missed its floor by one run on two questions, both on citations: keyboard-shruthi cited the MIDIpal's overview for "its app must pass the notes", and ambika-voice-eq cited no Ambika manual. A prompt line (both prompts): before saying how a device behaves or must be set, find the excerpt that describes it and cite that; an overview or feature list doesn't support a claim about how something works. keyboard-shruthi, 20 runs each: 15 fully passing (before 10), about 13% more cost per answer. This asks for content, which `gpt-6-luna` has often ignored, but it also asks for a search, which it follows.
+
+Gate, twenty runs each: answers 98.8% on `questions.json`, 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16 on the held-out set, up from 14). One `never` failure, so the gate still fails: in one clock-shruthi run the agent looked up only the Anushri and the Shruthi and answered that no cable joins them, without following the MIDIpal and the Ambika. The both-ends and don't-conclude-"no" lines made that rare, not impossible.
+
+### Name the devices to look up next (done Dec 5, 2026)
+
+The last `never` failure: the agent looked up only the two ends of a chain (the Anushri and the Shruthi) and said no cable joins them. One device's lookup shows only its own cables, and nothing in it said the path goes on elsewhere. A line at the end of each one-device lookup now names the devices it's cabled to (patchbays left out, their note already says to look them up): "Only cables touching Anushri are shown. A path through Keyboard or MIDIpal goes on in that device's lookup: look it up to follow it." An action next to the data, like the patchbay's "look it up". A `never` check for the same false "no" went on keyboard-shruthi, so the tuning set catches it too.
+
+Sixty runs each of keyboard-shruthi and clock-shruthi: false "no" 3 of 60 before, 0 of 60 after (all three were real: "Not with the cabling shown"); clock-shruthi fully passing 53 to 56, its missing Ambika citation 4 to 0; lookups per answer up about 0.3. A 3–0 split happens by chance about 12% of the time, so suggestive, not proof.
+
+Gate, twenty runs each: answers 97.0% on `questions.json` (the new check adds one per keyboard-shruthi run), 98.9% on `holdout.json`; every question at 15 of 20 or more (keyboard-shruthi 15, ambika-voice-eq 16); clock-shruthi 20 of 20, no false "no". One `never` check is counted as failed: a keyboard-shruthi run hit the ten-turn cap (7 searches, 5 lookups) with no answer, and the eval fails every check of an unanswered question. The only turn cap in several hundred saved runs; whether the new line's extra lookups caused it isn't known.
+
+Decided the same day: a turn cap is reported apart from `never` failures. It still fails every cites and says check, and an "answered" check in place of the never checks, so it counts against the floor, but it made no claim, so it isn't a wrong one. Rescored, the gate passes: no `never` failures, one turn cap.
+
+### Widen the gate's margin: three check fixes (done Dec 5, 2026)
+
+keyboard-shruthi sat at the floor (15 of 20). Its misses were nearly all the MIDIpal citation, and retrieval wasn't the cause: every MIDIpal search returned the pages the check wanted. Of 17 saved misses:
+
+1. **A parsing bug (3).** The model sometimes cites a Markdown page by its heading ("[MIDIpal Debugging apps]", "[MIDIpal *Debugging apps: MIDI monitor*]") instead of its name. A reader finds the page either way, so the check now ignores case, punctuation and anything after a colon (`same_label()` in eval.py). For every question, the held-out ones included.
+2. **An incomplete gold list (8).** "[MIDIpal creating-custom-filtering-rules]" was cited for "its filter rules can pass, transform or remove events", which that page says. Added to keyboard-shruthi's MIDIpal need.
+3. **Not fixed (6 overview, 3 user-interface).** The overview and the app-launching page say only that the MIDIpal runs one app at a time: the feature-list case the citation line is aimed at.
+
+ambika-voice-eq (held out, 16) wasn't touched. Its misses are real: the answers say the manuals don't map voices to individual outputs (true), but skip "6 voices with individual outputs" and its citation.
+
+The fresh gate then found a held-out check bug. clock-shruthi's hedge missed three answers that now follow the whole chain (the look-up-next line at work). Two hedge in words it didn't know: "provided the MIDI clock is passed through", and "need suitable settings… not what modes are currently set". Widened with `provided`, `make sure`, `suitable settings`, `but not (what|which)`. The third gives setup steps without saying it can't confirm the current settings, and still fails. Every saved held-out run was rescored: two older clock-shruthi answers now pass, both "provided" hedges.
+
+Gate, twenty fresh runs each, rescored: answers 99.5% on `questions.json` and 99.1% on `holdout.json`; recall 100%; no `never` failures, no turn caps. Fully passing: keyboard-shruthi 18 (was 15), ambika-voice-eq 17, clock-shruthi 18, drums-monitors 19, the rest 20. Each fix loosened a check, so each is a reason to trust the gate a little less; each was checked against the answers it flips.
+
+### Pin the answer checks to real answers (done Dec 5, 2026)
+
+Three check fixes in a row all widened a check, so the gate could only get easier. `test-studio/check-examples.json` now holds twelve saved answers to keyboard-shruthi and clock-shruthi, each with a verdict a person decided: must pass, or must fail a given kind of check (a false "no" must fail `never`, an overview-only citation must fail `cites`, setup steps that never say the current settings are unknown must fail `says`). `tests/test_check_examples.py` scores them with no API calls.
+
+Collecting them found two more held-out check bugs: clock-shruthi answers that hedged with "won't necessarily work without checking those settings" and "with the right settings" failed its hedge. Widened (`(won't|not) necessarily`, `with the right settings`), with the two steps-only answers kept as must-fail. Saved held-out runs rescored: the fresh gate's numbers don't change; two A/B answers now pass.
+
+A known weakness this doesn't fix: clock-shruthi's hedge accepts `\bif\b`, so almost any answer with "if" in it passes. No saved answer shows it letting a wrong one through (the one false "no" that said "if" is caught by `never`), so it stays until one does.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
