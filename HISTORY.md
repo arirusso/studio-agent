@@ -224,6 +224,12 @@ Asked "The Ambika is playing but I hear nothing on mixer channel 1. Why?", the a
 
 Measured side by side, 10 runs each, `gpt-6-luna`: main looked up the LM-62 and found the insert loop 4 of 10, this change 9 of 10; the Shruthi's VCA 1 of 10 against 3 of 10. The whole test-studio eval, 3 runs: answer checks 88%, 96% and 89% overall, every table check passing, `ch3-source` passing all its checks once. The keyboard-to-Shruthi check for "it depends" was widened to accept "without knowing" and "can't confirm", after it failed a right answer. One keyboard run was the confident "no" again; see "Prompt tuning" in the backlog.
 
+### Don't conclude "no" from other devices' lookups (done Dec 4, 2026)
+
+Asked "If I play the keyboard, does the Shruthi hear it?", the agent sometimes looked up only the keyboard and the Shruthi and answered that there was no MIDI path, the Anushri's MIDI out going nowhere (it goes to the MIDIpal). It read the absence of a cable in two lookups as proof. A line after the both-ends one, in the agent's instructions and the MCP server's rules: "Don't answer that a signal can't get somewhere, or that a jack goes nowhere, from lookups of other devices: a device's own lookup, or every cable, is the only proof of what it's cabled to. Follow each cable out of the starting device first."
+
+Measured side by side, `gpt-6-luna`: main traced the path through the MIDIpal in 13 of 15 runs (both misses the confident "no", after looking up only the keyboard and the Shruthi); with the line, 30 of 30, and every run named a Thru setting. Mean cost per question $0.0027 on main, $0.0030 with it. One run of the whole test-studio eval: 83% of answer checks, every table check passing; its `ch3-source` miss is the known one (looking up only the mixer).
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

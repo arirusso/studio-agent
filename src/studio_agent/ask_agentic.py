@@ -40,6 +40,9 @@ connections tool). Use either or both, as many times as you need.
   path through several devices, or to find why one doesn't arrive, look up each device
   along the way, both ends included, or every cable (null). A good cable at one end
   doesn't rule out a problem at the other.
+- Don't answer that a signal can't get somewhere, or that a jack goes nowhere, from
+  lookups of other devices: a device's own lookup, or every cable, is the only proof
+  of what it's cabled to. Follow each cable out of the starting device first.
 - If the sources don't contain the answer, or contain only part of it, say so plainly
   and say what information is missing. Do not fill gaps from memory.
 """
