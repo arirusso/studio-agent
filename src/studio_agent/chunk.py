@@ -12,6 +12,7 @@ Run on its own to inspect the output:
 import math
 import re
 
+LIST_ITEM = re.compile(r"\s*([-*+]|\d+\.)\s")  # "-   **5**: Line-level..." or "2. Press"
 HEADING_LINE = re.compile(r"#{1,6}\s")  # a Markdown heading, "## Setup"
 CHUNK_CHARS = 2000   # about 500 tokens, at roughly 4 characters per token
 OVERLAP_CHARS = 300  # about 75 tokens carried over from the previous part
@@ -77,18 +78,22 @@ def markdown_parts(text):
     "Controls and navigation" in one chunk, put its audio input's one line
     ("you won't hear anything until a note ... opens the VCA") in the top 5
     for only 4 of 33 of the agent's own queries; cut at the heading, 29 of 33
-    (simulated, Dec 5, 2026). Tried before without the merge below (Dec 1):
+    (simulated, Dec 5, 2026); measured on a full reindex, 15 of 33, since every
+    other chunk got sharper too. Tried before without the merge below (Dec 1):
     it made many tiny chunks (a "See Also" link, a heading and one line).
+
+    A list item starts a chunk too: the line was one item of that list, and the
+    other items (mostly power-supply polarity) still drowned it out. With
+    that, 33 of 33. An item under MIN_CHARS joins the one before, so a list
+    of short items still makes one chunk.
     """
     chunks, current = [], []
-    for block in re.split(r"\n\s*\n", text):  # one or more blank lines
-        lines = non_blank(block)
-        if not lines:
-            continue
-        # A heading starts a new chunk, unless the chunk so far is only
-        # headings (keep "### Controls" with the "#### Pages" under it).
-        at_heading = HEADING_LINE.match(lines[0]) and not all(HEADING_LINE.match(l) for l in current)
-        if current and (at_heading or size(current + lines) > CHUNK_CHARS):
+    for lines in blocks(text):
+        # A heading or a list item starts a new chunk, unless the chunk so far
+        # is only headings (keep "### Controls" with the "#### Pages" under it).
+        starts = HEADING_LINE.match(lines[0]) or LIST_ITEM.match(lines[0])
+        at_start = starts and not all(HEADING_LINE.match(l) for l in current)
+        if current and (at_start or size(current + lines) > CHUNK_CHARS):
             chunks.append(current)
             current = []
         if size(lines) > CHUNK_CHARS:
@@ -111,6 +116,20 @@ def markdown_parts(text):
         else:
             merged.append(part)
     return merged
+
+
+def blocks(text):
+    """A Markdown file's blocks, as lists of non-blank lines: the text between
+    blank lines, with a list further split into its items."""
+    for block in re.split(r"\n\s*\n", text):  # one or more blank lines
+        item = []
+        for line in non_blank(block):
+            if LIST_ITEM.match(line) and item:
+                yield item
+                item = []
+            item.append(line)
+        if item:
+            yield item
 
 
 def overlap(lines):
