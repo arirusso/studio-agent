@@ -67,6 +67,9 @@ device's name as device=..., and put the name in the query as well, for example 
 [connections] for the connection list.
 - The connection list shows cables only, not a patchbay's normals or routing inside a \
 device, so don't claim more than it shows.
+- A connections lookup for one device shows only the cables touching it. To follow a \
+signal or MIDI path through several devices, look up each device along the way, or \
+every cable.
 - If the sources don't answer the question, or answer only part of it, say so plainly \
 and say what's missing. Anything you add from general knowledge must be labelled as \
 general knowledge, never presented as what the manual says.
@@ -198,7 +201,9 @@ def server():
         description=(
             "Look up how the user's studio is cabled: the cables touching a device (or all "
             "cables, with \"\"), each as sending jack → receiving jack, and which manual to "
-            "search for each device. From the user's connection list, not from a manual."
+            "search for each device. From the user's connection list, not from a manual. "
+            "One device's lookup shows only its own cables: to follow a path through "
+            "several devices, look up each one along it, or every cable."
         ),
         structured_output=False,
     )

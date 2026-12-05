@@ -3,7 +3,6 @@
 The list is the plan, in order: reorder it by moving lines.  Each line links to its details below, which are in no particular order. Done work, with its results and the reasoning behind it, is in [`HISTORY.md`](HISTORY.md).
 
 - **[Connections as a first-class source](#connections-as-a-first-class-source)**
-  - [Follow a chain across devices](#follow-a-chain-across-devices) [1]
   - [Eval questions about connections](#eval-questions-about-connections)
 - **[Test studio](#test-studio)**
   - [Its eval questions](#its-eval-questions)
@@ -80,15 +79,11 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 ### Connections as a first-class source
 
-The connection list is a source on a par with the manuals, not an add-on: some people will list their cabling without any manuals. Needed for going public. Done so far (Dec 4, 2026): either source alone is enough, and the prompts, docs, `status` and `list_devices` treat them as equals (see `HISTORY.md`).
-
-### Follow a chain across devices
-
-Asked "If I play the keyboard, does the Shruthi hear it?" in the test studio (Dec 4, 2026), the agent looked up only the two ends, the keyboard and the Shruthi, never the Anushri, MIDIpal and Ambika between them. Three runs: twice "can't tell", once a confident "no", claiming the Anushri's MIDI out went nowhere (it goes to the MIDIpal). `connections(device)` returns one hop, so a chain needs a lookup per device along it, or one call for the whole list. Try the lowest rung first: a line in the prompts and the tool description saying so. If that isn't enough, a tool that returns the path between two devices. Measure on this question and the other chain questions once they're in the eval.
+The connection list is a source on a par with the manuals, not an add-on: some people will list their cabling without any manuals. Needed for going public. Done so far (Dec 4, 2026): either source alone is enough, and the prompts, docs, `status` and `list_devices` treat them as equals; the agent follows a chain across devices (see `HISTORY.md`).
 
 ### Eval questions about connections
 
-No eval question needs the connection list, so the go-public target can't catch a regression in it. Add questions that do (what's in a device's chain; whether A can clock B as cabled), checked like the others: the agent calls `connections` and cites `[connections]`. On the test studio once it has its connection list.
+No eval question needs the connection list, so the go-public target can't catch a regression in it. Add questions that do (what's in a device's chain; whether A can clock B as cabled; "If I play the keyboard, does the Shruthi hear it?", which needs every hop of a chain), checked like the others: the agent calls `connections` and cites `[connections]`. On the test studio once it has its connection list.
 
 ### Test studio
 
