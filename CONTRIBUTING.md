@@ -16,7 +16,7 @@ This is an editable install, so code changes apply without reinstalling. `dev` a
 .venv/bin/python -m pytest
 ```
 
-They need no API key and no manuals, and run in a second or so. CI runs them on every pull request.
+They need no API key and no manuals, and run in a few seconds. CI runs them on every pull request.
 
 - **A made-up device.** The tests use the Tiny Tempo TT-1 (`tests/fixtures/`), as a PDF built at test time and as a small Markdown folder. Real manuals are copyrighted and can't be in the repo.
 - **Fakes, not OpenAI** (`tests/fakes.py`):
@@ -47,11 +47,19 @@ Rules the code keeps:
 
 ## Measuring retrieval and answers
 
+Use the test studio, [`test-studio/`](test-studio/): its manuals are in the repository, so anyone gets the same scores. Index it once (about $0.001), then run its eval:
+
 ```bash
-.venv/bin/studio-agent eval eval/questions.json
+.venv/bin/studio-agent index --studio test-studio
+.venv/bin/studio-agent eval test-studio/questions.json --studio test-studio
 ```
 
-This scores whether `search()` puts the right pages in its top 5: hit@k and recall@k for each kind of question. Run it before and after any change to extraction, chunking, search or prompts. `--agent` scores the agent's searches instead, and checks its answers; it costs a few cents and varies between runs, so run it twice.
+This scores whether `search()` puts the right pages in its top 5: hit@k and recall@k for each kind of question. Run it before and after any change to extraction, chunking, search or prompts. `--agent` scores the agent's searches instead, and checks its answers; it costs about a cent a run and varies between runs, so run it several times.
+
+Two rules keep these scores honest (more in the [test studio's README](test-studio/README.md)):
+
+- **Don't tune on `test-studio/holdout.json`.** Choose and test a change on `questions.json`; run the held-out questions only to judge it.
+- **A change to an answer check adds examples.** `test-studio/check-examples.json` holds real answers with a decided verdict, and the tests score them. Add an answer the changed check must pass and one it must still fail.
 
 `eval/questions.json` describes the maintainer's studio, so it only scores well with the same manuals. For your own studio, write a file in the same shape. Each question lists the facts its answer needs, and each fact the pages that contain it. Optional `checks` are regexes the agent's answer must match (`says`) or must not (`never`):
 
@@ -74,7 +82,7 @@ The answer must also cite at least one page of each need. Aim a `never` pattern 
    - what deserves a close look,
    - what's left undone.
 4. **Keep the tests passing**, and add tests for what you change.
-5. **Update the docs.** If the change makes something in `CLAUDE.md` or `BACKLOG.md` out of date, update it in the same pull request.
+5. **Update the docs.** If the change makes something in `README.md`, `CLAUDE.md` or `BACKLOG.md` out of date, update it in the same pull request.
 6. **Never commit manuals or API keys.**
 
 Contributions are licensed under the project's licence, [AGPL-3.0-or-later](LICENSE).
