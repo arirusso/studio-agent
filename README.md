@@ -33,7 +33,7 @@ You:    What year did the MX822 come out?
 Agent:  The MX822 manual doesn't state what year it came out. [MX822 p1]
 ```
 
-Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. Coming later: controlling your gear directly, over MIDI.
+Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. Coming later: controlling your gear directly, over MIDI, and drawing diagrams of your studio.
 
 **Status:** early, a work in progress. Tested on macOS.
 
