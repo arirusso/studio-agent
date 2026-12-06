@@ -385,6 +385,10 @@ A known weakness this doesn't fix: clock-shruthi's hedge accepts `\bif\b`, so al
 
 ## Go public
 
+**The gate:** going public started when, over twenty runs of each of the test studio's two cross-device sets (`questions.json`, tuned on, and `holdout.json`, never tuned on): cross-device recall and answer checks are each 90% or more, pooled and for `holdout.json` alone; every question passes all its answer checks in at least 15 of the 20 runs; and no `never` check fails. A run that hits the turn cap with no answer fails its question's checks, so it counts against the floor, but it is reported apart, not as a `never` failure: it made no claim (decided Dec 5, 2026). Twenty runs with a floor of 15 (decided Dec 5, 2026): a question that passes 85% of the time fails it about 7% of the time, one at 70% about 58%. Five runs with a floor of 4 failed an 85% question 16% of the time, and did (ambika-voice-eq, 2 of 5, then 13 of 15). About $0.70 a gate.
+
+Last measured Dec 5, 2026, twenty fresh runs of each set, after the check fixes: **the gate passes.** Recall 100% on both; answers 99.5% on `questions.json` and 99.1% on `holdout.json`; no `never` failures, no turn caps; every question passes fully in 17 of 20 or more (ambika-voice-eq 17, keyboard-shruthi 18, clock-shruthi 18). It passed again on Dec 6 with the master-clock question added (see "Check that a device can do a role before recommending it").
+
 ### Check README, CONTRIBUTING and LICENSE (done Dec 5, 2026)
 
 PR: [#52](https://github.com/arirusso/studio-agent/pull/52)
@@ -455,7 +459,7 @@ Decided (Dec 6, 2026): no `studio-agent demo` command, which the backlog had flo
 
 ### Ready for PyPI (done Dec 6, 2026)
 
-PRs: [#62](https://github.com/arirusso/studio-agent/pull/62), [#63](https://github.com/arirusso/studio-agent/pull/63)
+PRs: [#62](https://github.com/arirusso/studio-agent/pull/62), [#63](https://github.com/arirusso/studio-agent/pull/63), [#64](https://github.com/arirusso/studio-agent/pull/64)
 
 The package goes on PyPI before the repo goes public, so the README can say "install it" on day one.
 
@@ -467,6 +471,14 @@ The package goes on PyPI before the repo goes public, so the README can say "ins
 The first release run failed at checkout: the workflow's `permissions` granted only `id-token: write`, and naming any permission drops the defaults, so the job couldn't read the private repo. It now grants `contents: read` too.
 
 Checked: the wheel builds, installs in a clean Python 3.14 virtualenv, and runs `--help` and `status`; `twine check` passes. The sdist also carries `tests/`, which is harmless.
+
+After release, the README's uv install was tried too (uv 0.13.13, Dec 6, 2026): uv fetched its own Python 3.14.10, installed 0.1.0 from PyPI, and the command ran. A Mac where uv was just installed may not have `~/.local/bin` on its PATH, so the guide now says to run `uv tool update-shell` if `studio-agent` isn't found, and how to update; the README links there.
+
+### Make the repo public (done Dec 6, 2026)
+
+PR: [#64](https://github.com/arirusso/studio-agent/pull/64)
+
+The repo went public right after 0.1.0 reached PyPI, so the README's install worked from the first visit. The history was checked first: every commit, the pull requests' refs and their descriptions, which a public repo exposes too. It held nothing that shouldn't be public: keys only as `sk-…` placeholders, and no manuals but the test studio's freely licensed ones and the made-up TT-1. Shared first with friends, as a soft launch.
 
 ## Earlier
 

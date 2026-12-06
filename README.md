@@ -53,7 +53,7 @@ You'll need a Mac, [uv](https://docs.astral.sh/uv/) (`brew install uv`; it fetch
    uv tool install --python 3.14 "studio-agent[ocr]"
    ```
 
-   Later, `uv tool upgrade studio-agent` gets the newest version.
+   Trouble, or updating later? See [installing and updating](https://github.com/arirusso/studio-agent/blob/main/docs/guide.md#installing-and-updating).
 
 2. Add your key to your shell's startup file (`~/.zshrc` etc):
 
