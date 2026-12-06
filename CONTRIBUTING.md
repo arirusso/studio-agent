@@ -32,7 +32,7 @@ The package is in `src/studio_agent/`. The pipeline, in order:
 2. `chunk.py` splits records into pieces of about 500 tokens, never across a page. Markdown is cut only between blocks (paragraphs, lists, tables).
 3. `index.py` embeds new or changed manuals and keeps a manifest, so unchanged ones aren't embedded again.
 4. `search.py` has `search(query, device=None)`: cosine similarity over a NumPy array, one result per page (chunks of the same page are merged).
-5. `ask_agentic.py` is the agent loop, and `ask.py` is plain RAG for comparison. `cli.py` and `web.py` are thin layers over them.
+5. `ask_agentic.py` is the agent loop, and `ask.py` is plain RAG for comparison. Each turn of the loop resends the whole conversation so far, so input tokens grow every turn; `ask` prints them per turn. `cli.py` and `web.py` are thin layers over them.
 6. `mcp_server.py` offers `search()` and `connections()` to a chat app's model instead, as MCP tools, and the app runs the loop. This is the main way in, as the README presents it; nothing measures it yet (the eval runs `ask_agentic.py`).
 
 Rules the code keeps:
@@ -82,7 +82,7 @@ The answer must also cite at least one page of each need. Aim a `never` pattern 
    - what deserves a close look,
    - what's left undone.
 4. **Keep the tests passing**, and add tests for what you change.
-5. **Update the docs.** If the change makes something in `README.md`, `CLAUDE.md` or `BACKLOG.md` out of date, update it in the same pull request.
+5. **Update the docs.** If the change makes something in `README.md`, `docs/`, `CLAUDE.md` or `BACKLOG.md` out of date, update it in the same pull request.
 6. **Never commit manuals or API keys.**
 
 Contributions are licensed under the project's licence, [AGPL-3.0-or-later](LICENSE).
