@@ -443,6 +443,12 @@ Gate, twenty fresh runs each: answers 99% on both sets, recall 100%, no `never` 
 
 Weaknesses: 2 of 20 against 0 of 20 is a small difference, so the line may not be why master-clock improved. And its example ("a tempo setting doesn't show that it sends clock") is close to the question it was written for; the held-out clock-shruthi rising to 20 may be that example helping a near neighbour rather than a general habit.
 
+### README examples from popular gear (done Dec 6, 2026)
+
+The README's three examples used the maintainer's gear (BeatStep Pro, SR-16, Kick Lancet, MX822), which few readers know. They now come from a demo studio of well-known gear in `~/Studio Agent Demo`, outside the repo: an Arturia KeyStep 37 mk2, a Korg minilogue xd, a Roland TR-8S, a Boss RE-202 Space Echo and a Mackie 1202VLZ4. The cabling: TR-8S MIDI to the KeyStep, KeyStep MIDI to the minilogue; the minilogue through the RE-202 to mixer channels 5-6, the TR-8S on 7-8, the main outs to two monitors. The manuals are the makers' English PDFs: [KeyStep 37 mk2 manual 1.1.0](https://www.arturia.com/products/hybrid-synths/keystep-mk2/resources), [minilogue xd owner's manual](https://www.korg.com/us/support/download/manual/0/811/4277/), [TR-8S reference manual 3.00](https://www.roland.com/us/support/by_product/tr-8s/owners_manuals/) (`TR-8S_Reference_eng05_W.pdf`), [RE-202 reference manual](https://static.roland.com/assets/media/pdf/RE-202_reference_eng02_W.pdf) and [1202VLZ4 owner's manual](https://mackie.com/img/file_resources/1202VLZ4_OM.pdf). `index` kept all five file names.
+
+Each answer was checked against the manuals. The README shows them trimmed. The tempo answer follows the clock through the KeyStep, citing the setting on each of the three devices. The silent-synth answer traces both chains, then gives five checks; one is wrong in a small way: it says it couldn't find the minilogue's MIDI receive channel, which p45 and p58 cover (a retrieval miss, not a false claim about the gear). The release-year answer says the manual doesn't give one. The three cost about $0.012 together.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

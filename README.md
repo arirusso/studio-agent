@@ -5,32 +5,36 @@
 Put the manuals for your gear in a folder, list how it's cabled, or both, and ask questions about it:
 
 ```text
-You:    Can the BeatStep Pro drive the SR-16's tempo?
+You:    Can the TR-8S drive the minilogue xd's tempo?
 
-Agent:  Yes. Set the BeatStep Pro to Internal sync; as master, it sends MIDI
-        clock from its MIDI output. [BeatStep Pro p49] Connect that to the
-        SR-16's MIDI input, and set its Clock In to ON. [SR-16 p49] …
+Agent:  Yes, through the KeyStep 37: the cabling is TR-8S → KeyStep 37 →
+        minilogue xd. [connections] On the TR-8S, set Sync Out to ON.
+        [TR-8S p46] Set the KeyStep to MIDI or Auto sync: it passes the clock
+        on. [KeyStep 37 p67] Then set the minilogue xd's Clock Source to
+        Auto (MIDI). [minilogue xd p46]
 ```
 
-Note the citations! It knows how your studio is cabled, too:
+Note the citations! It follows your cabling, too:
 
 ```text
-You:    My Kick Lancet is silent. What's in its chain, and what should I check?
+You:    My minilogue xd is silent. What's in its chain, and what should I check?
 
-Agent:  MIDI:  BeatStep Pro → MIDIHub → Kick Lancet
-        Audio: Kick Lancet → patchbay → Symetrix 525 Drums → MX822 channel 4
+Agent:  MIDI:  KeyStep 37 → minilogue xd
+        Audio: minilogue xd → RE-202 → 1202VLZ4 channels 5-6 → monitors
         [connections]
 
-        Press TRIG on the Lancet. If that's silent too, start with power and
-        the audio path, not the sequencer. [Kick Lancet p9] [Kick Lancet p14] …
+        Listen on headphones first: the minilogue's headphone jack carries the
+        same signal as its outputs. [minilogue xd p7] If you hear it there,
+        look at the RE-202 and the mixer, not the synth. …
 ```
 
 And it says when it doesn't know:
 
 ```text
-You:    What year did the MX822 come out?
+You:    What year did the 1202VLZ4 come out?
 
-Agent:  The MX822 manual doesn't state what year it came out. [MX822 p1]
+Agent:  I can't verify the release year: the 1202VLZ4 manual describes the
+        mixer but doesn't give a launch date. [1202VLZ4 p4]
 ```
 
 Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. Coming later: controlling your gear directly, over MIDI, and drawing diagrams of your studio.
@@ -95,7 +99,7 @@ Open studio-agent's own web page:
 Then go to http://localhost:5001. Or ask from the terminal:
 
 ```bash
-.venv/bin/studio-agent ask "How do I set the MIDI receive channel on the SR-16?"
+.venv/bin/studio-agent ask "How do I set the MIDI channel on the minilogue xd?"
 ```
 
 ## Good to know

@@ -7,7 +7,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
-  - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
 - **After going public**
   - [Better table extraction](#better-table-extraction) [2]
@@ -17,6 +16,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Better OCR for poor scans](#better-ocr-for-poor-scans)
   - [Manual names: look-alikes and families](#manual-names-look-alikes-and-families)
   - [Find manuals for gear without one](#find-manuals-for-gear-without-one)
+  - [A demo command](#a-demo-command)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -122,9 +122,9 @@ Starts when, over twenty runs of each of the test studio's two cross-device sets
 
 Last measured Dec 5, 2026, twenty fresh runs of each set, after the check fixes: **the gate passes.** Recall 100% on both; answers 99.5% on `questions.json` and 99.1% on `holdout.json`; no `never` failures, no turn caps; every question passes fully in 17 of 20 or more (ambika-voice-eq 17, keyboard-shruthi 18, clock-shruthi 18).
 
-### README examples from popular gear
+### A demo command
 
-Re-run the intro's examples on well-known gear (for example a Roland TR-8S, a Korg Minilogue, a Mackie mixer) in a separate demo studio folder with its own connection file, so readers recognise the gear. The manuals stay out of the repo (copyright). Could later become a `studio-agent demo` command.
+The README's examples come from a demo studio of well-known gear outside the repo (its manuals are copyrighted; see `HISTORY.md` for how it was built). A `studio-agent demo` command could download those manuals from the makers' sites and set the studio up, so anyone can try studio-agent before adding their own gear, and the examples can be re-run.
 
 ### Make the repo public
 
