@@ -455,6 +455,8 @@ Decided (Dec 6, 2026): no `studio-agent demo` command, which the backlog had flo
 
 ### Ready for PyPI (done Dec 6, 2026)
 
+PR: [#62](https://github.com/arirusso/studio-agent/pull/62)
+
 The package goes on PyPI before the repo goes public, so the README can say "install it" on day one.
 
 - **Install:** `uv tool install --python 3.14 "studio-agent[ocr]"`. uv fetches Python 3.14 if it's missing, the biggest hurdle in the old steps (clone, make a virtualenv, install). The clone install moved to CONTRIBUTING. pipx would also work, but needs Python 3.14 installed first.
