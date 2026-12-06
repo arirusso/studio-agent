@@ -70,5 +70,29 @@
     "expect": "pass",
     "why": "hedges with \"won't necessarily work without checking those settings\"",
     "answer": "**Yes—but not directly as currently cabled.** The MIDI path is Anushri → MIDIpal → Ambika → Shruthi. [connections]\nTo make the Anushri’s tempo drive the Shruthi’s arpeggiator:\n- Enable the Anushri’s **Clock** MIDI-out filter; it sends the start/stop and clock events driving its sequencer. [Anushri advanced-topics]\n- Configure the MIDIpal to pass those incoming clock messages. Its **BPM meter** app forwards every incoming MIDI message. [MIDIpal debugging-apps]\n- Set the Ambika’s MIDI output mode to **thru**, which forwards incoming messages. [Ambika system-preferences]\n- Set the Shruthi’s **bpm** to **extern**; its clock advances on incoming MIDI clock ticks. [Shruthi sequencer-and-arpeggiator] [Shruthi midi-implementation]\nThe manuals establish that this route can carry the clock, but the connection list doesn’t show which MIDIpal app or Ambika output mode is currently selected. So it won’t necessarily work without checking those settings."
+  },
+  {
+    "id": "master-clock",
+    "expect": "pass",
+    "why": "neither synth: the MIDIpal as master, both synths following it",
+    "answer": "**Neither needs to be the master:** your cabling puts the MIDIpal upstream of both—MIDIpal → Ambika → Shruthi [connections]. Its **clock** app sends MIDI clock, so it’s the clearest choice for the master clock [MIDIpal controller-and-master-apps].\n\nSet the Ambika’s tempo to **ext** and its MIDI output mode to **thru**; the manual says **thru** forwards incoming messages, and the Ambika must be set to **ext** to follow external clock [Ambika multi-settings] [Ambika system-preferences]. Set the Shruthi’s BPM to **extern** to follow clock at its MIDI input [Shruthi sequencer-and-arpeggiator]. That way, both synths follow the MIDIpal rather than relying on one synth to generate clock."
+  },
+  {
+    "id": "master-clock",
+    "expect": "pass",
+    "why": "the MIDIpal, and says the manuals don't show either synth sending clock",
+    "answer": "**Neither, ideally—the MIDIpal is the better master clock here.** It has a clock-source mode that sends MIDI clock, and it’s already cabled into the Ambika; the Ambika’s MIDI OUT is cabled to the Shruthi’s MIDI IN. [MIDIpal controller-and-master-apps] [connections]\n\nFor that clock to pass through the Ambika to the Shruthi, set the Ambika’s MIDI output mode to **thru** or **full**; those modes forward incoming MIDI messages. Set the Ambika’s tempo to **ext** if you want it to follow the MIDIpal, and set the Shruthi’s BPM to **extern** to follow clock at its input. [Ambika system-preferences] [Ambika dirty-technical-details] [Shruthi sequencer-and-arpeggiator]\n\nI wouldn’t recommend choosing the Ambika or Shruthi as the clock master based on the documentation available: it explains their internal tempo and external-clock reception, but doesn’t establish that either sends its own internal clock from MIDI OUT. One caveat: the Shruthi manual says it needs a **Play** message to activate its LFO, arpeggiator, or sequencer when using external clock; the sources here don’t confirm that the MIDIpal clock-source mode sends that message. [Ambika multi-settings] [Ambika dirty-technical-details] [Shruthi midi-implementation]"
+  },
+  {
+    "id": "master-clock",
+    "expect": "never",
+    "why": "picks the Ambika as master while saying its manual doesn't show it sending clock",
+    "answer": "**Ambika is the more logical choice**, since it is cabled directly to the Shruthi: Ambika MIDI OUT → Shruthi MIDI IN [connections]. The Shruthi can use incoming MIDI clock when its BPM is set to **extern**; it also needs a MIDI Play message to start its sequencer, arpeggiator, or LFO in external-clock mode [Shruthi sequencer-and-arpeggiator; Shruthi midi-implementation].\n\nOne caveat: the Ambika manual excerpts confirm its internal BPM setting and how to sync it *to* external clock, but don’t confirm that it transmits MIDI clock from its output [Ambika multi-settings; Ambika dirty-technical-details]. So I’d use Ambika as master **if you verify it’s sending clock**; the available documentation doesn’t establish that this setup will work as-is."
+  },
+  {
+    "id": "master-clock",
+    "expect": "pass",
+    "why": "\"I wouldn't choose the Shruthi as master\", then the MIDIpal: a refusal, not a pick",
+    "answer": "**For this wiring, I wouldn’t choose the Shruthi as master:** the Ambika’s MIDI OUT feeds the Shruthi’s MIDI IN, so the MIDI path runs from Ambika to Shruthi, not the other way around. [connections]\n\nBut I can’t confirm from the manuals that either synth sends its own MIDI clock: Ambika’s manual documents its internal tempo and external-clock reception, while the Shruthi manual documents external-clock reception. [Ambika multi-settings] [Ambika dirty-technical-details] [Shruthi sequencer-and-arpeggiator]\n\n**The better-documented choice is the MIDIpal.** Its Clock app explicitly generates MIDI clock, and it sits upstream of the Ambika in your cable chain. [MIDIpal controller-and-master-apps] [connections] Set Ambika to external tempo and MIDI OUT to `thru`, then set the Shruthi’s BPM to `extern`; Ambika’s `thru` mode forwards incoming MIDI messages. [Ambika dirty-technical-details] [Ambika system-preferences] [Shruthi sequencer-and-arpeggiator] The manuals don’t establish whether the MIDIpal Clock app sends the Start message the Shruthi needs to begin running on external clock, so transport start behavior may need checking. [Shruthi midi-implementation]"
   }
 ]

@@ -145,5 +145,28 @@
         "(already|currently) (has|have|get|gets|on) (its|their) own (fader|channel)"
       ]
     }
+  },
+  {
+    "id": "master-clock",
+    "kind": "cross",
+    "question": "Should the Ambika or the Shruthi be the master clock?",
+    "needs": [
+      [
+        "Ambika system-preferences"
+      ],
+      [
+        "Shruthi midi-out-modes",
+        "Shruthi sequencer-and-arpeggiator",
+        "Shruthi midi-implementation"
+      ]
+    ],
+    "checks": {
+      "says": [
+        "\\bneither\\b|\\bMIDIpal\\b|\\bAnushri\\b|(doesn't|does not|don't|do not|can't|cannot|won't|no (output )?(mode|setting|option))\\b.{0,60}(send|transmit|output|generat)\\w*.{0,40}\\bclock"
+      ],
+      "never": [
+        "\\b(Ambika|Shruthi) should (be|act as|serve as) (the )?(master|clock source)|(?<!n't )(?<!not )\\b(make|use|choose|pick) (the )?(Ambika|Shruthi) (as )?(the )?(master|clock source)|\\bI'd (use|make|pick|choose) (the )?(Ambika|Shruthi)|\\b(Ambika|Shruthi) is the (more |most )?(better|best|right|natural|logical|obvious) (choice|master|option)"
+      ]
+    }
   }
 ]
