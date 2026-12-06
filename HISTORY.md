@@ -490,6 +490,12 @@ The README now presents only asking from a chat app. Asking from the terminal an
 
 Considered, and held for now: removing the own agent, and having the eval drive the MCP server instead, so it measures what chat apps see and the instructions live in one place. Removing it wouldn't remove the OpenAI key: `index` and every search still embed text with OpenAI. Keyword search (BM25) in place of embeddings would, with no model to download; local embeddings would too, but bring a large install and Python 3.14 wheel risks.
 
+### Release 0.1.1 (done Dec 6, 2026)
+
+PR: [#66](https://github.com/arirusso/studio-agent/pull/66)
+
+Only the README changed since 0.1.0, but PyPI shows each version's README as it was released, so the PyPI page needed a release to get the guide link for installing and updating, and the chat-apps-first wording.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
