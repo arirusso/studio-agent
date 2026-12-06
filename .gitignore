@@ -8,6 +8,3 @@ CLAUDE.local.md
 /build/
 # A studio's index and OCR cache (studio.py), for a studio folder inside the repo
 .studio-agent/
-
-# The demo studio's manuals: copyrighted, downloaded from the makers (demo-studio/README.md)
-/demo-studio/Manuals/
