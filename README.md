@@ -37,7 +37,9 @@ Agent:  I can't verify the release year: the 1202VLZ4 manual describes the
         mixer but doesn't give a launch date. [1202VLZ4 p4]
 ```
 
-Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. Coming later: controlling your gear directly, over MIDI, and drawing diagrams of your studio.
+Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. 
+
+Coming later: controlling your gear directly, over MIDI, and drawing diagrams of your studio.
 
 **Status:** early, a work in progress. Tested on macOS.
 
