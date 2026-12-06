@@ -1,0 +1,10 @@
+# The name of each manual in Manuals/, written by `studio-agent index` when it
+# first reads a manual. It's what citations show and how a manual is matched to
+# a device in connections.yaml. To fix a wrong name, edit its line and run
+# `studio-agent index`: a line is never changed once written.
+
+1202VLZ4.pdf: 1202VLZ4
+KeyStep 37.pdf: KeyStep 37
+RE-202.pdf: RE-202
+TR-8S.pdf: TR-8S
+minilogue xd.pdf: minilogue xd

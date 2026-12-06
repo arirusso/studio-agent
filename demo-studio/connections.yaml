@@ -1,0 +1,36 @@
+# The demo studio: well-known gear, for the README's examples (see README.md here).
+# Jack names are the ones each device's manual uses.
+
+devices:
+  "TR-8S":         { brand: "Roland", model: "TR-8S" }
+  "KeyStep 37":    { brand: "Arturia", model: "KeyStep 37 mk2" }
+  "minilogue xd":  { brand: "Korg", model: "minilogue xd" }
+  "RE-202":        { brand: "Boss", model: "RE-202 Space Echo" }
+  "1202VLZ4":      { brand: "Mackie", model: "1202VLZ4" }
+  "Monitor Left":  { model: "powered monitor" }   # no manual
+  "Monitor Right": { model: "powered monitor" }   # no manual
+
+connections:
+  # --- MIDI: drum machine to controller to synth ---
+  - from: { device: "TR-8S", jack: "MIDI OUT" }
+    to:   { device: "KeyStep 37", jack: "MIDI IN" }
+  - from: { device: "KeyStep 37", jack: "MIDI OUT" }
+    to:   { device: "minilogue xd", jack: "MIDI IN" }
+
+  # --- Audio: the synth through the delay to channels 5-6; drums on 7-8 ---
+  - from: { device: "minilogue xd", jack: "OUTPUT L/MONO" }
+    to:   { device: "RE-202", jack: "INPUT A/MONO" }
+  - from: { device: "minilogue xd", jack: "OUTPUT R" }
+    to:   { device: "RE-202", jack: "INPUT B" }
+  - from: { device: "RE-202", jack: "OUTPUT A/MONO" }
+    to:   { device: "1202VLZ4", jack: "STEREO LINE IN 5-6 LEFT" }
+  - from: { device: "RE-202", jack: "OUTPUT B" }
+    to:   { device: "1202VLZ4", jack: "STEREO LINE IN 5-6 RIGHT" }
+  - from: { device: "TR-8S", jack: "MIX OUT L" }
+    to:   { device: "1202VLZ4", jack: "STEREO LINE IN 7-8 LEFT" }
+  - from: { device: "TR-8S", jack: "MIX OUT R" }
+    to:   { device: "1202VLZ4", jack: "STEREO LINE IN 7-8 RIGHT" }
+  - from: { device: "1202VLZ4", jack: "MAIN OUT LEFT" }
+    to:   { device: "Monitor Left", jack: "INPUT" }
+  - from: { device: "1202VLZ4", jack: "MAIN OUT RIGHT" }
+    to:   { device: "Monitor Right", jack: "INPUT" }
