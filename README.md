@@ -54,17 +54,17 @@ You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.c
    export OPENAI_API_KEY="sk-…"
    ```
 
-3. Put your manuals in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf`.
+3. Tell it about your studio. Either of these is enough; both is best.
 
-4. Read them in:
+   - **Your manuals:** put them in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf`. Then read them in:
 
-   ```bash
-   .venv/bin/studio-agent index
-   ```
+     ```bash
+     .venv/bin/studio-agent index
+     ```
 
-   Do this again whenever you add or change a manual.
+     Do this again whenever you add or change a manual.
 
-Want it to know your cabling too? See [Your cabling](docs/guide.md#your-cabling) in the guide.
+   - **Your cabling:** list your cables in `~/Studio Agent/connections.yaml`. The easy way: describe them to a chat app and have it write the file. [Here's the format](docs/guide.md#your-cabling).
 
 ## Ask from Claude Desktop
 
