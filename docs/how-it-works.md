@@ -22,7 +22,7 @@ A model gets two tools:
 
 It decides which to call and with what, reads the results, and calls again until it can answer, citing each claim as `[device page]` or `[connections]`. The model never runs a tool itself: it asks for a call, and the program runs it and sends back the result.
 
-From a chat app, the app's model does this. On the web page and in the terminal, studio-agent's own agent does it, on OpenAI's models, in at most 10 turns.
+From a chat app, the app's model does this. studio-agent also has its own agent, used mostly for testing: it does the same on OpenAI's models, in at most 10 turns, from the terminal and its web page.
 
 ## Watching it work
 

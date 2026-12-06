@@ -37,7 +37,7 @@ Agent:  I can't verify the release year: the 1202VLZ4 manual describes the
         mixer but doesn't give a launch date. [1202VLZ4 p4]
 ```
 
-Ask from a chat app like Claude Desktop, by voice if you like. No chat app? studio-agent can answer by itself too. 
+Ask from a chat app like Claude Desktop, by voice if you like.
 
 Coming later: controlling your gear directly, over MIDI, and drawing diagrams of your studio.
 
@@ -90,20 +90,6 @@ In Claude Desktop, open Settings → Developer → Edit Config, and add this, wi
 ```
 
 Restart Claude Desktop, then ask about your gear. Restart it again after each `index`, so it sees the new manuals. Other chat apps that support MCP work too.
-
-## No chat app?
-
-Open studio-agent's own web page:
-
-```bash
-studio-agent web
-```
-
-Then go to http://localhost:5001. Or ask from the terminal:
-
-```bash
-studio-agent ask "How do I set the MIDI channel on the minilogue xd?"
-```
 
 ## Good to know
 

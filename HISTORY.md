@@ -480,6 +480,16 @@ PR: [#64](https://github.com/arirusso/studio-agent/pull/64)
 
 The repo went public right after 0.1.0 reached PyPI, so the README's install worked from the first visit. The history was checked first: every commit, the pull requests' refs and their descriptions, which a public repo exposes too. It held nothing that shouldn't be public: keys only as `sk-…` placeholders, and no manuals but the test studio's freely licensed ones and the made-up TT-1. Shared first with friends, as a soft launch.
 
+## After going public
+
+### Chat apps first in the docs (done Dec 6, 2026)
+
+PR: [#65](https://github.com/arirusso/studio-agent/pull/65)
+
+The README now presents only asking from a chat app. Asking from the terminal and the web page moved to the end of the guide, as "Without a chat app", described as studio-agent's own agent, used mostly for testing. Why: the chat-app path (the MCP server) is the one users need, and on Claude Desktop the chat runs on the user's own subscription. The own agent (`ask_agentic.py`) is a second loop over the same `search()` and `connections()`, on OpenAI's models. It's what the eval measures, and it serves anyone without a chat app.
+
+Considered, and held for now: removing the own agent, and having the eval drive the MCP server instead, so it measures what chat apps see and the instructions live in one place. Removing it wouldn't remove the OpenAI key: `index` and every search still embed text with OpenAI. Keyword search (BM25) in place of embeddings would, with no model to download; local embeddings would too, but bring a large install and Python 3.14 wheel risks.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
