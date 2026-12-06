@@ -82,7 +82,9 @@ def test_index_then_status(tmp_studio, monkeypatch, capsys):
     monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)  # cli.index() imports OpenAI when it runs
 
     cli.main(["index"])
-    assert "kept 0, indexed 2, removed 0" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "named 2 new manuals in manual-names.yaml" in out  # names first, then indexes
+    assert "kept 0, indexed 2, removed 0" in out
 
     cli.main(["status"])
     out = capsys.readouterr().out

@@ -93,9 +93,15 @@ def index(args):
 
     from studio_agent.config import index_dir
     from studio_agent.index import update_index
-    from studio_agent.studio import manuals
+    from studio_agent.naming import name_new_manuals
+    from studio_agent.studio import NAMES_FILE, manuals
 
-    s = update_index(manuals(), index_dir(), OpenAI(), full=args.full)
+    client = OpenAI()
+    n = name_new_manuals(client)
+    if n["named"]:
+        print(f"named {len(n['named'])} new manuals in {NAMES_FILE} (about ${n['cost']:.4f}); "
+              "fix a wrong name there and run index again")
+    s = update_index(manuals(), index_dir(), client, full=args.full)
     print(f"kept {len(s['kept'])}, indexed {len(s['indexed'])}, removed {len(s['removed'])}")
     for label in ("indexed", "removed"):
         if s[label]:

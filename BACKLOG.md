@@ -44,7 +44,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Distillation](#distillation) [4]
 - **Icebox** (unordered; slot in when useful)
   - [Web page as the main interface](#web-page-as-the-main-interface)
-  - [Suggested manual names](#suggested-manual-names)
   - [A community catalogue of manual URLs](#a-community-catalogue-of-manual-urls)
   - [Settings page](#settings-page)
   - [Packaged Mac app](#packaged-mac-app)
@@ -86,7 +85,7 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 
 ### Manual mapping file
 
-Moved up to before going public (Dec 6, 2026), for friendliness. `manual-names.yaml`, keyed by manual, is done (see `HISTORY.md`). Left: one manual covering a family of models (wait until someone needs it), and the agent that writes the connection list proposing names for manuals and asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
+Moved up to before going public (Dec 6, 2026), for friendliness. `manual-names.yaml`, keyed by manual and written by `index`, is done (see `HISTORY.md`). Left: one manual covering a family of models (wait until someone needs it), and asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) instead of guessing.
 
 #### Report what's missing
 
@@ -152,12 +151,6 @@ Part of the web page, so iceboxed with it. The Claude Desktop extension's instal
 
 `open` (opens `~/Studio Agent` in Finder), `web` opening the browser, whether the key is set in `status`, and errors that say what to do next instead of a Python traceback.
 
-### Suggested manual names
-
-Downloaded manuals have poor file names (`fface_802_e.pdf`), and the file name becomes the name in citations. Suggest one, from the cover page for example, probably in `status`.
-
-Iceboxed (Dec 3, 2026): a bad name shows in citations and the device list, so the user can rename the file in Finder, and the install guide says to name each manual after its device.
-
 ### One-click install in Claude Desktop
 
 Setup now means editing the app's config file, with the API key copied in as plain text. Check whether a Claude Desktop extension installs in one click and keeps the key in the Keychain.
@@ -176,7 +169,7 @@ The MCP server loads the index once, so the chat app needs a restart after `inde
 
 ### Install guide for non-coders
 
-Step by step, with screenshots: getting an OpenAI key, setting a spending limit, what a question costs, and naming each manual after its device (`Fireface 802.pdf`, not `fface_802_e.pdf`).
+Step by step, with screenshots: getting an OpenAI key, setting a spending limit, and what a question costs.
 
 ### Local models through Ollama
 

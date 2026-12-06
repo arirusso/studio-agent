@@ -25,11 +25,17 @@ def fake_embedding(text):
 
 
 class FakeOpenAI:
-    """Answers embeddings.create() like OpenAI() does, using fake_embedding."""
+    """Answers embeddings.create() like OpenAI() does, using fake_embedding,
+    and responses.create() as naming.py asks it: every file name is fine."""
 
     def __init__(self):
         self.embeddings = SimpleNamespace(create=self._create)
+        self.responses = SimpleNamespace(create=self._respond)
         self.calls = 0
+
+    def _respond(self, **kwargs):
+        text = json.dumps({"devices": [], "name": "", "file_name_is_fine": True})
+        return SimpleNamespace(output_text=text, usage=SimpleNamespace(input_tokens=100, output_tokens=10))
 
     def _create(self, model, input):
         self.calls += 1
@@ -81,3 +87,20 @@ def connections_call(device=None, call_id="call_1"):
     """An output item asking for connections(device)."""
     return SimpleNamespace(type="function_call", name="connections", call_id=call_id,
                            arguments=json.dumps({"device": device}))
+
+
+class NamingModel:
+    """Answers naming.py's question with a reply written in advance for each
+    file name, and records each prompt."""
+
+    def __init__(self, replies):
+        self.replies = replies  # {file name: {"devices": [...], "name": ..., "file_name_is_fine": ...}}
+        self.prompts = []
+        self.responses = SimpleNamespace(create=self._create)
+
+    def _create(self, model, instructions, input, text):
+        self.prompts.append(input)
+        file_name = input.splitlines()[0].removeprefix("File name: ")
+        return SimpleNamespace(output_text=json.dumps(self.replies[file_name]),
+                               usage=SimpleNamespace(input_tokens=1000, output_tokens=20))
+

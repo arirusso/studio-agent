@@ -1,0 +1,10 @@
+# The name of each manual in Manuals/, written by `studio-agent index` when it
+# first reads a manual. It's what citations show and how a manual is matched to
+# a device in connections.yaml. To fix a wrong name, edit its line and run
+# `studio-agent index`: a line is never changed once written.
+
+Ambika: Ambika
+Anushri: Anushri
+LM-62.pdf: LM-62
+MIDIpal: MIDIpal
+Shruthi: Shruthi
