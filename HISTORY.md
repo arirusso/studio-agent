@@ -455,7 +455,7 @@ Decided (Dec 6, 2026): no `studio-agent demo` command, which the backlog had flo
 
 ### Ready for PyPI (done Dec 6, 2026)
 
-PR: [#62](https://github.com/arirusso/studio-agent/pull/62)
+PRs: [#62](https://github.com/arirusso/studio-agent/pull/62), [#63](https://github.com/arirusso/studio-agent/pull/63)
 
 The package goes on PyPI before the repo goes public, so the README can say "install it" on day one.
 
@@ -463,6 +463,8 @@ The package goes on PyPI before the repo goes public, so the README can say "ins
 - **Metadata:** `pyproject.toml` gains the README as the PyPI page, project links, author, keywords and classifiers.
 - **README links** are absolute GitHub URLs, since relative ones break on PyPI. They 404 until the repo is public.
 - **Publishing:** a GitHub release runs `.github/workflows/publish.yml`, which uploads with PyPI's trusted publishing, so no token exists to leak. Chosen over uploading with `twine` and a personal token.
+
+The first release run failed at checkout: the workflow's `permissions` granted only `id-token: write`, and naming any permission drops the defaults, so the job couldn't read the private repo. It now grants `contents: read` too.
 
 Checked: the wheel builds, installs in a clean Python 3.14 virtualenv, and runs `--help` and `status`; `twine check` passes. The sdist also carries `tests/`, which is harmless.
 

@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      # Naming any permission drops the defaults, so checkout needs this back.
+      contents: read
       id-token: write  # lets the job ask GitHub for the token PyPI checks
     steps:
       - uses: actions/checkout@v5
