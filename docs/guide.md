@@ -32,7 +32,7 @@ To see what studio-agent found:
 studio-agent status
 ```
 
-Run `index` again whenever you add, remove or change a manual. It only rereads the ones that changed, and `status`, `ask` and the web page tell you when it's due.
+Run `index` again whenever you add, remove or change a manual. It only rereads the ones that changed, and `status` tells you when it's due.
 
 **Scanned manuals** need two extra programs to be read properly:
 
@@ -70,15 +70,6 @@ Manuals alone, cabling alone or both: any of them works. With both, `status` sho
 
 **If an answer looks wrong,** see what Claude actually looked up, in `~/Library/Logs/Claude/mcp-server-studio-agent.log`. Don't rely on Claude's own account of it.
 
-## The web page and the terminal
-
-The web page, at http://localhost:5001, is only reachable from your own machine.
-
-In the terminal, `ask` shows each search as it happens. Two options:
-
-- `--model gpt-6.1-sol` uses a bigger model, at about 20 times the price.
-- `--plain` answers the simplest way, from a single search, [for comparison](how-it-works.md#the-simple-version).
-
 ## Another studio folder
 
 Add `--studio FOLDER` to any command, or set `STUDIO_AGENT_HOME`. Each folder keeps its own index.
@@ -91,13 +82,13 @@ It will probably work, as long as there's a word list at `/usr/share/dict/words`
 
 - **Reading in your manuals:** about half a cent for 16 manuals. Later runs only pay for what changed.
 - **A question from a chat app:** a tiny fraction of a cent. The chat itself is on your app's subscription.
-- **A question on the web page or in the terminal:** about a tenth of a cent to half a cent. Each answer shows its cost.
+- **A question [without a chat app](#without-a-chat-app):** about a tenth of a cent to half a cent. Each answer shows its cost.
 
 It's worth setting a monthly spending limit in your OpenAI account.
 
 ## What gets sent where
 
-- **To OpenAI:** your manuals' text, once, to make it searchable, and then each search. On the web page and in the terminal, also your question and the bits of the manuals it found.
+- **To OpenAI:** your manuals' text, once, to make it searchable, and then each search. [Without a chat app](#without-a-chat-app), also your question and the bits of the manuals it found.
 - **To your chat app's company,** such as Anthropic for Claude Desktop: the bits of your manuals and connection list that its model looks up.
 - **Nowhere:** your files, the index and the web page stay on your machine. The index is in a hidden `.studio-agent` folder in `~/Studio Agent`.
 
@@ -110,6 +101,23 @@ Each links to the plan for fixing it.
 - **Page numbers are the PDF's,** as your PDF viewer's "Go to Page" counts them, not the ones printed on the page. [Printed page numbers](../BACKLOG.md#printed-page-numbers).
 - **It only knows your manuals and your connection list.** When they don't say, it should tell you. [Your own notes as a source](../BACKLOG.md#user-notes-as-a-source).
 - **It sees your cables, not what happens inside your gear.** It can't tell how a device routes signal inside, or whether a cord on a patchbay's front panel changes where a signal goes, and it ignores comments in the connection list. [Following signals](../BACKLOG.md#follow-signals-through-patchbays-and-devices), [front-panel cords](../BACKLOG.md#say-whether-front-cords-are-complete), [notes in the connection list](../BACKLOG.md#notes-in-the-connection-list).
+
+## Without a chat app
+
+studio-agent has its own agent too, mostly for testing. It runs on OpenAI's models, so each question costs a little more (see above).
+
+Ask from the terminal:
+
+```bash
+studio-agent ask "How do I set the MIDI channel on the minilogue xd?"
+```
+
+It shows each search as it happens. Two options:
+
+- `--model gpt-6.1-sol` uses a bigger model, at about 20 times the price.
+- `--plain` answers the simplest way, from a single search, [for comparison](how-it-works.md#the-simple-version).
+
+Or open its web page with `studio-agent web`, then go to http://localhost:5001. It's only reachable from your own machine.
 
 ## Licence
 
