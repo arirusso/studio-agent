@@ -327,6 +327,12 @@ Not fixed: rebuilding `LM-62.pdf` gives the same text but different bytes, so gi
 
 User-facing text should be simple and easygoing, with depth only for readers who choose it. The README had grown to about 1,700 words of setup, mechanics and caveats. It's now three levels, each simple and linking one down: `README.md` (what it is, getting started, Claude Desktop, the other two ways in, four "good to know" lines), `docs/guide.md` (day-to-day use, costs, privacy, limits in plain words) and `docs/how-it-works.md` (the pipeline, the loop, the trace, what's measured). The README's three warnings stay as one line each (check the citations; manuals' text goes to OpenAI; it isn't perfect yet); the full versions moved down a level. User-facing text says "cabling", not "wiring", which suggests power or internal wiring; the file is the "connection list", as `status` calls it.
 
+### Manual names file (done Dec 6, 2026)
+
+A manual linked to a device in the connection list only if its file name matched the device's name or model, and its file name was also what citations showed (`[BSP_Manual_1_2_EN p49]`). `~/Studio Agent/manual-names.yaml` now gives any manual a name without renaming its file: `"BSP_Manual_1_2_EN.pdf": "BeatStep Pro"`.
+
+Two decisions (Dec 6, 2026). A separate file, not a `manual` field on each device in the connection list: it leaves the patchlist format alone. Keyed by manual, not by device or model: one line names the manual everywhere, so citations read well even in a studio with no connection list, and renaming a device in the connection list doesn't break it. `studio.scan()` applies it, the one place every manual name comes from. A line that names no manual shows in `status`; a name that clashes is the same error as two manuals with one file name.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

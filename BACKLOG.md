@@ -8,8 +8,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
   - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Document the format](#document-the-format)
-    - [Read it in connections.py](#read-it-in-connectionspy)
     - [Report what's missing](#report-whats-missing)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
@@ -88,17 +86,7 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 
 ### Manual mapping file
 
-Moved up to before going public (Dec 6, 2026), for friendliness: today a manual links to a device in the connection list only if its file name matches the device's name or model, and nothing tells a new user that. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
-
-Open: a separate file, or a `manual` field on each device in the connection list (one file to keep, but a change to the patchlist format). And: key it by device (one entry per unit; breaks when a key is renamed) or by model (survives renames; can't tell mk1 from mk2 unless the model name does).
-
-#### Document the format
-
-Short enough that any chat agent can write the file from the docs.
-
-#### Read it in connections.py
-
-Turn a device into the manual name `search(device=...)` takes, with plain matching (already built) filling the gaps.
+Moved up to before going public (Dec 6, 2026), for friendliness. `manual-names.yaml`, keyed by manual, is done (see `HISTORY.md`). Left: one manual covering a family of models (wait until someone needs it), and the agent that writes the connection list proposing names for manuals and asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
 
 #### Report what's missing
 
