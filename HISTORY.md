@@ -459,7 +459,7 @@ Decided (Dec 6, 2026): no `studio-agent demo` command, which the backlog had flo
 
 ### Ready for PyPI (done Dec 6, 2026)
 
-PRs: [#62](https://github.com/arirusso/studio-agent/pull/62), [#63](https://github.com/arirusso/studio-agent/pull/63)
+PRs: [#62](https://github.com/arirusso/studio-agent/pull/62), [#63](https://github.com/arirusso/studio-agent/pull/63), [#64](https://github.com/arirusso/studio-agent/pull/64)
 
 The package goes on PyPI before the repo goes public, so the README can say "install it" on day one.
 
@@ -475,6 +475,8 @@ Checked: the wheel builds, installs in a clean Python 3.14 virtualenv, and runs 
 After release, the README's uv install was tried too (uv 0.13.13, Dec 6, 2026): uv fetched its own Python 3.14.10, installed 0.1.0 from PyPI, and the command ran. A Mac where uv was just installed may not have `~/.local/bin` on its PATH, so the README now says to run `uv tool update-shell` if `studio-agent` isn't found.
 
 ### Make the repo public (done Dec 6, 2026)
+
+PR: [#64](https://github.com/arirusso/studio-agent/pull/64)
 
 The repo went public right after 0.1.0 reached PyPI, so the README's install worked from the first visit. The history was checked first: every commit, the pull requests' refs and their descriptions, which a public repo exposes too. It held nothing that shouldn't be public: keys only as `sk-…` placeholders, and no manuals but the test studio's freely licensed ones and the made-up TT-1. Shared first with friends, as a soft launch.
 
