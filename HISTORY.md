@@ -431,7 +431,17 @@ PR: [#58](https://github.com/arirusso/studio-agent/pull/58)
 
 PR: [#59](https://github.com/arirusso/studio-agent/pull/59)
 
-Reading answers about the maintainer's own gear turned up a new failure: asked whether the XR10 or the SR-16 should be the master, the agent picked the SR-16 with no reason, implying the XR10 can't send clock. Its manual says it can, on pages the agent never retrieved. The new question `master-clock` asks the same of the Ambika and the Shruthi. Neither can be master: their manuals list no MIDI out mode that sends clock, while the Ambika's "bpm is the master tempo" invites picking it. Good answers name a real clock source (the MIDIpal's clock app) or say neither synth sends clock; the `never` check fails an answer that picks one of them. Of 20 runs, 18 were good and two picked the Ambika anyway, one "if you verify it's sending clock": enough for the question's 15 of 20, but the gate allows no `never` failure, so it fails until the agent is tuned for this. One of those answers is in `check-examples.json`, with three good ones, among them "I wouldn't choose the Shruthi as master", which the first `never` check wrongly failed. The Anushri, the other device that sends clock, was left out: the held-out `clock-shruthi` already turns on it.
+Reading answers about the maintainer's own gear turned up a new failure: asked whether the XR10 or the SR-16 should be the master, the agent picked the SR-16 with no reason, implying the XR10 can't send clock. Its manual says it can, on pages the agent never retrieved. The new question `master-clock` asks the same of the Ambika and the Shruthi. Neither can be master: their manuals list no MIDI out mode that sends clock, while the Ambika's "bpm is the master tempo" invites picking it. Good answers name a real clock source (the MIDIpal's clock app) or say neither synth sends clock; the `never` check fails an answer that picks one of them. Of 20 runs, 18 were good and two picked the Ambika anyway, one "if you verify it's sending clock": enough for the question's 15 of 20, but the gate allows no `never` failure, so the gate failed until the next entry's prompt line. One of those answers is in `check-examples.json`, with three good ones, among them "I wouldn't choose the Shruthi as master", which the first `never` check wrongly failed. The Anushri, the other device that sends clock, was left out: the held-out `clock-shruthi` already turns on it.
+
+### Check that a device can do a role before recommending it (done Dec 6, 2026)
+
+PR: [#59](https://github.com/arirusso/studio-agent/pull/59)
+
+A new line in both prompts (`ask_agentic.INSTRUCTIONS` and the MCP server's rules): before recommending a device for a role, such as master clock, search each candidate's manual for what it sends from its outputs, not only its settings, and give the reason for the pick with its citation.
+
+Gate, twenty fresh runs each: answers 99% on both sets, recall 100%, no `never` failures. master-clock passed fully 19 of 20 with no `never` failure (2 of 20 picked the Ambika before). Everything else stayed in its usual range: keyboard-shruthi 17 (18 at the last gate), with one turn cap; held out, clock-shruthi 20 (18), ambika-voice-eq 18 (17), midipal-arp-ambika 18 (20), the rest 20.
+
+Weaknesses: 2 of 20 against 0 of 20 is a small difference, so the line may not be why master-clock improved. And its example ("a tempo setting doesn't show that it sends clock") is close to the question it was written for; the held-out clock-shruthi rising to 20 may be that example helping a near neighbour rather than a general habit.
 
 ## Earlier
 
