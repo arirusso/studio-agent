@@ -95,11 +95,11 @@ def test_units_of_one_model_share_a_brand_and_model_name(tmp_studio, cabling):
 
 def test_a_device_the_list_does_not_have_is_ignored(tmp_studio, wired):
     manuals, _ = tmp_studio
-    (manuals / "TT-1.pdf").rename(manuals / "tt1.pdf")
-    model = NamingModel({"tt1.pdf": reply("TT-1", devices=["TT-2"]),  # made up by the model
+    (manuals / "TT-1.pdf").rename(manuals / "tempo_manual.pdf")
+    model = NamingModel({"tempo_manual.pdf": reply("TT-1", devices=["TT-2"]),  # made up by the model
                          "TT-1 docs": reply("TT-1 docs", fine=True)})
     naming.name_new_manuals(model, log=lambda line: None)
-    assert names_file()["tt1.pdf"] == "TT-1"
+    assert names_file()["tempo_manual.pdf"] == "TT-1"
 
 
 def test_written_lines_are_kept_and_lines_for_gone_manuals_dropped(tmp_studio):
@@ -124,3 +124,25 @@ def test_a_name_another_manual_has_keeps_the_file_name(tmp_studio):
     naming.name_new_manuals(model, log=lambda line: None)
     assert names_file() == {"TT-1 docs": "TT-1 docs", "TT-1.pdf": "TT-1"}
     assert sorted(studio.manuals()) == ["TT-1", "TT-1 docs"]  # no clash error
+
+
+def test_a_file_name_inside_the_device_s_name_is_kept_whatever_the_model_says(tmp_studio):
+    """Found on a real studio: "OST-8" was judged not fine against its cover's
+    "OST-8 ADAT" in one run of three. Every word of the file name is in the
+    device's name, so it's kept without asking the model's opinion."""
+    model = NamingModel({"TT-1.pdf": reply("TT-1 Tempo Clock", fine=False),
+                         "TT-1 docs": reply("TT-1 docs", fine=True)})
+    naming.name_new_manuals(model, log=lambda line: None)
+    assert names_file()["TT-1.pdf"] == "TT-1"
+
+
+@pytest.mark.parametrize("file_name, name, kept", [
+    ("OST-8", "OST-8 ADAT", True),
+    ("SR16", "SR-16", True),               # hyphens don't count
+    ("tt1", "TT-1", True),                 # nor case: an existing name isn't churned by the model's spelling
+    ("sr16_v2", "SR-16", False),           # underscores split words: "v2" isn't in the name
+    ("fface_802_e", "Fireface 802", False),
+    ("Class5", "Class5H", False),          # a whole word, not a prefix
+])
+def test_which_file_names_count_as_inside_the_device_s_name(file_name, name, kept):
+    assert (naming.words(file_name) <= naming.words(name)) == kept

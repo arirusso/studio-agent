@@ -18,11 +18,11 @@ Note the citations! It knows how your studio is cabled, too:
 You:    My Kick Lancet is silent. What's in its chain, and what should I check?
 
 Agent:  MIDI:  BeatStep Pro → MIDIHub → Kick Lancet
-        Audio: Kick Lancet → patchbay → Symetrix 525 → MX822 channel 4
+        Audio: Kick Lancet → patchbay → Symetrix 525 Drums → MX822 channel 4
         [connections]
 
         Press TRIG on the Lancet. If that's silent too, start with power and
-        the audio path, not the sequencer. [Kick Lancet p9, p14] …
+        the audio path, not the sequencer. [Kick Lancet p9] [Kick Lancet p14] …
 ```
 
 And it says when it doesn't know:
