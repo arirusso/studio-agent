@@ -16,6 +16,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
     - [Hand-written corrections](#hand-written-corrections)
   - [Better OCR for poor scans](#better-ocr-for-poor-scans)
   - [Manual names: look-alikes and families](#manual-names-look-alikes-and-families)
+  - [Find manuals for gear without one](#find-manuals-for-gear-without-one)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -81,6 +82,15 @@ Found Dec 5, 2026: `gpt-6-luna` gives the patchbay's cord caveat less often when
 Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unused point (Ambika INDIVIDUAL OUT 2 → Patchbay FRONT TOP 5), so the note says front cords are "listed or not", as it does for the owner's studio: 15 runs of the channel 3 question looked up the patchbay 13 times and named the Anushri 13, but only 3 of those gave the cord caveat (with "not in this list": 15, 15 and 10). The likely reason: the list shows a front cord on point 5 and none on point 1, so the model treats point 1 as unpatched. Open: if the owner's list records every front cord, that's the right answer and the caveat isn't needed there.
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
+
+### Find manuals for gear without one
+
+`status` lists the gear in the connection list with no manual yet. Help get them: for each, find the maker's official manual, show where it's from, and save it to `Manuals/` only once the user says yes; then `index`.
+
+- **Chat app:** its model can already search the web. studio-agent could offer an MCP prompt that lists the gear without manuals and the rules (the maker's own site, the right model and version, ask before saving), and a tool that saves a file the user approved into `Manuals/`.
+- **Own agent:** OpenAI's web search tool, from `status` or a `find-manuals` command.
+
+Risks: an unofficial copy or the wrong model (mk1 vs mk2, a whole family's manual); makers' sites that block automated downloads; some gear has no manual worth having (a passive panel), so the user picks which to look for. Related: [a community catalogue of manual URLs](#a-community-catalogue-of-manual-urls) (Icebox).
 
 ### Manual names: look-alikes and families
 
