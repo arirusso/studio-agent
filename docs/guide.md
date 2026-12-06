@@ -48,7 +48,7 @@ connections:
 
 The easy way: stand with your gear, describe the cables to a chat app in voice mode, and have it write the file. The full format is [patchlist](https://github.com/arirusso/patchlist).
 
-Manuals alone, cabling alone or both: any of them works.
+Manuals alone, cabling alone or both: any of them works. With both, `status` shows which gear in the list has no manual yet, and which manuals are for gear that isn't in it.
 
 ## Asking from Claude Desktop
 

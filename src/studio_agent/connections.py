@@ -166,6 +166,29 @@ def manual_for(key, fields, manuals):
     return None
 
 
+
+def coverage(devices, manuals):
+    """What the manuals and the connection list don't share, for status.
+    Returns (no_manual, uncabled):
+
+      no_manual  devices with no manual, units of one model together:
+                 ["Polen", "Symetrix 525 (Symetrix 525 Drums, Symetrix 525 Bus)"].
+                 Patchbays are left out: they have no manual to add.
+      uncabled   manuals that no device in the list goes with
+    """
+    groups, used = {}, set()
+    for key, fields in devices.items():
+        if manual := manual_for(key, fields, manuals):
+            used.add(manual)
+        elif fields.get("type") != "patchbay":
+            brand, model = fields.get("brand"), fields.get("model")
+            # setdefault: the list for this group, made empty the first time, like ||= in Ruby
+            groups.setdefault(f"{brand} {model}" if brand and model else key, []).append(key)
+    no_manual = [units[0] if len(units) == 1 else f"{name} ({', '.join(units)})"
+                 for name, units in groups.items()]
+    return no_manual, [m for m in manuals if m not in used]
+
+
 def normal_routes(patchbay, fields, nets):
     """A line per point whose REAR TOP and REAR BOTTOM jacks are both cabled,
     saying what its normal joins, for the modes that join them. Measured

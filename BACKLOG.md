@@ -7,8 +7,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
-  - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Report what's missing](#report-whats-missing)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
 - **After going public**
@@ -17,6 +15,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
   - [Better OCR for poor scans](#better-ocr-for-poor-scans)
+  - [Manual names: look-alikes and families](#manual-names-look-alikes-and-families)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -83,13 +82,9 @@ Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unu
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
-### Manual mapping file
+### Manual names: look-alikes and families
 
-Moved up to before going public (Dec 6, 2026), for friendliness. `manual-names.yaml`, keyed by manual and written by `index`, is done (see `HISTORY.md`). Left: one manual covering a family of models (wait until someone needs it), and asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) instead of guessing.
-
-#### Report what's missing
-
-Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
+`index` names manuals itself, and `status` reports what the manuals and the connection list don't share (see `HISTORY.md`). Left: asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) instead of guessing, and one manual covering a family of models (wait until someone needs it).
 
 ### Follow signals through patchbays and devices
 

@@ -225,3 +225,17 @@ def test_a_manual_named_in_the_names_file_goes_with_its_device(tmp_studio, wired
     assert c.manual_for("TT-1", devices["TT-1"], studio.manuals()) is None
     (manuals.parent / studio.NAMES_FILE).write_text('"tt1_manual_v3.pdf": "TT-1"\n')
     assert c.manual_for("TT-1", devices["TT-1"], studio.manuals()) == "TT-1"
+
+
+def test_coverage_says_which_devices_lack_a_manual_and_which_manuals_are_uncabled():
+    devices = {
+        "SR-16": {"brand": "Alesis", "model": "SR-16"},
+        "525 Drums": {"brand": "Symetrix", "model": "525"},
+        "525 Bus": {"brand": "Symetrix", "model": "525"},
+        "Polen": {"brand": "Copilot FX", "model": "Polen"},
+        "Patchbay": {"type": "patchbay", "brand": "Neutrik"},
+    }
+    no_manual, uncabled = c.coverage(devices, ["SR-16", "Jupiter-6"])
+    assert no_manual == ["Symetrix 525 (525 Drums, 525 Bus)",  # units of one model together
+                         "Polen"]                               # one unit: its own name; no patchbay
+    assert uncabled == ["Jupiter-6"]
