@@ -45,14 +45,15 @@ Coming later: controlling your gear directly, over MIDI, and drawing diagrams of
 
 ## Get started
 
-You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.com) (it's billed apart from ChatGPT).
+You'll need a Mac, [uv](https://docs.astral.sh/uv/) (`brew install uv`; it fetches the right Python for you) and an [OpenAI API key](https://platform.openai.com) (it's billed apart from ChatGPT).
 
 1. Install it:
 
    ```bash
-   git clone https://github.com/arirusso/studio-agent.git
-   cd studio-agent && python3.14 -m venv .venv && .venv/bin/pip install -e ".[ocr]"
+   uv tool install --python 3.14 "studio-agent[ocr]"
    ```
+
+   Later, `uv tool upgrade studio-agent` gets the newest version.
 
 2. Add your key to your shell's startup file (`~/.zshrc` etc):
 
@@ -65,22 +66,22 @@ You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.c
    - **Your manuals:** put them in `~/Studio Agent/Manuals`. Then read them in:
 
      ```bash
-     .venv/bin/studio-agent index
+     studio-agent index
      ```
 
      Do this again whenever you add or change a manual.
 
-   - **Your cabling:** list your cables in `~/Studio Agent/connections.yaml`. The easy way: describe them to a chat app and have it write the file. [Here's the format](docs/guide.md#your-cabling).
+   - **Your cabling:** list your cables in `~/Studio Agent/connections.yaml`. The easy way: describe them to a chat app and have it write the file. [Here's the format](https://github.com/arirusso/studio-agent/blob/main/docs/guide.md#your-cabling).
 
 ## Ask from Claude Desktop
 
-In Claude Desktop, open Settings → Developer → Edit Config, and add this, with your own path and key:
+In Claude Desktop, open Settings → Developer → Edit Config, and add this, with your own key, and the path `which studio-agent` prints:
 
 ```json
 {
   "mcpServers": {
     "studio-agent": {
-      "command": "/path/to/studio-agent/.venv/bin/studio-agent",
+      "command": "/Users/you/.local/bin/studio-agent",
       "args": ["mcp"],
       "env": { "OPENAI_API_KEY": "sk-…" }
     }
@@ -95,13 +96,13 @@ Restart Claude Desktop, then ask about your gear. Restart it again after each `i
 Open studio-agent's own web page:
 
 ```bash
-.venv/bin/studio-agent web
+studio-agent web
 ```
 
 Then go to http://localhost:5001. Or ask from the terminal:
 
 ```bash
-.venv/bin/studio-agent ask "How do I set the MIDI channel on the minilogue xd?"
+studio-agent ask "How do I set the MIDI channel on the minilogue xd?"
 ```
 
 ## Good to know
@@ -113,10 +114,10 @@ Then go to http://localhost:5001. Or ask from the terminal:
 
 ## More
 
-- [The guide](docs/guide.md): your manuals, your cabling, checking answers, costs and privacy.
-- [How it works](docs/how-it-works.md): for the curious.
-- [Contributing](CONTRIBUTING.md) and [the plan](BACKLOG.md).
+- [The guide](https://github.com/arirusso/studio-agent/blob/main/docs/guide.md): your manuals, your cabling, checking answers, costs and privacy.
+- [How it works](https://github.com/arirusso/studio-agent/blob/main/docs/how-it-works.md): for the curious.
+- [Contributing](https://github.com/arirusso/studio-agent/blob/main/CONTRIBUTING.md) and [the plan](https://github.com/arirusso/studio-agent/blob/main/BACKLOG.md).
 
 ## Licence
 
-Copyright (C) 2026 Ari Russo. [AGPL-3.0-or-later](LICENSE): use it, change it and share it, as long as what you share stays under the same open licence. [More in the guide](docs/guide.md#licence).
+Copyright (C) 2026 Ari Russo. [AGPL-3.0-or-later](https://github.com/arirusso/studio-agent/blob/main/LICENSE): use it, change it and share it, as long as what you share stays under the same open licence. [More in the guide](https://github.com/arirusso/studio-agent/blob/main/docs/guide.md#licence).

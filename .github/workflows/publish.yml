@@ -1,0 +1,25 @@
+# Uploads the package to PyPI when a GitHub release is published.
+# Trusted publishing: PyPI accepts this workflow's short-lived OpenID token in
+# place of an API token, so no secret is stored. Set up once on PyPI, as a
+# publisher for this repository, this file and the `pypi` environment.
+name: publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # lets the job ask GitHub for the token PyPI checks
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Build
+        run: pip install build && python -m build
+      - name: Upload to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

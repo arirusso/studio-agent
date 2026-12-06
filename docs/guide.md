@@ -19,7 +19,7 @@ Fix the line and run `index` again. studio-agent never changes a line once it's 
 To see what studio-agent found:
 
 ```bash
-.venv/bin/studio-agent status
+studio-agent status
 ```
 
 Run `index` again whenever you add, remove or change a manual. It only rereads the ones that changed, and `status`, `ask` and the web page tell you when it's due.

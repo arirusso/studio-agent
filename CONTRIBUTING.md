@@ -5,7 +5,8 @@ Thanks for helping. This covers setting up, the rules the code follows, and how 
 ## Set up
 
 ```bash
-python3.14 -m venv .venv && .venv/bin/pip install -e ".[ocr,dev]"
+git clone https://github.com/arirusso/studio-agent.git
+cd studio-agent && python3.14 -m venv .venv && .venv/bin/pip install -e ".[ocr,dev]"
 ```
 
 This is an editable install, so code changes apply without reinstalling. `dev` adds pytest. Leave out `ocr` if you don't have Tesseract and Ghostscript.
@@ -84,5 +85,12 @@ The answer must also cite at least one page of each need. Aim a `never` pattern 
 4. **Keep the tests passing**, and add tests for what you change.
 5. **Update the docs.** If the change makes something in `README.md`, `docs/`, `CLAUDE.md` or `BACKLOG.md` out of date, update it in the same pull request.
 6. **Never commit manuals or API keys.**
+
+## Releasing
+
+Publishing a GitHub release uploads that version to PyPI (`.github/workflows/publish.yml`). It uses PyPI's trusted publishing, so no token is stored anywhere.
+
+1. Raise `version` in `pyproject.toml`, in a pull request. PyPI never accepts the same version twice.
+2. Once it's merged, publish a release on GitHub tagged with that version (`v0.1.1`).
 
 Contributions are licensed under the project's licence, [AGPL-3.0-or-later](LICENSE).

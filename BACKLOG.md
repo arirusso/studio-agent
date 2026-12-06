@@ -133,7 +133,7 @@ The gate measures only studio-agent's own agent on `gpt-6-luna`. Through the MCP
 
 ### Make the repo public
 
-Check the history for anything that shouldn't be public (last checked Nov 22, 2026). Then publish to PyPI.
+Publish to PyPI first, so the README's install works on day one: the workflow is ready, and the maintainer sets up the publisher on PyPI. Then make the repo public. The history was last checked Dec 6, 2026: nothing that shouldn't be public.
 
 ### Issues for contributor-sized work
 
