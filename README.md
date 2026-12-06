@@ -53,7 +53,7 @@ You'll need a Mac, [uv](https://docs.astral.sh/uv/) (`brew install uv`; it fetch
    uv tool install --python 3.14 "studio-agent[ocr]"
    ```
 
-   Later, `uv tool upgrade studio-agent` gets the newest version.
+   If your terminal then says `studio-agent: command not found`, run `uv tool update-shell` and open a new terminal window. Later, `uv tool upgrade studio-agent` gets the newest version.
 
 2. Add your key to your shell's startup file (`~/.zshrc` etc):
 
