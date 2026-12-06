@@ -90,7 +90,7 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 - **Chat app:** its model can already search the web. studio-agent could offer an MCP prompt that lists the gear without manuals and the rules (the maker's own site, the right model and version, ask before saving), and a tool that saves a file the user approved into `Manuals/`.
 - **Own agent:** OpenAI's web search tool, from `status` or a `find-manuals` command.
 
-Risks: an unofficial copy or the wrong model (mk1 vs mk2, a whole family's manual); makers' sites that block automated downloads; some gear has no manual worth having (a passive panel), so the user picks which to look for. Related: [a community catalogue of manual URLs](#a-community-catalogue-of-manual-urls) (Icebox).
+Risks: an unofficial copy or the wrong model (mk1 vs mk2, a whole family's manual); makers' sites that block automated downloads. The user picks which gear to look for. Related: [a community catalogue of manual URLs](#a-community-catalogue-of-manual-urls) (Icebox).
 
 ### Manual names: look-alikes and families
 
