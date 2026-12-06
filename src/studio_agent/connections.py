@@ -14,10 +14,10 @@ No embeddings: the file is small and structured, so code finds the answer
 exactly, and only when the model asks (the file isn't pasted into every prompt).
 
 Not done yet: following a signal through a patchbay's normals or inside a
-device; patchlist has no normaliser for that so far. The model sees a
-patchbay's normalling mode, but not where its normals lead, so each patchbay
-gets a note saying what its normals join and what the list can't show
-(patchbay_note()). And YAML comments
+device as a route; patchlist has no normaliser for that so far. Instead each
+patchbay gets a note on what the list can't show (patchbay_note()), and a line
+per point whose two rear jacks are both cabled, saying what its normal joins
+unless a front-panel cord changes it (normal_routes()). And YAML comments
 ("# unverified") are dropped when the file is read, so the model never sees them.
 
 Run on its own to see what the model would get:
