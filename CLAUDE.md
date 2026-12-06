@@ -79,7 +79,7 @@ Changes reach `main` only through pull requests; nothing is pushed to `main` dir
 3. Commits written by Claude Code carry a `Co-Authored-By: Claude` trailer.
 4. The maintainer reviews and merges. Review comments are answered with new commits on the same branch.
 5. Every PR keeps the tests passing and adds tests for what it changes.
-6. The user docs are kept current, in levels: `README.md` (what it is and how to start), `docs/guide.md` (day-to-day use), `docs/how-it-works.md` (for the curious); `CONTRIBUTING.md` is for contributors. Each level is simple and easygoing, covers only its own level, and links one level down; jargon appears only at the level where a reader chose to dig. Say "cabling", not "wiring" (which suggests power wiring); the file is the "connection list", as `status` calls it. Each fact lives at one level, with at most a one-line summary above it. A PR that changes installing, commands, cost, what's sent where or the rules in `CONTRIBUTING.md` updates the level that holds it.
+6. The user docs are kept current, in levels: `README.md` (what it is and how to start), `docs/guide.md` (day-to-day use), `docs/how-it-works.md` (for the curious); `CONTRIBUTING.md` is for contributors. Each level is simple and easygoing, covers only its own level, and links one level down; jargon appears only at the level where a reader chose to dig. Say "cabling", not "wiring" (which suggests power or internal wiring); the file is the "connection list", as `status` calls it. Each fact lives at one level, with at most a one-line summary above it. A PR that changes installing, commands, cost, what's sent where or the rules in `CONTRIBUTING.md` updates the level that holds it.
 
 ## Backlog
 
