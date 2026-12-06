@@ -1,11 +1,13 @@
 """The studio folder: where the user's manuals are, and where app state goes.
 
-Folder as config: nothing here is set in a file. A manual is any PDF, or any
-folder of Markdown files, in Manuals/, and its name (without ".pdf") is the
-device name: Manuals/SR-16.pdf is "SR-16".
+Folder as config. A manual is any PDF, or any folder of Markdown files, in
+Manuals/, and its name (without ".pdf") is the device name: Manuals/SR-16.pdf
+is "SR-16". To call a manual something other than its file name, without
+renaming the file, give it a name in manual-names.yaml (manual_names()).
 
   ~/Studio Agent/          home(): what the user touches
     Manuals/                manuals_dir()
+    manual-names.yaml       names_path(): optional, a name for any manual
     connections.yaml        connections.py
     .studio-agent/          state_dir(): the index and OCR cache, hidden in Finder
 
@@ -21,8 +23,11 @@ import os
 import unicodedata
 from pathlib import Path
 
+import yaml
+
 APP_NAME = "Studio Agent"
 ENV_VAR = "STUDIO_AGENT_HOME"
+NAMES_FILE = "manual-names.yaml"
 
 
 # The folder chosen with use() (the --studio option), or None.
@@ -61,6 +66,39 @@ def state_dir():
     return home() / ".studio-agent"
 
 
+def names_path():
+    return home() / NAMES_FILE
+
+
+def nfc(name):
+    """macOS stores file names decomposed ("e" + a separate accent mark); NFC
+    composes them, so a name typed by a person or a model matches."""
+    return unicodedata.normalize("NFC", name)
+
+
+def manual_names():
+    """{manual: name} from manual-names.yaml, or {} if there's no file.
+
+    One line per manual to rename, its file or folder name in Manuals/, then
+    the name to use everywhere (citations, searches, the connection list):
+      "BSP_Manual_1_2_EN.pdf": "BeatStep Pro"
+    The key may leave out ".pdf". A manual not listed keeps its file name.
+    """
+    if not names_path().exists():
+        return {}
+    data = yaml.safe_load(names_path().read_text()) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{NAMES_FILE} should be lines like "
+                         '"BSP_Manual_1_2_EN.pdf": "BeatStep Pro", one per manual.')
+    names = {}
+    for manual, name in data.items():
+        # str(): YAML reads an unquoted 808 as a number, like connections.py's keys.
+        if name is None or not str(name).strip():
+            raise ValueError(f"{NAMES_FILE}: {manual!r} has no name after it.")
+        names[nfc(str(manual))] = nfc(str(name).strip())
+    return names
+
+
 def scan():
     """Look through Manuals/. Returns (manuals, ignored).
 
@@ -72,6 +110,7 @@ def scan():
     if not folder.is_dir():
         return {}, []
 
+    names = manual_names()
     manuals, ignored = {}, []
     for path in sorted(folder.iterdir()):
         if path.name.startswith("."):  # .DS_Store and other hidden files
@@ -83,14 +122,27 @@ def scan():
         else:
             ignored.append(path)
             continue
-        # macOS stores file names decomposed ("e" + a separate accent mark);
-        # NFC composes them, so a name typed by a person or a model matches.
-        device = unicodedata.normalize("NFC", device)
+        device = nfc(device)
+        # A name from manual-names.yaml, by file name or by the name without ".pdf".
+        device = names.get(nfc(path.name), names.get(device, device))
         if device in manuals:
             raise ValueError(f"Two manuals for {device!r}: {manuals[device].name} and {path.name}. "
-                             "Rename one of them.")
+                             f"Rename one of them, or give it another name in {NAMES_FILE}.")
         manuals[device] = path
     return dict(sorted(manuals.items())), ignored
+
+
+def unknown_names():
+    """Lines in manual-names.yaml that name no manual in Manuals/ (a typo, or a
+    manual since removed), so status can say so. They're otherwise ignored."""
+    folder = manuals_dir()
+    present = set()
+    if folder.is_dir():
+        for path in folder.iterdir():
+            present.add(nfc(path.name))
+            if path.is_file():
+                present.add(nfc(path.stem))  # a key may leave out ".pdf"
+    return [manual for manual in manual_names() if manual not in present]
 
 
 def manuals():

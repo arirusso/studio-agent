@@ -6,6 +6,15 @@ Everything past [getting started](../README.md#get-started), one topic at a time
 
 Put them in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf` becomes "SR-16". That's the name you'll see in citations, so keep it short. A folder of Markdown files, such as a docs site's source, counts as one manual, named after the folder.
 
+**Don't want to rename a file?** Give it a name in `~/Studio Agent/manual-names.yaml` instead, one line per manual:
+
+```yaml
+"BSP_Manual_1_2_EN.pdf": "BeatStep Pro"
+"sr16_v2.pdf": "SR-16"
+```
+
+If you have a connection list, use the device's name from it, or its model, and studio-agent will know the manual goes with that device. Run `index` after changing the file.
+
 To see what studio-agent found:
 
 ```bash

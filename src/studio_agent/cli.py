@@ -57,7 +57,7 @@ def status(args):
 
     from studio_agent import connections
     from studio_agent.search import index_status, status_message
-    from studio_agent.studio import home, manuals_dir, scan, state_dir
+    from studio_agent.studio import NAMES_FILE, home, manuals_dir, scan, state_dir, unknown_names
 
     found, ignored = scan()
     print(f"Studio folder:  {home()}")
@@ -71,6 +71,8 @@ def status(args):
             print(f"  {device:20} {path.name}")
         for path in ignored:
             print(f"  (ignored)            {path.name}")
+        for manual in unknown_names():
+            print(f"  (no such manual)     {manual}, named in {NAMES_FILE}")
         print(f"\n{status_message(index_status()) or 'The index is up to date.'}")
 
     try:

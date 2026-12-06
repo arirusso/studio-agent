@@ -101,3 +101,12 @@ def test_eval_scores_a_questions_file(sample_index, tmp_path, capsys):
     out = capsys.readouterr().out
     assert out.startswith("ok  ")
     assert "all         1   100%    100%" in out
+
+
+def test_status_reports_a_name_for_no_manual(tmp_studio, capsys):
+    manuals, _ = tmp_studio
+    (manuals.parent / "manual-names.yaml").write_text('"TT-1.pdf": "Tiny Tempo"\n"tt2.pdf": "TT-2"\n')
+    cli.main(["status"])
+    out = capsys.readouterr().out
+    assert "Tiny Tempo           TT-1.pdf" in out
+    assert "(no such manual)     tt2.pdf, named in manual-names.yaml" in out

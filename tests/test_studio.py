@@ -95,3 +95,53 @@ def test_device_names_are_composed_unicode(studio_home):
 def test_no_manuals_folder_means_no_manuals(monkeypatch, tmp_path):
     monkeypatch.setattr(studio, "home", lambda: tmp_path / "nowhere")
     assert studio.scan() == ({}, [])
+
+
+# manual-names.yaml: a name for a manual, without renaming its file.
+
+def names(home, text):
+    (home / studio.NAMES_FILE).write_text(text)
+
+
+def test_a_manual_takes_its_name_from_the_names_file(studio_home):
+    add(studio_home, "BSP_Manual_1_2_EN.pdf", "SR-16.pdf")
+    names(studio_home, '"BSP_Manual_1_2_EN.pdf": "BeatStep Pro"\n')
+    assert studio.manuals() == {"BeatStep Pro": studio_home / "Manuals" / "BSP_Manual_1_2_EN.pdf",
+                                "SR-16": studio_home / "Manuals" / "SR-16.pdf"}  # unlisted: its file name
+
+
+def test_a_name_may_leave_out_pdf_or_name_a_folder(studio_home):
+    add(studio_home, "sr16_v2.pdf", "midihub-docs/clock.md")
+    names(studio_home, 'sr16_v2: SR-16\nmidihub-docs: MIDIHub\n')
+    assert list(studio.manuals()) == ["MIDIHub", "SR-16"]
+
+
+def test_a_name_for_no_manual_is_reported_not_an_error(studio_home):
+    add(studio_home, "SR-16.pdf")
+    names(studio_home, '"sr16_v3.pdf": "SR-16 mk2"\n"SR-16.pdf": "SR-16"\n')
+    assert list(studio.manuals()) == ["SR-16"]
+    assert studio.unknown_names() == ["sr16_v3.pdf"]
+
+
+def test_a_name_that_clashes_is_an_error_that_mentions_the_file(studio_home):
+    add(studio_home, "SR-16.pdf", "sr16_v2.pdf")
+    names(studio_home, '"sr16_v2.pdf": "SR-16"\n')
+    with pytest.raises(ValueError, match=r"Two manuals for 'SR-16'.*manual-names\.yaml"):
+        studio.manuals()
+
+
+@pytest.mark.parametrize("text, message", [
+    ('"sr16_v2.pdf":\n', "has no name"),
+    ('- "sr16_v2.pdf"\n', "should be lines like"),  # a list, not name: value
+])
+def test_a_names_file_that_makes_no_sense_says_what_is_wrong(studio_home, text, message):
+    add(studio_home, "sr16_v2.pdf")
+    names(studio_home, text)
+    with pytest.raises(ValueError, match=message):
+        studio.manuals()
+
+
+def test_names_match_whichever_way_unicode_is_stored(studio_home):
+    add(studio_home, unicodedata.normalize("NFD", "Café Racer.pdf"))
+    names(studio_home, '"Café Racer.pdf": "Racer"\n')  # typed: composed
+    assert list(studio.manuals()) == ["Racer"]

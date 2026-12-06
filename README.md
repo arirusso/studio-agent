@@ -56,7 +56,7 @@ You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.c
 
 3. Tell it about your studio. Either of these is enough; both is best.
 
-   - **Your manuals:** put them in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf`. Then read them in:
+   - **Your manuals:** put them in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf` (or [name them in a file](docs/guide.md#your-manuals) and leave the file names alone). Then read them in:
 
      ```bash
      .venv/bin/studio-agent index

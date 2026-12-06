@@ -6,6 +6,7 @@ Most tests use the sample list (tests/fixtures/connections.yaml, through the
 import pytest
 
 from studio_agent import connections as c
+from studio_agent import studio
 
 
 def test_everything_when_no_device_is_named(wired):
@@ -213,3 +214,14 @@ def test_one_device_s_lookup_names_the_devices_to_look_up_next(wired):
     assert text.endswith("Only cables touching Synth are shown. A path through TT-1 or Mixer "
                          "goes on in that device's lookup: look it up to follow it.")
     assert "Only cables touching" not in c.connections()  # everything is already shown
+
+
+def test_a_manual_named_in_the_names_file_goes_with_its_device(tmp_studio, wired):
+    """A manual whose file name matches nothing still links to its device,
+    once manual-names.yaml gives it the device's name."""
+    manuals, _ = tmp_studio
+    (manuals / "TT-1.pdf").rename(manuals / "tt1_manual_v3.pdf")
+    devices, _ = c.load()
+    assert c.manual_for("TT-1", devices["TT-1"], studio.manuals()) is None
+    (manuals.parent / studio.NAMES_FILE).write_text('"tt1_manual_v3.pdf": "TT-1"\n')
+    assert c.manual_for("TT-1", devices["TT-1"], studio.manuals()) == "TT-1"
