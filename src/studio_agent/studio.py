@@ -1,13 +1,13 @@
 """The studio folder: where the user's manuals are, and where app state goes.
 
 Folder as config. A manual is any PDF, or any folder of Markdown files, in
-Manuals/, and its name (without ".pdf") is the device name: Manuals/SR-16.pdf
-is "SR-16". To call a manual something other than its file name, without
-renaming the file, give it a name in manual-names.yaml (manual_names()).
+Manuals/. Its device name comes from manual-names.yaml, which `index` fills
+in by reading each new manual (naming.py); a manual not listed there is
+named after its file, without ".pdf": Manuals/SR-16.pdf is "SR-16".
 
   ~/Studio Agent/          home(): what the user touches
     Manuals/                manuals_dir()
-    manual-names.yaml       names_path(): optional, a name for any manual
+    manual-names.yaml       names_path(): each manual's name, written by `index`
     connections.yaml        connections.py
     .studio-agent/          state_dir(): the index and OCR cache, hidden in Finder
 
@@ -79,10 +79,12 @@ def nfc(name):
 def manual_names():
     """{manual: name} from manual-names.yaml, or {} if there's no file.
 
-    One line per manual to rename, its file or folder name in Manuals/, then
-    the name to use everywhere (citations, searches, the connection list):
+    One line per manual, its file or folder name in Manuals/, then the name
+    to use everywhere (citations, searches, the connection list):
       "BSP_Manual_1_2_EN.pdf": "BeatStep Pro"
-    The key may leave out ".pdf". A manual not listed keeps its file name.
+    `index` writes a line for each new manual (naming.py); a person only
+    edits one to fix a wrong name. The key may leave out ".pdf". A manual
+    not listed keeps its file name.
     """
     if not names_path().exists():
         return {}
@@ -99,10 +101,11 @@ def manual_names():
     return names
 
 
-def scan():
+def scan(named=True):
     """Look through Manuals/. Returns (manuals, ignored).
 
-    manuals  {device name: path}, sorted by device name
+    manuals  {device name: path}, sorted by device name; with named=False,
+             by file name alone, ignoring manual-names.yaml (naming.py)
     ignored  paths in Manuals/ that aren't manuals, so they can be reported
              (a text file, a folder with no Markdown, a broken link)
     """
@@ -110,7 +113,7 @@ def scan():
     if not folder.is_dir():
         return {}, []
 
-    names = manual_names()
+    names = manual_names() if named else {}
     manuals, ignored = {}, []
     for path in sorted(folder.iterdir()):
         if path.name.startswith("."):  # .DS_Store and other hidden files

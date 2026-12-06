@@ -4,11 +4,12 @@ For the curious. To use studio-agent, [the guide](guide.md) is all you need. For
 
 ## Reading in the manuals
 
-`studio-agent index` does three things:
+`studio-agent index` does four things:
 
-1. **Extract:** read the text of each manual, one PDF page at a time (or one file at a time, for a folder of Markdown; a long file is split at its headings). Scans are run through OCR first.
-2. **Chunk:** split the text into pieces of about 500 tokens (roughly 375 words), each tagged with its device and page.
-3. **Embed:** turn each piece into a vector, a list of numbers that captures what it's about, with OpenAI's embedding model. The vectors are stored on your machine.
+1. **Name:** for each new manual, ask the model which device it's for, from the file name, the first pages and the devices in the connection list. The answer becomes the manual's name in `manual-names.yaml`, unless the file's own name already says it.
+2. **Extract:** read the text of each manual, one PDF page at a time (or one file at a time, for a folder of Markdown; a long file is split at its headings). Scans are run through OCR first.
+3. **Chunk:** split the text into pieces of about 500 tokens (roughly 375 words), each tagged with its device and page.
+4. **Embed:** turn each piece into a vector, a list of numbers that captures what it's about, with OpenAI's embedding model. The vectors are stored on your machine.
 
 A search turns the query into a vector the same way and returns the five pages whose pieces are closest to it.
 

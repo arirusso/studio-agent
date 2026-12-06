@@ -1,19 +1,20 @@
 # The guide
 
-Everything past [getting started](../README.md#get-started), one topic at a time. Curious about what goes on inside? See [how it works](how-it-works.md).
+Everything past [getting started](../README.md#get-started). Curious about what goes on inside? See [how it works](how-it-works.md).
 
 ## Your manuals
 
-Put them in `~/Studio Agent/Manuals`, each named after its device: `SR-16.pdf` becomes "SR-16". That's the name you'll see in citations, so keep it short. A folder of Markdown files, such as a docs site's source, counts as one manual, named after the folder.
+Put them in `~/Studio Agent/Manuals`, named however they came. A folder of Markdown files, such as a docs site's source, counts as one manual.
 
-**Don't want to rename a file?** Give it a name in `~/Studio Agent/manual-names.yaml` instead, one line per manual:
+When `index` reads a new manual, it works out which device it's for and names it: `fface_802_e.pdf` becomes "Fireface 802". If you have a connection list, it uses the device's name from there, so the manual and the cables go together. That name is what you'll see in citations.
+
+**A wrong name?** The names are in `~/Studio Agent/manual-names.yaml`, one line per manual:
 
 ```yaml
-"BSP_Manual_1_2_EN.pdf": "BeatStep Pro"
-"sr16_v2.pdf": "SR-16"
+fface_802_e.pdf: Fireface 802
 ```
 
-If you have a connection list, use the device's name from it, or its model, and studio-agent will know the manual goes with that device. Run `index` after changing the file.
+Fix the line and run `index` again. studio-agent never changes a line once it's written.
 
 To see what studio-agent found:
 
@@ -21,7 +22,7 @@ To see what studio-agent found:
 .venv/bin/studio-agent status
 ```
 
-Run `index` again whenever you add, remove, rename or change a manual. It only rereads the ones that changed, and `status`, `ask` and the web page tell you when it's due.
+Run `index` again whenever you add, remove or change a manual. It only rereads the ones that changed, and `status`, `ask` and the web page tell you when it's due.
 
 **Scanned manuals** need two extra programs to be read properly:
 

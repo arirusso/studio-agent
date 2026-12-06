@@ -7,7 +7,7 @@ A small studio for building and measuring studio-agent against, committed so any
 .venv/bin/studio-agent ask --studio test-studio "Can the MIDIpal's arpeggiator play the Shruthi?"
 ```
 
-Its index goes in `test-studio/.studio-agent/`, which git ignores. Its eval questions are in `questions.json`:
+Its index goes in `test-studio/.studio-agent/`, which git ignores. Its `manual-names.yaml` is committed, so every checkout uses the same manual names and the eval's page labels hold. Its eval questions are in `questions.json`:
 
 ```bash
 .venv/bin/studio-agent eval test-studio/questions.json --studio test-studio

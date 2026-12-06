@@ -333,6 +333,12 @@ A manual linked to a device in the connection list only if its file name matched
 
 Two decisions (Dec 6, 2026). A separate file, not a `manual` field on each device in the connection list: it leaves the patchlist format alone. Keyed by manual, not by device or model: one line names the manual everywhere, so citations read well even in a studio with no connection list, and renaming a device in the connection list doesn't break it. `studio.scan()` applies it, the one place every manual name comes from. A line that names no manual shows in `status`; a name that clashes is the same error as two manuals with one file name.
 
+### Name manuals automatically (done Dec 6, 2026)
+
+A manual still had to be named after its device, by renaming the file or by writing a line in `manual-names.yaml`. Now `index` writes that file itself (`naming.py`): for each manual without a line, the model reads the file name, the first pages and the connection list's devices, and says which devices the manual is for, a short name, and whether the file name already says it. Code picks the name, so it links: one cabled device gives its key, several units of one model give brand and model, none gives the model's own name. A file name that reads well and links is kept. A person only edits the file to fix a wrong name; lines are never changed once written, and lines for gone manuals are dropped. The README's first step is now just "put them in Manuals".
+
+Measured on the maintainer's 17 manuals, about $0.003: with the files as named, 16 kept their names; with five renamed to poor names (`fface_802_e.pdf`, `art_mx822_manual.pdf`, `BSP_Manual_1_2_EN.pdf`, `Akai XR-10 Owners Manual.pdf`, `kl_v2_final.pdf`), all five got their old names back. The one change in both runs: Class5 became "Class5H", the name on the manual's cover. The test studio's five manuals kept their names. Weakness: a wrong guess is printed once and then quiet; `status` shows each manual's name beside its file.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
