@@ -453,6 +453,17 @@ Each answer was checked against the manuals. The README shows them trimmed. The 
 
 Decided (Dec 6, 2026): no `studio-agent demo` command, which the backlog had floated. Users can try studio-agent faster with one of their own manuals, and a command would have to fetch five makers' PDFs, whose links change (Roland's TR-8S file is on its fifth edition) and sit behind licence pages. Rerunning the examples is a developer's job, and the sources and cabling above are enough for it; a committed demo studio folder was tried and dropped, as more to explain in a public repo than it saves.
 
+### Ready for PyPI (done Dec 6, 2026)
+
+The package goes on PyPI before the repo goes public, so the README can say "install it" on day one.
+
+- **Install:** `uv tool install --python 3.14 "studio-agent[ocr]"`. uv fetches Python 3.14 if it's missing, the biggest hurdle in the old steps (clone, make a virtualenv, install). The clone install moved to CONTRIBUTING. pipx would also work, but needs Python 3.14 installed first.
+- **Metadata:** `pyproject.toml` gains the README as the PyPI page, project links, author, keywords and classifiers.
+- **README links** are absolute GitHub URLs, since relative ones break on PyPI. They 404 until the repo is public.
+- **Publishing:** a GitHub release runs `.github/workflows/publish.yml`, which uploads with PyPI's trusted publishing, so no token exists to leak. Chosen over uploading with `twine` and a personal token.
+
+Checked: the wheel builds, installs in a clean Python 3.14 virtualenv, and runs `--help` and `status`; `twine check` passes. The sdist also carries `tests/`, which is harmless.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

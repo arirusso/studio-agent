@@ -11,9 +11,20 @@ build-backend = "setuptools.build_meta"
 name = "studio-agent"
 version = "0.1.0"
 description = "An agent for your music studio. For now, it answers questions about your gear from its manuals and cabling, with citations."
+readme = "README.md"  # the PyPI page
+authors = [{ name = "Ari Russo" }]
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
+keywords = ["music", "studio", "synthesizer", "manuals", "midi", "rag", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio",
+]
 dependencies = [
     "openai",
     "numpy",
@@ -22,6 +33,11 @@ dependencies = [
     "mcp>=2.3",  # 2.x renamed FastMCP to MCPServer; mcp_server.py uses the 2.x API
     "pyyaml",  # reads the connection list (connections.py)
 ]
+
+[project.urls]
+Homepage = "https://github.com/arirusso/studio-agent"
+Documentation = "https://github.com/arirusso/studio-agent/blob/main/docs/guide.md"
+Issues = "https://github.com/arirusso/studio-agent/issues"
 
 [project.scripts]
 # Installing writes a `studio-agent` script into the virtualenv's bin/ that
