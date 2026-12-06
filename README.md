@@ -208,4 +208,6 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 
-[AGPL-3.0-or-later](LICENSE). It's AGPL because PyMuPDF, which reads the PDFs, is. You can use, change and share it freely. If you run a modified version as a service for others, you must offer them its source. The Mutable Instruments manuals in `test-studio/Manuals/` are not covered by it: they stay under CC BY-SA 3.0.
+Copyright (C) 2026 Ari Russo.
+
+[AGPL-3.0-or-later](LICENSE). It's AGPL because PyMuPDF, which reads the PDFs, is. You can use, change and share it. If you share it, changed or not, it stays under this licence, with its source. That includes running a changed version as a service for others: you must offer them its source. The Mutable Instruments manuals in `test-studio/Manuals/` are not covered by it: they stay under CC BY-SA 3.0.

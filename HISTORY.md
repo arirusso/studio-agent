@@ -315,6 +315,14 @@ Collecting them found two more held-out check bugs: clock-shruthi answers that h
 
 A known weakness this doesn't fix: clock-shruthi's hedge accepts `\bif\b`, so almost any answer with "if" in it passes. No saved answer shows it letting a wrong one through (the one false "no" that said "if" is caught by `never`), so it stays until one does.
 
+## Go public
+
+### Check README, CONTRIBUTING and LICENSE (done Dec 5, 2026)
+
+Every command in the README and CONTRIBUTING was run in a fresh clone (the README's against a copy of the maintainer's studio), and so were the test studio README's. Fixes: CONTRIBUTING's eval section only named `eval/questions.json`, which scores well only with the maintainer's manuals; it now starts from the test studio and gives its two rules (never tune on `holdout.json`; a change to an answer check adds examples). The README's licence summary said the code could be shared "freely", which hid the copyleft: shared copies stay under AGPL, with source. Every installed dependency's licence is compatible with AGPL (permissive, LGPL, MPL, or AGPL itself: `pymupdf4llm`, which PyMuPDF 2.x pulls in, declares no licence metadata, but its source says AGPL). `LICENSE` is the GNU text verbatim, apart from `http` links where GNU now has `https`. The README's licence section now opens with a copyright line, as AGPL's "how to apply" suggests.
+
+Not fixed: rebuilding `LM-62.pdf` gives the same text but different bytes, so git shows the PDF as changed after a rebuild.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
