@@ -472,7 +472,7 @@ The first release run failed at checkout: the workflow's `permissions` granted o
 
 Checked: the wheel builds, installs in a clean Python 3.14 virtualenv, and runs `--help` and `status`; `twine check` passes. The sdist also carries `tests/`, which is harmless.
 
-After release, the README's uv install was tried too (uv 0.13.13, Dec 6, 2026): uv fetched its own Python 3.14.10, installed 0.1.0 from PyPI, and the command ran. A Mac where uv was just installed may not have `~/.local/bin` on its PATH, so the README now says to run `uv tool update-shell` if `studio-agent` isn't found.
+After release, the README's uv install was tried too (uv 0.13.13, Dec 6, 2026): uv fetched its own Python 3.14.10, installed 0.1.0 from PyPI, and the command ran. A Mac where uv was just installed may not have `~/.local/bin` on its PATH, so the guide now says to run `uv tool update-shell` if `studio-agent` isn't found, and how to update; the README links there.
 
 ### Make the repo public (done Dec 6, 2026)
 

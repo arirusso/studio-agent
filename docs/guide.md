@@ -2,6 +2,16 @@
 
 Everything past [getting started](../README.md#get-started). Curious about what goes on inside? See [how it works](how-it-works.md).
 
+## Installing and updating
+
+**`studio-agent: command not found`?** uv puts the command in a folder your terminal may not look in yet. Run `uv tool update-shell`, then open a new terminal window.
+
+**To update** to the newest version:
+
+```bash
+uv tool upgrade studio-agent
+```
+
 ## Your manuals
 
 Put them in `~/Studio Agent/Manuals`, named however they came. A folder of Markdown files, such as a docs site's source, counts as one manual.
