@@ -84,3 +84,5 @@ Changes reach `main` only through pull requests; nothing is pushed to `main` dir
 ## Backlog
 
 See `BACKLOG.md`. Add new ideas there, not here.
+
+Done work goes in `HISTORY.md`, one entry per piece of work, with a `PR:` line under its heading linking the pull request (an absolute URL). Add the line once the PR is open, as a commit on its branch.
