@@ -7,6 +7,10 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
+  - [Manual mapping file](#manual-mapping-file) [3a]
+    - [Document the format](#document-the-format)
+    - [Read it in connections.py](#read-it-in-connectionspy)
+    - [Report what's missing](#report-whats-missing)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
 - **After going public**
@@ -14,10 +18,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
     - [Split aligned lines into rows](#split-aligned-lines-into-rows)
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
-  - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Document the format](#document-the-format)
-    - [Read it in connections.py](#read-it-in-connectionspy)
-    - [Report what's missing](#report-whats-missing)
+  - [Better OCR for poor scans](#better-ocr-for-poor-scans)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -38,6 +39,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Studio guide](#studio-guide)
   - [Say whether front cords are complete](#say-whether-front-cords-are-complete)
   - [A date on each cable](#a-date-on-each-cable)
+  - [Notes in the connection list](#notes-in-the-connection-list)
 - **[Local models through Ollama](#local-models-through-ollama)**
   - [Provider interface](#provider-interface)
 - **[Fine-tuning](#fine-tuning)**
@@ -58,6 +60,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
   - [Drop near-empty chunks](#drop-near-empty-chunks) [2]
   - [Expand ligatures at extraction](#expand-ligatures-at-extraction) [2]
   - [Page links in citations](#page-links-in-citations) (low priority)
+  - [Printed page numbers](#printed-page-numbers) (low priority)
   - [Postgres with pgvector](#postgres-with-pgvector) (low priority)
 
 ## About this plan
@@ -85,9 +88,9 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 
 ### Manual mapping file
 
-Deferred until a real device name can't be matched: plain matching covers the current studio. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
+Moved up to before going public (Dec 6, 2026), for friendliness: today a manual links to a device in the connection list only if its file name matches the device's name or model, and nothing tells a new user that. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
 
-Open: key it by device (one entry per unit; breaks when a key is renamed) or by model (survives renames; can't tell mk1 from mk2 unless the model name does).
+Open: a separate file, or a `manual` field on each device in the connection list (one file to keep, but a change to the patchlist format). And: key it by device (one entry per unit; breaks when a key is renamed) or by model (survives renames; can't tell mk1 from mk2 unless the model name does).
 
 #### Document the format
 
@@ -292,3 +295,15 @@ A link with each citation that opens the manual at that page (`#page=N`). Untest
 ### Postgres with pgvector
 
 Only for corpora far larger than a studio's: it adds a database server to every install. The change stays inside `search(query, device=None)`.
+
+### Better OCR for poor scans
+
+OCR'd text can miss words or put lines out of order, and those pages are found less often: on the maintainer's studio, plain search finds 67% of what its three OCR questions need, against 100% for its single-device questions on digital manuals. To try, measuring each with those questions: rendering scans at a higher resolution, Tesseract's page-layout settings, and a vision model for the worst pages (with the same guard as [the one for tables](#vision-model-on-the-page-image)).
+
+### Notes in the connection list
+
+YAML comments ("# unverified") are dropped when the file is read, so the model never sees them. A `note` field on a device or a cable would reach it. Needs a patchlist format decision first: the format has no free-text field.
+
+### Printed page numbers
+
+Citations use the PDF's page numbers, which match a viewer's "Go to Page" but often differ from the number printed on the page (the SR-16's printed 37 is PDF page 41). Reading the printed number from each page's header or footer would let a citation give both. Weakness: roman numerals, unnumbered pages and scans make it unreliable, and a wrong printed number is worse than a consistent PDF one. [Page links in citations](#page-links-in-citations) may make this matter less.

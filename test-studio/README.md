@@ -45,7 +45,7 @@ Its index goes in `test-studio/.studio-agent/`, which git ignores. Its eval ques
 
 The manual is meant to be funny, but only around the edges: every fact about the signal path (jacks, levels, routing, normals) is plain, since the eval checks those facts. Unlike the Mutable manuals, it's covered by this repository's AGPL licence.
 
-## The wiring
+## The cabling
 
 `connections.yaml` lists how the test studio is cabled, in the patchlist format, with each device's jack names taken from its manual:
 
