@@ -83,11 +83,13 @@ It's worth setting a monthly spending limit in your OpenAI account.
 
 ## What it can't do yet
 
-- **Some tables come out scrambled,** mostly ones without lines between the rows.
+Where there's a plan to fix one, it's linked.
+
+- **Some tables come out scrambled,** mostly ones without lines between the rows. [Better tables](../BACKLOG.md#better-table-extraction).
 - **Scans can miss words** or mix up lines.
 - **Page numbers are the PDF's,** as your PDF viewer's "Go to Page" counts them, not the ones printed on the page.
-- **It only knows your manuals and your connection list.** When they don't say, it should tell you. Your own notes are [on the plan](../BACKLOG.md).
-- **It sees your cables, not what happens inside your gear.** It can't tell how a device routes signal inside, or whether a cord on a patchbay's front panel changes where a signal goes, and it ignores comments in the connection list.
+- **It only knows your manuals and your connection list.** When they don't say, it should tell you. [Your own notes as a source](../BACKLOG.md#user-notes-as-a-source).
+- **It sees your cables, not what happens inside your gear.** It can't tell how a device routes signal inside, or whether a cord on a patchbay's front panel changes where a signal goes, and it ignores comments in the connection list. [Following signals](../BACKLOG.md#follow-signals-through-patchbays-and-devices), [front-panel cords](../BACKLOG.md#say-whether-front-cords-are-complete).
 
 ## Licence
 
