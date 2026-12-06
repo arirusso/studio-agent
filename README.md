@@ -54,7 +54,7 @@ You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.c
    cd studio-agent && python3.14 -m venv .venv && .venv/bin/pip install -e ".[ocr]"
    ```
 
-2. Add your key to `~/.zshrc`:
+2. Add your key to your shell's startup file (`~/.zshrc` etc):
 
    ```bash
    export OPENAI_API_KEY="sk-…"
