@@ -13,8 +13,9 @@ hasn't named before:
        several units of one model    brand and model ("Symetrix 525"),
                                      which manual_for() matches for each unit
        none                          the model's short name for the device
-     A file name that already names the device well (and links, if it's in
-     the connection list) is kept, so existing citations don't change.
+     A file name that already names the device well (the model says so, or
+     every word of it is in the device's name) and links, if the device is in
+     the connection list, is kept, so existing citations don't change.
   4. write a line for it in manual-names.yaml
 Lines are never changed once written, so a person can fix a wrong name by
 editing its line. Lines for manuals that are gone are removed.
@@ -23,6 +24,7 @@ This is the indexing side: it reads manuals (extract.py); the query side
 only reads the names, through studio.scan().
 """
 import json
+import re
 
 import yaml
 
@@ -144,10 +146,18 @@ def pick_name(file_name, answer, devices):
         wanted = answer["name"].strip() or file_name
 
     # Keep a good file name, unless it wouldn't link to the device it's for.
+    # Good: the model says so, or every word of it is in the device's name.
+    # The model's judgement varies from run to run ("OST-8" passed twice, then
+    # failed once against its cover's "OST-8 ADAT"); the word check doesn't.
+    good = answer["file_name_is_fine"] or words(file_name) <= words(answer["name"]) | words(wanted)
     links = all(connections.manual_for(k, devices[k], [file_name]) for k in keys)
-    if answer["file_name_is_fine"] and links:
-        return file_name
-    return wanted
+    return file_name if good and links else wanted
+
+
+def words(name):
+    """A name's words, ignoring case and hyphens: "OST-8 ADAT" is {"ost8", "adat"}.
+    Underscores split words, so "sr16_v2" is {"sr16", "v2"}, not in "SR-16"."""
+    return set(re.findall(r"[a-z0-9]+", name.lower().replace("-", "")))
 
 
 def write_names(names):

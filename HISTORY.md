@@ -339,6 +339,10 @@ A manual still had to be named after its device, by renaming the file or by writ
 
 Measured on the maintainer's 17 manuals, about $0.003: with the files as named, 16 kept their names; with five renamed to poor names (`fface_802_e.pdf`, `art_mx822_manual.pdf`, `BSP_Manual_1_2_EN.pdf`, `Akai XR-10 Owners Manual.pdf`, `kl_v2_final.pdf`), all five got their old names back. The one change in both runs: Class5 became "Class5H", the name on the manual's cover. The test studio's five manuals kept their names. Weakness: a wrong guess is printed once and then quiet; `status` shows each manual's name beside its file.
 
+### Keep a file name the device's name contains (done Dec 6, 2026)
+
+The first `index` on the maintainer's real studio named `OST-8.pdf` "OST-8 ADAT", after its cover, though two runs on a copy had kept "OST-8": the model's answer to "does the file name already say it?" varied between runs. Now a file name is also kept when every word of it, case and hyphens aside, is in the device's name, so keeping a good name no longer depends on the model's judgement. Poor names are still replaced: `sr16_v2` (underscores split words, and "v2" isn't in "SR-16"), `fface_802_e`, and `Class5`, whose cover says "Class5H" (decided to keep that). Two fresh runs on a copy of the real studio: the same names both times, Class5H the only change. The real studio's `OST-8` line was set back by hand, as a person would fix it.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.
