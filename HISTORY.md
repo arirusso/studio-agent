@@ -492,6 +492,8 @@ Considered, and held for now: removing the own agent, and having the eval drive 
 
 ### Release 0.1.1 (done Dec 6, 2026)
 
+PR: [#66](https://github.com/arirusso/studio-agent/pull/66)
+
 Only the README changed since 0.1.0, but PyPI shows each version's README as it was released, so the PyPI page needed a release to get the guide link for installing and updating, and the chat-apps-first wording.
 
 ## Earlier
