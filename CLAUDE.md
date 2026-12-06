@@ -44,7 +44,7 @@ The query side (`search.py`, `ask.py`, `ask_agentic.py`, `web.py`) never imports
 
 | Kind | Devices |
 |---|---|
-| PDF, digital text | BeatStep Pro, SR-16, MX822, MG06X, Rubberneck, Class5, Fireface 802, OST-8, CabClone, MiCO, Kick Lancet |
+| PDF, digital text | BeatStep Pro, SR-16, MX822, MG06X, Rubberneck, Class5H, Fireface 802, OST-8, CabClone, MiCO, Kick Lancet |
 | PDF printed from a web page (includes some shop-page clutter) | MicroMASS, Moisturizer |
 | PDF scan, OCR'd | Jupiter-6, QuadraVerb (margins cropped in the scan, so some line starts are missing), XR10 (lines sometimes out of order) |
 | Markdown (git clone of github.com/BlokasLabs/midihub-docs, as `Manuals/MIDIHub`) | MIDIHub |

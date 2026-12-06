@@ -38,7 +38,7 @@
     "id": "class5-impedance",
     "kind": "single",
     "question": "What speaker impedance can I use with the Class5 head?",
-    "needs": [["Class5 p5"]],
+    "needs": [["Class5H p5"]],
     "checks": {"says": ["\\b8[- ]?(Ω|ohms?)", "\\b16[- ]?(Ω|ohms?)"]}
   },
   {
@@ -101,14 +101,14 @@
     "id": "class5-cabclone",
     "kind": "cross",
     "question": "How do I connect the Class5 amp head to the CabClone?",
-    "needs": [["Class5 p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]],
+    "needs": [["Class5H p5"], ["CabClone p4", "CabClone p8", "CabClone p10"]],
     "checks": {"says": ["speaker out", "(\\b(8|16)[- ]?(Ω|ohms?)|impedance)"]}
   },
   {
     "id": "class5-micromass",
     "kind": "cross",
     "question": "Can I run the Class5 through the MicroMASS to play quieter?",
-    "needs": [["Class5 p5", "Class5 p3"], ["MicroMASS p1"]],
+    "needs": [["Class5H p5", "Class5H p3"], ["MicroMASS p1"]],
     "checks": {"says": ["(\\b(4|8|16)[- ]?(Ω|ohms?)|impedance)", "\\b(5|10|15) ?(w|watts?)\\b"]}
   },
   {
