@@ -7,6 +7,10 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
+  - [Manual mapping file](#manual-mapping-file) [3a]
+    - [Document the format](#document-the-format)
+    - [Read it in connections.py](#read-it-in-connectionspy)
+    - [Report what's missing](#report-whats-missing)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
 - **After going public**
@@ -14,10 +18,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
     - [Split aligned lines into rows](#split-aligned-lines-into-rows)
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
-  - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Document the format](#document-the-format)
-    - [Read it in connections.py](#read-it-in-connectionspy)
-    - [Report what's missing](#report-whats-missing)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -85,9 +85,9 @@ Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure e
 
 ### Manual mapping file
 
-Deferred until a real device name can't be matched: plain matching covers the current studio. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
+Moved up to before going public (Dec 6, 2026), for friendliness: today a manual links to a device in the connection list only if its file name matches the device's name or model, and nothing tells a new user that. A file beside the connection list saying which manual goes with each device, for names that don't match and for one manual covering a family of models. The agent that writes the connection list proposes matches and asks about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2).
 
-Open: key it by device (one entry per unit; breaks when a key is renamed) or by model (survives renames; can't tell mk1 from mk2 unless the model name does).
+Open: a separate file, or a `manual` field on each device in the connection list (one file to keep, but a change to the patchlist format). And: key it by device (one entry per unit; breaks when a key is renamed) or by model (survives renames; can't tell mk1 from mk2 unless the model name does).
 
 #### Document the format
 
