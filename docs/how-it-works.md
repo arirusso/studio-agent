@@ -17,7 +17,7 @@ A search turns the query into a vector the same way and returns the five pages w
 A model gets two tools:
 
 - `search(query, device)` searches the manuals, optionally just one device's.
-- `connections(device)` reads the wiring file.
+- `connections(device)` reads the connection list.
 
 It decides which to call and with what, reads the results, and calls again until it can answer, citing each claim as `[device page]` or `[connections]`. The model never runs a tool itself: it asks for a call, and the program runs it and sends back the result.
 
@@ -48,7 +48,7 @@ The input grows every turn because the model remembers nothing between calls: ea
 
 ## How well it works
 
-`test-studio/` is a small studio in this repository: manuals that are free to share, and a wiring file. Its questions, with the pages and facts each answer needs, measure studio-agent's own agent, run many times over. Some questions are held out and never used to tune it, so they show how it does on questions it wasn't shaped around. See its [README](../test-studio/README.md).
+`test-studio/` is a small studio in this repository: manuals that are free to share, and a connection list. Its questions, with the pages and facts each answer needs, measure studio-agent's own agent, run many times over. Some questions are held out and never used to tune it, so they show how it does on questions it wasn't shaped around. See its [README](../test-studio/README.md).
 
 Answers from chat apps aren't measured yet: a different model runs the loop there.
 
@@ -57,4 +57,4 @@ Answers from chat apps aren't measured yet: a different model runs the loop ther
 - **Tables:** a table with drawn lines is read row by row. One without is read column by column, so a row's cells end up apart.
 - **Scans:** OCR can miss words or put lines out of order. Before a PDF is indexed, studio-agent checks how many of its words are real ones, to tell a good text layer from a bad one. That check uses the system's word list, `/usr/share/dict/words`.
 - **Page numbers** are the PDF's, not the printed ones, which often differ by a few pages.
-- **Wiring:** studio-agent sees each cable and, for a patchbay, which two jacks each point's normal joins. It can't tell whether a front-panel cord breaks a normal, or how a device routes signal inside. Comments in the file are dropped when it's read.
+- **Cabling:** studio-agent sees each cable and, for a patchbay, which two jacks each point's normal joins. It can't tell whether a front-panel cord breaks a normal, or how a device routes signal inside. Comments in the file are dropped when it's read.

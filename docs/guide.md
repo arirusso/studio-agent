@@ -22,9 +22,9 @@ brew install ocrmypdf
 
 Without them, a scan is read from whatever text it already has, and you get a warning. If you don't have any scans, you can leave `[ocr]` out of the install command.
 
-## Your wiring
+## Your cabling
 
-List your cables in `~/Studio Agent/connections.yaml`, and studio-agent can answer questions like "what's plugged into the SR-16?":
+List your cables in a connection list, `~/Studio Agent/connections.yaml`, and studio-agent can answer questions like "what's plugged into the SR-16?":
 
 ```yaml
 devices:
@@ -38,7 +38,7 @@ connections:
 
 The easy way: stand with your gear, describe the cables to a chat app in voice mode, and have it write the file. The full format is [patchlist](https://github.com/arirusso/patchlist).
 
-Manuals alone, wiring alone or both: any of them works.
+Manuals alone, cabling alone or both: any of them works.
 
 ## Asking from Claude Desktop
 
@@ -78,7 +78,7 @@ It's worth setting a monthly spending limit in your OpenAI account.
 ## What gets sent where
 
 - **To OpenAI:** your manuals' text, once, to make it searchable, and then each search. On the web page and in the terminal, also your question and the bits of the manuals it found.
-- **To your chat app's company,** such as Anthropic for Claude Desktop: the bits of your manuals and wiring that its model looks up.
+- **To your chat app's company,** such as Anthropic for Claude Desktop: the bits of your manuals and connection list that its model looks up.
 - **Nowhere:** your files, the index and the web page stay on your machine. The index is in a hidden `.studio-agent` folder in `~/Studio Agent`.
 
 ## What it can't do yet
@@ -86,8 +86,8 @@ It's worth setting a monthly spending limit in your OpenAI account.
 - **Some tables come out scrambled,** mostly ones without lines between the rows.
 - **Scans can miss words** or mix up lines.
 - **Page numbers are the PDF's,** as your PDF viewer's "Go to Page" counts them, not the ones printed on the page.
-- **It only knows your manuals and your wiring.** When they don't say, it should tell you. Your own notes are [on the plan](../BACKLOG.md).
-- **It sees your cables, not what happens inside your gear.** It can't tell how a device routes signal inside, or whether a cord on a patchbay's front panel changes where a signal goes, and it ignores comments in the wiring file.
+- **It only knows your manuals and your connection list.** When they don't say, it should tell you. Your own notes are [on the plan](../BACKLOG.md).
+- **It sees your cables, not what happens inside your gear.** It can't tell how a device routes signal inside, or whether a cord on a patchbay's front panel changes where a signal goes, and it ignores comments in the connection list.
 
 ## Licence
 

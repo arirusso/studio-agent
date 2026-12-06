@@ -1,6 +1,6 @@
 """The connection list: what is cabled to what in the studio.
 
-The wiring lives in ~/Studio Agent/connections.yaml, in the patchlist format
+The cabling lives in ~/Studio Agent/connections.yaml, in the patchlist format
 (arirusso/patchlist): `devices`, a mapping, and `connections`, a list of
 cables. The agent's `connections` tool reads it. This is a lookup, not
 retrieval:

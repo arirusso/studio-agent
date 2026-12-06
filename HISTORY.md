@@ -325,7 +325,7 @@ Not fixed: rebuilding `LM-62.pdf` gives the same text but different bytes, so gi
 
 ### User docs in levels (done Dec 6, 2026)
 
-User-facing text should be simple and easygoing, with depth only for readers who choose it. The README had grown to about 1,700 words of setup, mechanics and caveats. It's now three levels, each simple and linking one down: `README.md` (what it is, getting started, Claude Desktop, the other two ways in, four "good to know" lines), `docs/guide.md` (day-to-day use, costs, privacy, limits in plain words) and `docs/how-it-works.md` (the pipeline, the loop, the trace, what's measured). The README's three warnings stay as one line each (check the citations; manuals' text goes to OpenAI; it isn't perfect yet); the full versions moved down a level.
+User-facing text should be simple and easygoing, with depth only for readers who choose it. The README had grown to about 1,700 words of setup, mechanics and caveats. It's now three levels, each simple and linking one down: `README.md` (what it is, getting started, Claude Desktop, the other two ways in, four "good to know" lines), `docs/guide.md` (day-to-day use, costs, privacy, limits in plain words) and `docs/how-it-works.md` (the pipeline, the loop, the trace, what's measured). The README's three warnings stay as one line each (check the citations; manuals' text goes to OpenAI; it isn't perfect yet); the full versions moved down a level. User-facing text says "cabling", not "wiring", which suggests power wiring; the file is the "connection list", as `status` calls it.
 
 ## Earlier
 

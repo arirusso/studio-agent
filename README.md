@@ -12,7 +12,7 @@ Agent:  Yes. Set the BeatStep Pro to Internal sync; as master, it sends MIDI
         SR-16's MIDI input, and set its Clock In to ON. [SR-16 p49] …
 ```
 
-Note the citations! It knows how your studio is wired, too:
+Note the citations! It knows how your studio is cabled, too:
 
 ```text
 You:    My Kick Lancet is silent. What's in its chain, and what should I check?
@@ -64,7 +64,7 @@ You'll need a Mac, Python 3.14 and an [OpenAI API key](https://platform.openai.c
 
    Do this again whenever you add or change a manual.
 
-Want it to know your wiring too? See [Your wiring](docs/guide.md#your-wiring) in the guide.
+Want it to know your cabling too? See [Your cabling](docs/guide.md#your-cabling) in the guide.
 
 ## Ask from Claude Desktop
 
@@ -107,7 +107,7 @@ Then go to http://localhost:5001. Or ask from the terminal:
 
 ## More
 
-- [The guide](docs/guide.md): your manuals, your wiring, checking answers, costs and privacy.
+- [The guide](docs/guide.md): your manuals, your cabling, checking answers, costs and privacy.
 - [How it works](docs/how-it-works.md): for the curious.
 - [Contributing](CONTRIBUTING.md) and [the plan](BACKLOG.md).
 
