@@ -112,3 +112,10 @@ def test_status_reports_a_name_for_no_manual(tmp_studio, capsys):
     out = capsys.readouterr().out
     assert "Tiny Tempo           TT-1.pdf" in out
     assert "(no such manual)     tt2.pdf, named in manual-names.yaml" in out
+
+
+def test_status_reports_devices_without_manuals_and_uncabled_manuals(tmp_studio, wired, capsys):
+    cli.main(["status"])
+    out = capsys.readouterr().out
+    assert "  No manual yet for:\n    Synth\n    Drum Machine\n    Mixer\n" in out
+    assert "  Manuals for gear not in the list:\n    TT-1 docs\n" in out

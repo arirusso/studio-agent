@@ -343,6 +343,10 @@ Measured on the maintainer's 17 manuals, about $0.003: with the files as named, 
 
 The first `index` on the maintainer's real studio named `OST-8.pdf` "OST-8 ADAT", after its cover, though two runs on a copy had kept "OST-8": the model's answer to "does the file name already say it?" varied between runs. Now a file name is also kept when every word of it, case and hyphens aside, is in the device's name, so keeping a good name no longer depends on the model's judgement. Poor names are still replaced: `sr16_v2` (underscores split words, and "v2" isn't in "SR-16"), `fface_802_e`, and `Class5`, whose cover says "Class5H" (decided to keep that). Two fresh runs on a copy of the real studio: the same names both times, Class5H the only change. The real studio's `OST-8` line was set back by hand, as a person would fix it.
 
+### Report what the manuals and the cabling don't share (done Dec 6, 2026)
+
+`status` now lists the devices in the connection list with no manual yet, and the manuals that no device in the list goes with (`connections.coverage()`). Units of one model are shown together ("Symetrix 525 (Symetrix 525 Drums, Symetrix 525 Bus)"), since one manual covers them; patchbays are left out, since there's no manual to add. On the maintainer's studio: of 18 devices in the list, eight have no manual (six lines, as two pairs are units of one model; the two patchbays aren't counted), and nine manuals are for gear not in the list. A line in `manual-names.yaml` for a manual that's gone was already reported by `status` (#54) and is dropped by `index` (#55). This finishes the manual mapping item; look-alikes and families of models move to after going public.
+
 ## Earlier
 
 - **Retrieval eval** (Nov 2026): `eval.py` and `eval/questions.json`, hit@k and recall@k per question kind, and `--agent` to score every search the agent makes.

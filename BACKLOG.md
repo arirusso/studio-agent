@@ -7,8 +7,6 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **[Go public](#go-public)**
-  - [Manual mapping file](#manual-mapping-file) [3a]
-    - [Report what's missing](#report-whats-missing)
   - [README examples from popular gear](#readme-examples-from-popular-gear)
   - [Make the repo public](#make-the-repo-public)
 - **After going public**
@@ -17,6 +15,8 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
     - [Vision model on the page image](#vision-model-on-the-page-image)
     - [Hand-written corrections](#hand-written-corrections)
   - [Better OCR for poor scans](#better-ocr-for-poor-scans)
+  - [Manual names: look-alikes and families](#manual-names-look-alikes-and-families)
+  - [Find manuals for gear without one](#find-manuals-for-gear-without-one)
 - **[Musician-friendly release](#musician-friendly-release)** (macOS first)
   - [One-click install in Claude Desktop](#one-click-install-in-claude-desktop)
     - [Python and OCR on a non-coder's Mac](#python-and-ocr-on-a-non-coders-mac)
@@ -83,13 +83,18 @@ Measured Dec 5, 2026, in a copy of the test studio with one front cord on an unu
 
 Change the prompts in `ask.py` and `ask_agentic.py` one at a time, and measure each change with the eval and the answer checks: how to cite, when to say the manuals don't cover something, how to search for a question about two devices. Through the MCP server, only the tool descriptions and server instructions reach the model.
 
-### Manual mapping file
+### Find manuals for gear without one
 
-Moved up to before going public (Dec 6, 2026), for friendliness. `manual-names.yaml`, keyed by manual and written by `index`, is done (see `HISTORY.md`). Left: one manual covering a family of models (wait until someone needs it), and asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) instead of guessing.
+`status` lists the gear in the connection list with no manual yet. Help get them: for each, find the maker's official manual, show where it's from, and save it to `Manuals/` only once the user says yes; then `index`.
 
-#### Report what's missing
+- **Chat app:** its model can already search the web. studio-agent could offer an MCP prompt that lists the gear without manuals and the rules (the maker's own site, the right model and version, ask before saving), and a tool that saves a file the user approved into `Manuals/`.
+- **Own agent:** OpenAI's web search tool, from `status` or a `find-manuals` command.
 
-Devices with no manual, manuals no device uses, and entries naming a device or file that no longer exists.
+Risks: an unofficial copy or the wrong model (mk1 vs mk2, a whole family's manual); makers' sites that block automated downloads. The user picks which gear to look for. Related: [a community catalogue of manual URLs](#a-community-catalogue-of-manual-urls) (Icebox).
+
+### Manual names: look-alikes and families
+
+`index` names manuals itself, and `status` reports what the manuals and the connection list don't share (see `HISTORY.md`). Left: asking about look-alikes (Jupiter-6 vs Jupiter-8, mk1 vs mk2) instead of guessing, and one manual covering a family of models (wait until someone needs it).
 
 ### Follow signals through patchbays and devices
 

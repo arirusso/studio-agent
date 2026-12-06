@@ -86,6 +86,12 @@ def status(args):
     else:
         devices, nets = loaded
         print(f"\nConnection list: {len(devices)} devices, {len(nets)} cables.")
+        no_manual, uncabled = connections.coverage(devices, found)
+        for title, names in (("No manual yet for:", no_manual),
+                             ("Manuals for gear not in the list:", uncabled)):
+            if names:
+                print(f"  {title}")
+                print("\n".join(f"    {n}" for n in names))
 
 
 def index(args):
