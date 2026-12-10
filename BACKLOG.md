@@ -82,8 +82,9 @@ Some of `test-studio/holdout.json` has been tuned on, so it no longer judges a c
 1. **Retire the compromised questions into the tuning set,** clock-shruthi first: move them to `questions.json`, where tuning on them is allowed.
 2. **Write replacements anchored to the manual.** Each expected answer points to a quoted passage from the manual, so anyone can check a check without being an expert on the device. Write them from the manuals and the cabling, before reading any agent answer to them.
 3. **Lean on what the maintainer knows.** Clock, MIDI and audio routing are general concepts, so write questions where his own judgment applies even when the device is unfamiliar.
-4. **Move `holdout.json` out of the coding agent's view,** for example outside the repo or into a git-ignored folder, and log every change made to it. Weakness: outside the repo, contributors can't run the held-out set, so its scores can't be reproduced by others.
-5. **Re-baseline once on the new set,** and treat that as the real score.
+4. **Re-baseline once on the new set,** and treat that as the real score.
+
+From then on, discipline rather than hiding: `holdout.json` stays in the repo, its answers aren't read to tune prompts or checks, and any change to it is noted in HISTORY.
 
 ### Prompt tuning
 
