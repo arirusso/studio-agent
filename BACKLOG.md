@@ -4,6 +4,7 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 
 - **Answer quality**
   - [Prompt tuning](#prompt-tuning) [1]
+  - [Refresh the held-out set](#refresh-the-held-out-set)
 - **Connections**
   - [Follow signals through patchbays and devices](#follow-signals-through-patchbays-and-devices) [3a]
 - **After going public**
@@ -73,6 +74,17 @@ The list is the plan, in order: reorder it by moving lines.  Each line links to 
 4. **Fine-tuning:** train a model further on examples, for a behaviour problem.
 
 ## Details
+
+### Refresh the held-out set
+
+Some of `test-studio/holdout.json` has been tuned on, so it no longer judges a change fairly. clock-shruthi most of all: its hedge check was widened three times after reading its answers (Dec 5 and 6, 2026), and the role-pick line's example in the prompt is close to it (see HISTORY, "Check that a device can do a role before recommending it"). ambika-voice-eq's answers were read and analysed too, though its checks weren't changed.
+
+1. **Retire the compromised questions into the tuning set,** clock-shruthi first: move them to `questions.json`, where tuning on them is allowed.
+2. **Write replacements anchored to the manual.** Each expected answer points to a quoted passage from the manual, so anyone can check a check without being an expert on the device. Write them from the manuals and the cabling, before reading any agent answer to them.
+3. **Lean on what the maintainer knows.** Clock, MIDI and audio routing are general concepts, so write questions where his own judgment applies even when the device is unfamiliar.
+4. **Re-baseline once on the new set,** and treat that as the real score.
+
+From then on, discipline rather than hiding: `holdout.json` stays in the repo, its answers aren't read to tune prompts or checks, and any change to it is noted in HISTORY.
 
 ### Prompt tuning
 
